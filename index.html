@@ -3263,6 +3263,18 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   #historyTotals td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:500}
 }
 </style>
+<style>
+#consistencyTable td:nth-child(3){font-weight:750;color:var(--accent)}
+#consistencyTable tr.ap-mine td{background:var(--tint)}
+@media(max-width:700px){
+  #analytics #consistencyTable{min-width:0!important;width:100%;table-layout:fixed}
+  #analytics #consistencyTable :is(th,td){padding:11px 4px!important;min-width:0!important;font-size:12px!important;white-space:normal;overflow-wrap:anywhere}
+  #consistencyTable :is(th,td):nth-child(n+5){display:none}
+  #consistencyTable th:first-child{width:15%}
+  #consistencyTable th:nth-child(2){width:46%}
+  #consistencyTable .ap-franchise{white-space:normal;overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3362,9 +3374,18 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     <div class="section-tabs" role="tablist" aria-label="Analytics sections">
       <button type="button" class="section-tab" data-panel="an-forecast" aria-selected="true">Season forecast</button>
       <button type="button" class="section-tab" data-panel="an-league" aria-selected="false">League performance</button>
+      <button type="button" class="section-tab" data-panel="an-consistency" aria-selected="false">Consistency</button>
       <button type="button" class="section-tab" data-panel="an-h2h" aria-selected="false">Head-to-head</button>
       <button type="button" class="section-tab" data-panel="an-profiles" aria-selected="false">Team profiles</button>
       <button type="button" class="section-tab" data-panel="an-age" aria-selected="false">Roster age</button>
+    </div>
+    <div class="section-tab-panel" id="an-consistency" role="tabpanel">
+      <h3 class="sub">Consistency rankings</h3>
+      <p class="note">Teams with the lowest standard deviation (SD) in weekly points rank first. Rankings use completed regular-season games and require at least two scores.</p>
+      <div class="scroll"><table id="consistencyTable" aria-label="Weekly scoring consistency">
+        <thead><tr><th>Rank</th><th>Franchise</th><th class="num">SD</th><th class="num">PPG</th><th class="num">Low</th><th class="num">High</th><th class="num">Weeks</th></tr></thead>
+        <tbody id="consistencyBody"></tbody>
+      </table></div>
     </div>
     <div class="section-tab-panel" id="an-h2h" role="tabpanel">
       <h3 class="sub">Head-to-head records</h3>
@@ -4513,7 +4534,42 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       '</tr></thead><tbody>' + rows.join('') + '</tbody>';
   }
 
+  function weeklyDeviation(scores,average){
+    if(!scores.length)return 0;
+    var variance=scores.reduce(function(sum,score){return sum+Math.pow(score-average,2);},0)/scores.length;
+    return Math.sqrt(variance);
+  }
+
+  function renderConsistency(){
+    var body=$('consistencyBody');
+    if(S.analyticsSafe===false){
+      body.innerHTML='<tr><td colspan="7">Weekly scores are incomplete. Refresh to try again.</td></tr>';
+      return;
+    }
+    var weeks=scoredWeeks().filter(function(w){return w<=regEnd();});
+    var rows=S.ids.map(function(id){
+      var scores=[];
+      weeks.forEach(function(w){
+        var entry=(S.weeks[w]||[]).find(function(e){return e.roster_id===id&&e.matchup_id!=null;});
+        if(entry&&Number.isFinite(entry.points))scores.push(entry.points);
+      });
+      var avg=scores.length?scores.reduce(function(sum,x){return sum+x;},0)/scores.length:0;
+      return {id:id,scores:scores,avg:avg,sd:scores.length>=2?weeklyDeviation(scores,avg):Infinity};
+    });
+    rows.sort(function(a,b){return a.sd-b.sd||tname(a.id).localeCompare(tname(b.id));});
+    var rank=0, mine=myTeam();
+    body.innerHTML=rows.map(function(row,i){
+      if(!i||row.sd!==rows[i-1].sd)rank=i+1;
+      var ranked=Number.isFinite(row.sd),scores=row.scores;
+      var values=[ranked?f1(row.sd):'—',scores.length?f1(row.avg):'—',
+        scores.length?f1(Math.min(...scores)):'—',scores.length?f1(Math.max(...scores)):'—',scores.length];
+      return '<tr class="'+(mine===row.id?'ap-mine':'')+'"><td>'+(ranked?rank:'—')+'</td><td>'+franchiseLink(row.id)+'</td>'+
+        values.map(function(value){return '<td class="num">'+value+'</td>';}).join('')+'</tr>';
+    }).join('');
+  }
+
   function renderAnalytics() {
+    renderConsistency();
     if(S.analyticsSafe===false)return;
     var A = computeAnalytics();
     renderHeadToHead();
@@ -5843,7 +5899,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     });
     var medianWins=0,medianLosses=0,medianTies=0;
     weekly.forEach(function(x){if(x.median===null)return;if(x.pts>x.median+0.00001)medianWins++;else if(x.pts<x.median-0.00001)medianLosses++;else medianTies++;});
-    var avg=weeks?season/weeks:0,variance=weeks?weekly.reduce(function(t,x){return t+Math.pow(x.pts-avg,2);},0)/weeks:0,sd=Math.sqrt(variance);
+    var avg=weeks?season/weeks:0,sd=weeklyDeviation(weekly.map(function(x){return x.pts;}),avg);
     var entries=Object.keys(by).map(function(p){return [p,by[p]];}).sort(function(a,b){return b[1]-a[1];});
     var tops=Object.keys(starters).map(function(p){return starters[p];}).sort(function(a,b){return b.pts-a.pts;}).slice(0,10);
     var high=weekly.slice().sort(function(a,b){return b.pts-a.pts;})[0],low=weekly.slice().sort(function(a,b){return a.pts-b.pts;})[0];
