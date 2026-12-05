@@ -2998,33 +2998,40 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
 }
 </style>
 <style>
-#an-h2h .h2h-small{display:none}
-#headToHead{table-layout:fixed;width:100%;min-width:0!important}
-#headToHead :is(th,td){min-width:0!important;padding:4px 1px!important;text-align:center;font-size:12px!important;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
-#headToHead th:first-child{width:24%;text-align:left}
-#headToHead{border-collapse:separate;border-spacing:3px;background:transparent}
-#headToHead tbody tr,#headToHead thead tr{background:transparent!important}
-#headToHead :is(td,th){border:0!important;box-shadow:none!important}
-#headToHead th{background:transparent!important}
-#headToHead th:first-child{width:18%}
-#headToHead tbody th{font-family:inherit;font-weight:600!important;color:var(--fg)!important}
-#headToHead thead th{font-size:10px!important;letter-spacing:.04em!important;line-height:1.7}
-#headToHead td{border-radius:5px;padding:clamp(3px,.65vh,7px) 0!important;font-weight:650;font-variant-numeric:tabular-nums}
-#headToHead td.ahead{background:#d6eee5!important;color:#115840!important}
-#headToHead td.behind{background:#f4e1df!important;color:#813f3c!important}
-#headToHead td.even{background:#e1e6ee!important;color:#394b60!important}
-#headToHead td.empty{background:transparent!important;color:var(--muted)!important}
-[data-theme=dark] #headToHead td.ahead{background:#153b35!important;color:#98e2ca!important}
-[data-theme=dark] #headToHead td.behind{background:#392931!important;color:#edaeb4!important}
-[data-theme=dark] #headToHead td.even{background:#253347!important;color:#d2deef!important}
+:is(#an-h2h,#hist-rivalries) .h2h-small{display:none}
+.h2h-matrix{table-layout:fixed;width:100%;min-width:0!important}
+.h2h-matrix :is(th,td){min-width:0!important;padding:4px 1px!important;text-align:center;font-size:12px!important;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.h2h-matrix th:first-child{width:24%;text-align:left}
+.h2h-matrix{border-collapse:separate;border-spacing:3px;background:transparent}
+.h2h-matrix tbody tr,.h2h-matrix thead tr{background:transparent!important}
+.h2h-matrix :is(td,th){border:0!important;box-shadow:none!important}
+.h2h-matrix th{background:transparent!important}
+.h2h-matrix th:first-child{width:18%}
+.h2h-matrix tbody th{font-family:inherit;font-weight:600!important;color:var(--fg)!important}
+.h2h-matrix thead th{font-size:10px!important;letter-spacing:.04em!important;line-height:1.7}
+.h2h-matrix td{border-radius:5px;padding:clamp(3px,.65vh,7px) 0!important;font-weight:650;font-variant-numeric:tabular-nums}
+.h2h-matrix td.ahead{background:#d6eee5!important;color:#115840!important}
+.h2h-matrix td.behind{background:#f4e1df!important;color:#813f3c!important}
+.h2h-matrix td.even{background:#e1e6ee!important;color:#394b60!important}
+.h2h-matrix td.empty{background:transparent!important;color:var(--muted)!important}
+[data-theme=dark] .h2h-matrix td.ahead{background:#153b35!important;color:#98e2ca!important}
+[data-theme=dark] .h2h-matrix td.behind{background:#392931!important;color:#edaeb4!important}
+[data-theme=dark] .h2h-matrix td.even{background:#253347!important;color:#d2deef!important}
+#historyH2HMatrix td{padding:0!important}
+.h2h-matchup{border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}
+#historyH2HMatrix .h2h-matchup{display:block;width:100%;padding:clamp(4px,.65vh,7px) 1px}
+.h2h-matchup:hover,.h2h-matchup[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.h2h-matchup:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#h2hResult{margin-top:18px;scroll-margin-top:80px}
+#h2hSeriesHeading{margin:0}
 @media(max-width:800px){
-#an-h2h .h2h-wide{display:none}
-#an-h2h .h2h-small{display:block}
-#h2hTeam{max-width:80%}
-#h2hOpponents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin:0}
-#h2hOpponents div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}
-#h2hOpponents dt{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
-#h2hOpponents dd{white-space:nowrap;margin:0;font-size:13px;font-weight:bold}
+:is(#an-h2h,#hist-rivalries) .h2h-wide{display:none}
+:is(#an-h2h,#hist-rivalries) .h2h-small{display:block}
+#h2hTeam,#historyH2HTeam{max-width:80%}
+:is(#h2hOpponents,#historyH2HOpponents){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin:0}
+:is(#h2hOpponents,#historyH2HOpponents) div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}
+:is(#h2hOpponents,#historyH2HOpponents) dt{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+:is(#h2hOpponents,#historyH2HOpponents) dd{white-space:nowrap;margin:0;font-size:13px;font-weight:bold}
 }
 </style><style>
 #allPlayChart .dtrack::before{display:none}
@@ -3132,7 +3139,7 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
       <h3 class="sub">Head-to-head records</h3>
       <p class="note h2h-wide">Regular season · Each row shows that team’s record against the opponent above.</p>
       <div class="h2h-small"><label>Team <select id="h2hTeam"></select></label><p class="note">Record against each opponent · W–L–T</p><dl id="h2hOpponents"></dl></div>
-      <div class="h2h-wide"><table id="headToHead" aria-label="Regular-season head-to-head records"></table></div>
+      <div class="h2h-wide"><table id="headToHead" class="h2h-matrix" aria-label="Regular-season head-to-head records"></table></div>
     </div>
     <div class="section-tab-panel is-active" id="an-forecast" role="tabpanel">
     <p class="softnote" id="anEmpty" hidden>Analytics appear once the first week is scored.</p>
@@ -3363,9 +3370,11 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
       <div class="scroll"><table><thead><tr><th>Record</th><th>Holder</th><th class="num">Value</th><th>When</th></tr></thead><tbody id="recordRows"></tbody></table></div>
     </div>
     <div class="section-tab-panel" id="hist-rivalries" role="tabpanel">
-      <h3 class="section-panel-heading">Head-to-head history</h3><p class="note">Choose two franchises to see their historical rivalry.</p>
-      <div class="picker"><label for="h2hA">Team</label><select id="h2hA"></select><label for="h2hB">Opponent</label><select id="h2hB"></select></div>
-      <div id="h2hResult" class="status"></div>
+      <h3 class="section-panel-heading">Head-to-head history</h3>
+      <p class="note">All recorded meetings, including the postseason. Select a record to open the series below.</p>
+      <div class="h2h-wide"><table class="h2h-matrix" id="historyH2HMatrix" aria-label="All-time head-to-head records. Records are from the row team’s perspective."></table></div>
+      <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><dl id="historyH2HOpponents"></dl></div>
+      <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
       <h3 class="section-panel-heading">Hall of Fame</h3>
@@ -4083,10 +4092,6 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
         });
       });
     }
-    function result(id, opponent) {
-      var r = records[id][opponent];
-      return r ? r.slice(0, r[2] ? 3 : 2).join('–') : '—';
-    }
     var select = $('h2hTeam'), previous = Number(select.value);
     select.innerHTML = ids.map(function(id) {
       return '<option value="'+id+'">'+esc(tname(id))+'</option>';
@@ -4095,13 +4100,21 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     function showOpponents() {
       var team = Number(select.value);
       $('h2hOpponents').innerHTML = ids.filter(function(id) { return id !== team; }).map(function(id) {
-        return '<div><dt>'+esc(tname(id))+'</dt><dd>'+result(team,id)+'</dd></div>';
+        return '<div><dt>'+esc(tname(id))+'</dt><dd>'+formatH2HRecord(records[team][id])+'</dd></div>';
       }).join('');
     }
     select.onchange = showOpponents;
     showOpponents();
+    $('headToHead').innerHTML = headToHeadMatrix(ids, records, tname);
+  }
+
+  function formatH2HRecord(record) {
+    return record ? record.slice(0, record[2] ? 3 : 2).join('–') : '—';
+  }
+
+  function headToHeadMatrix(ids, records, teamName, matchupButton) {
     var headers = ids.map(function(id) {
-      var name = tname(id), words = name.trim().split(/\s+/);
+      var name = teamName(id), words = name.trim().split(/\s+/);
       var label = words.length === 1 ? name.slice(0,5) : words.filter(function(word){return !/^(and|ft[.]?)$/i.test(word);}).map(function(word){return word[0];}).join('').slice(0,5);
       return '<th scope="col" title="'+esc(name)+'" aria-label="'+esc(name)+'">'+esc(label.toUpperCase())+'</th>';
     });
@@ -4109,11 +4122,13 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
       var cells = ids.map(function(other) {
         var record = records[id][other];
         var tone = !record ? 'empty' : record[0] > record[1] ? 'ahead' : record[0] < record[1] ? 'behind' : 'even';
-        return '<td class="'+tone+'" title="'+esc(tname(id)+' vs '+tname(other))+'">' + (id === other ? '' : result(id,other)) + '</td>';
+        var label = formatH2HRecord(record);
+        return '<td class="'+tone+'" title="'+esc(teamName(id)+' vs '+teamName(other))+'">' +
+          (id === other ? '' : matchupButton ? matchupButton(id, other, record) : label) + '</td>';
       });
-      return '<tr><th scope="row">'+esc(tname(id))+'</th>'+cells.join('')+'</tr>';
+      return '<tr><th scope="row">'+esc(teamName(id))+'</th>'+cells.join('')+'</tr>';
     });
-    $('headToHead').innerHTML = '<thead><tr><th scope="col">Team</th>' + headers.join('') +
+    return '<thead><tr><th scope="col">Team</th>' + headers.join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody>';
   }
 
@@ -5518,11 +5533,8 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
           getJSON('/league/'+lid+'/users').catch(function(){return [];}),
           getJSON('/league/'+lid+'/rosters').catch(function(){return [];}),
           getJSON('/league/'+lid+'/winners_bracket').catch(function(){return [];}),
-          L.status==='complete'
-            ?getJSON('/league/'+lid+'/losers_bracket').catch(function(){return [];})
-            :Promise.resolve([]),
           Promise.all(Array.from({length:Math.min(18,Math.max(0,Number((L.settings||{}).last_scored_leg)||0))},function(_,k){return getJSON('/league/'+lid+'/matchups/'+(k+1)).catch(function(){return null;});}))
-        ]).then(function(r){HISTORY.push({league:L,users:r[0],rosters:r[1],bracket:r[2],consolation:r[3],weeks:r[4]});renderHistory();return step();});
+        ]).then(function(r){HISTORY.push({league:L,users:r[0],rosters:r[1],bracket:r[2],weeks:r[3]});renderHistory();return step();});
       }).catch(function(){next=null;renderHistory();});
     }
     return step();
@@ -6115,10 +6127,7 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     $('seasonArchive').innerHTML=D.seasons.sort(function(a,b){return b.year-a.year;}).map(function(x){return '<span class="chip">'+esc(x.year)+' · '+x.teams+' teams · '+x.completed+' completed weeks</span>';}).join(' ');
     keys.sort(function(a,b){return F[b].w-F[a].w||F[b].pf-F[a].pf;});
     $('historicStandings').innerHTML=keys.map(function(id){var f=F[id],g=f.w+f.l+f.t;return '<tr><td class="tn">'+esc(f.name)+'</td><td class="num">'+f.w+'–'+f.l+'–'+f.t+'</td><td class="num">'+(g?f1((f.w+f.t*.5)/g*100):'0')+'%</td><td class="num">'+f2(f.pf)+'</td><td class="num">'+Object.keys(f.seasons).length+'</td></tr>';}).join('');
-    var select=keys.map(function(id){return '<option value="'+esc(id)+'">'+esc(F[id].name)+'</option>';}).join('');
-    var oldA=$('h2hA').value,oldB=$('h2hB').value;
-    $('h2hA').innerHTML=select;$('h2hB').innerHTML=select;
-    $('h2hA').value=F[oldA]?oldA:keys[0];$('h2hB').value=F[oldB]?oldB:(keys[1]||keys[0]);renderH2H();
+    renderHistoryH2H(D);
     var regs=D.games.filter(function(g){return g.reg;});
     // Rank individual completed regular-season performances; the same team can appear more than once.
     var scores=[];regs.forEach(function(g){scores.push({year:g.year,week:g.week,team:g.fa,pts:g.a,opp:g.b});scores.push({year:g.year,week:g.week,team:g.fb,pts:g.b,opp:g.a});});
@@ -6202,19 +6211,28 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
           totals[finals[5].winner].fifth++;totals[finals[5].winner].top5++;totals[finals[5].winner].fifths.push(year);
         }
       }else skipped.push(year+' (championship result unavailable)');
-      // In the consolation bracket, the highest numbered placement game
-      // determines the bottom two places. An unfinished game has no placement.
-      var placementGames=(H.consolation||[]).filter(function(m){
-        return Number.isInteger(Number(m.p))&&Number(m.p)>0;
+      var nonPlayoff=H.rosters.filter(function(r){
+        return !playoffRosterIds.has(String(r.roster_id));
+      }).map(function(r){
+        var stats=r.settings||{}, decimal=stats.ppts_decimal==null?0:stats.ppts_decimal;
+        var maxPF=Number.isFinite(stats.ppts)&&Number.isFinite(decimal)?stats.ppts*100+decimal:NaN;
+        return {owner:owners[r.roster_id],maxPF:maxPF};
       });
-      var lastPlace=Math.max.apply(null,placementGames.map(function(m){return Number(m.p);}));
-      var bottomGames=placementGames.filter(function(m){return Number(m.p)===lastPlace;});
-      var bottom=bottomGames.length===1?bottomGames[0]:null;
-      if(bottom&&bottom.w!==bottom.l&&owners[bottom.w]&&totals[owners[bottom.l]]){
-        var last=totals[owners[bottom.l]];
-        last.last++;
-        last.lastYears.push(year);
-      }else skipped.push(year+' (last-place game unavailable)');
+      var settings=H.league.settings||{}, rosterCount=Number(H.league.total_rosters||settings.num_teams);
+      var playoffCount=Number(settings.playoff_teams);
+      if(!playoffCount||playoffRosterIds.size!==playoffCount||
+        (rosterCount&&H.rosters.length!==rosterCount)||!nonPlayoff.length||
+        nonPlayoff.some(function(team){return !Number.isFinite(team.maxPF);})){
+        skipped.push(year+' (non-playoff Max PF unavailable)');
+        return;
+      }
+      nonPlayoff.sort(function(a,b){return a.maxPF-b.maxPF;});
+      if(nonPlayoff.length>1&&nonPlayoff[0].maxPF===nonPlayoff[1].maxPF){
+        skipped.push(year+' (lowest Max PF tied)');
+        return;
+      }
+      var last=totals[nonPlayoff[0].owner];
+      if(last){last.last++;last.lastYears.push(year);}
     });
     var arr=Object.keys(totals).map(function(id){
       var x=totals[id];
@@ -6232,12 +6250,59 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     $('hallContent').innerHTML='<div class="hof-hero"><h3>AP Fantasy Football · Trophy Room</h3><p>Championships lead the way, but runner-up finishes and consistent playoff success also earn recognition. Only completed seasons and verifiable playoff placements count.</p></div>'+metrics+
       '<h3 class="hof-section-title">All-time franchise honors</h3><div class="scroll"><table class="hof-table" style="min-width:870px"><thead><tr><th>#</th><th>Franchise</th><th class="num">HOF points</th><th class="num">🏆 Titles</th><th class="num">🥈 Runner-up</th><th class="num">Top 3</th><th class="num">Top 5</th><th class="num">Playoffs</th><th class="num">Last place</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<h3 class="hof-section-title">Championship banner wall</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No championship games could be verified from the linked Sleeper winners brackets.</div>')+
-      '<div class="hof-note"><strong>How this is counted:</strong> Rankings use exclusive finishing-position points: champion +100, runner-up +55, third +30, fourth +15, fifth +8, verified playoff appearance +10, last place −12. Finishing-position awards are exclusive; playoff qualification is a separate bonus earned once per season, including by champions. Runner-up = loser of the verified championship game. Championships = winner of the Sleeper title game. Top 3 = first, second or third in verified playoff placement games. Top 5 = first through fifth in verified playoff placement games. Last place = loser of the completed consolation-bracket game for the lowest placement. Playoff appearances are verified from the Sleeper winners bracket, not regular-season ranking. Missing placement games are never guessed. '+esc(skipped.length?'Incomplete results: '+skipped.join('; ')+'.':'All available completed seasons were evaluated.')+'</div>';
+      '<div class="hof-note"><strong>How this is counted:</strong> Rankings use exclusive finishing-position points: champion +100, runner-up +55, third +30, fourth +15, fifth +8, verified playoff appearance +10, last place −12. Finishing-position awards are exclusive; playoff qualification is a separate bonus earned once per season, including by champions. Runner-up = loser of the verified championship game. Championships = winner of the Sleeper title game. Top 3 = first, second or third in verified playoff placement games. Top 5 = first through fifth in verified playoff placement games. Last place goes to the team with the lowest Sleeper Max PF among teams that missed the playoffs in a completed season. Playoff appearances are verified from the Sleeper winners bracket, not regular-season ranking. Missing placement games are never guessed. '+esc(skipped.length?'Incomplete results: '+skipped.join('; ')+'.':'All available completed seasons were evaluated.')+'</div>';
   }
-  function renderH2H(){
-    if(!HISTORY.length)return;
-    var D=histData(),a=$('h2hA').value,b=$('h2hB').value,F=D.franchise;
-    if(a===b){$('h2hResult').textContent='Select two different franchises.';return;}
+  var historySeries=[], historyH2HData=null;
+  function renderHistoryH2H(D){
+    historyH2HData=D;
+    var F=D.franchise, ids=Object.keys(F).sort(function(a,b){return F[a].name.localeCompare(F[b].name);});
+    var records={};
+    ids.forEach(function(id){records[id]={};});
+    D.games.forEach(function(g){
+      var a=records[g.fa][g.fb]||(records[g.fa][g.fb]=[0,0,0]);
+      var b=records[g.fb][g.fa]||(records[g.fb][g.fa]=[0,0,0]);
+      a[g.a>g.b?0:g.a<g.b?1:2]++;
+      b[g.b>g.a?0:g.b<g.a?1:2]++;
+    });
+    function teamName(id){return F[id].name;}
+    function matchupButton(a,b,record){
+      var label=teamName(a)+' vs '+teamName(b)+' · '+(record?formatH2HRecord(record):'No recorded meetings');
+      return '<button type="button" class="h2h-matchup" data-series-team="'+esc(a)+'" data-series-opponent="'+esc(b)+
+        '" aria-controls="h2hResult" aria-label="'+esc(label)+'" aria-pressed="'+(historySeries[0]===a&&historySeries[1]===b)+'">'+
+        formatH2HRecord(record)+'</button>';
+    }
+    $('historyH2HMatrix').innerHTML=headToHeadMatrix(ids,records,teamName,matchupButton);
+    var select=$('historyH2HTeam'), previous=select.value;
+    select.innerHTML=ids.map(function(id){return '<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>';}).join('');
+    var roster=S.rosters&&S.rosters.find(function(r){return r.roster_id===myTeam();});
+    select.value=F[previous]?previous:roster&&F[roster.owner_id]?roster.owner_id:ids[0]||'';
+    select.onchange=function(){
+      var a=select.value;
+      $('historyH2HOpponents').innerHTML=ids.filter(function(b){return a!==b;}).map(function(b){
+        return '<div><dt>'+esc(teamName(b))+'</dt><dd>'+matchupButton(a,b,records[a][b])+'</dd></div>';
+      }).join('');
+    };
+    select.onchange();
+    if(F[historySeries[0]]&&F[historySeries[1]])renderH2H(D,historySeries[0],historySeries[1]);
+  }
+
+  $('hist-rivalries').addEventListener('click',function(event){
+    var button=event.target.closest('.h2h-matchup');
+    if(!button||!historyH2HData)return;
+    var a=button.dataset.seriesTeam,b=button.dataset.seriesOpponent;
+    historySeries=[a,b];
+    var select=$('historyH2HTeam');
+    if(select.value!==a){select.value=a;select.onchange();}
+    this.querySelectorAll('.h2h-matchup').forEach(function(cell){
+      cell.setAttribute('aria-pressed',String(cell.dataset.seriesTeam===a&&cell.dataset.seriesOpponent===b));
+    });
+    renderH2H(historyH2HData,a,b);
+    $('h2hSeriesHeading').focus({preventScroll:true});
+    $('h2hResult').scrollIntoView({block:'start'});
+  });
+
+  function renderH2H(D,a,b){
+    var F=D.franchise;
     var gs=D.games.filter(function(g){return (g.fa===a&&g.fb===b)||(g.fa===b&&g.fb===a);});
     gs.sort(function(x,y){return Number(y.year)-Number(x.year)||y.week-x.week;});
     var reg=gs.filter(function(g){return g.reg;}),post=gs.filter(function(g){return !g.reg;});
@@ -6252,18 +6317,18 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     var rows=gs.map(function(g){
       var x=g.fa===a?g.a:g.b,y=g.fa===a?g.b:g.a;
       var result=x>y?'Win':x<y?'Loss':'Tie',cls=x>y?'win':x<y?'loss':'';
-      return '<tr class="'+cls+'"><td>'+esc(String(g.year))+'</td><td>Week '+g.week+'</td><td>'+(g.reg?'Regular season':'Playoffs')+'</td><td class="num">'+f2(x)+' – '+f2(y)+'</td><td><strong>'+result+'</strong></td><td class="num">'+(x>y?'+':'')+f2(x-y)+'</td></tr>';
+      return '<tr class="'+cls+'"><td>'+esc(String(g.year))+'</td><td>Week '+g.week+'</td><td>'+(g.reg?'Regular season':'Postseason')+'</td><td class="num">'+f2(x)+' – '+f2(y)+'</td><td><strong>'+result+'</strong></td><td class="num">'+(x>y?'+':'')+f2(x-y)+'</td></tr>';
     }).join('');
-    $('h2hResult').innerHTML='<div class="h2h-panel">'+
-      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Playoff record',p.w+'–'+p.l+'–'+p.t)+card('All-time record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average winning margin',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
+    var result=$('h2hResult');
+    result.hidden=false;
+    result.innerHTML='<div class="h2h-panel"><h4 id="h2hSeriesHeading" tabindex="-1">'+esc(nameA)+' vs '+esc(nameB)+'</h4>'+
+      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('All-time record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
       '<div><h4 style="font-size:19px;margin:0 0 12px">Every recorded meeting</h4><div class="scroll h2h-list"><table><thead><tr><th>Season</th><th>Week</th><th>Stage</th><th class="num">'+esc(nameA)+' – '+esc(nameB)+'</th><th>Result</th><th class="num">Margin</th></tr></thead><tbody>'+ (rows||'<tr><td colspan="6">No completed meetings found.</td></tr>')+'</tbody></table></div></div>'+
       '<p class="h2h-warning">Results are from available completed Sleeper matchups and counted once per matchup. '+(D.missing?'Warning: '+D.missing+' historical week requests failed; totals may be incomplete. ':'')+'Historical teams are matched by Sleeper owner ID; ownership transfers require a manual franchise mapping for complete accuracy.</p></div>';
   }
   ['playerMode','playerPos','playerSort'].forEach(function(id){$(id).addEventListener('change',renderPlayers);});
   $('playerQuery').addEventListener('input',renderPlayers);
   $('profileTeam').addEventListener('change',renderProfiles);
-  $('h2hA').addEventListener('change',renderH2H);
-  $('h2hB').addEventListener('change',renderH2H);
 
   /* ---------- Team Hub: current rosters + static scheduled news feed ---------- */
   var HUB_NEWS=null, HUB_NEWS_ERROR='', HUB_NEWS_LOADED=false;
