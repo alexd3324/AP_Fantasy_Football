@@ -3252,6 +3252,17 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   #standings #standTable .ap-expand{min-height:44px;min-width:0;gap:1px;font-size:13px}
 }
 </style>
+<style>
+#historyTotals td:nth-child(4),#historyTotals td:nth-child(5){color:var(--accent);font-weight:700}
+@media(max-width:800px){
+  #historyTotals,#historyTotals tbody{display:block;width:100%;min-width:0!important}
+  #historyTotals thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #historyTotals tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border-bottom:1px solid var(--line)}
+  #historyTotals td{display:block;min-width:0!important;padding:0!important;border:0!important;text-align:left!important;white-space:normal;overflow-wrap:anywhere;font-size:14px!important}
+  #historyTotals td:first-child{grid-column:1/-1;font-weight:750}
+  #historyTotals td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:500}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3585,7 +3596,8 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     </div>
     <div class="section-tab-panel" id="hist-records" role="tabpanel">
       <h3 class="section-panel-heading">All-time franchise standings</h3>
-      <div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">W–L–T</th><th class="num">Win %</th><th class="num">PF</th><th class="num">Seasons</th></tr></thead><tbody id="historicStandings"></tbody></table></div>
+      <div class="scroll"><table id="historyTotals"><thead><tr><th>Franchise</th><th class="num">W–L–T</th><th class="num">Win %</th><th class="num">All-play</th><th class="num">All-play %</th><th class="num">PF</th><th class="num">Seasons</th></tr></thead><tbody id="historicStandings"></tbody></table></div>
+      <p class="note" id="historyAllPlayNote"></p>
       <h3 class="section-panel-heading section-gap">League record book</h3>
       <div class="scroll"><table><thead><tr><th>Record</th><th>Holder</th><th class="num">Value</th><th>When</th></tr></thead><tbody id="recordRows"></tbody></table></div>
     </div>
@@ -4173,7 +4185,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
         if(opponent)meetings[opponent]=(meetings[opponent]||0)+1;
       });
       var rival=Object.keys(meetings).sort(function(a,b){return meetings[b]-meetings[a];})[0];
-      history=line('All-time regular season',recStr(franchise))+(rival?line('Most meetings',data.franchise[rival].name+' · '+meetings[rival]):'');
+      history=line('All-time regular season',recStr(franchise))+line('All-time all-play',allPlayRecord(franchise))+(rival?line('Most meetings',data.franchise[rival].name+' · '+meetings[rival]):'');
     }
     return '<div class="ap-season" id="apTeamSeason">'+(chart?'<div><small>Points by week</small><div class="ap-bars">'+chart+'</div></div>':'')+
       '<div class="ap-season-info">'+(scenarioContext&&scenarioBaseline&&scenarioBaseline[id]?line('Playoff odds',f1(scenarioBaseline[id].pct)+'%'):'')+
@@ -4378,6 +4390,18 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   }
 
   /* ---------- analytics ---------- */
+  function weeklyAllPlayWins(entry,entries){
+    var wins=0;
+    entries.forEach(function(other){
+      if(other===entry)return;
+      if(other.points<entry.points)wins++;
+      else if(other.points===entry.points)wins+=0.5;
+    });
+    return wins;
+  }
+  function allPlayRecord(team){
+    return team.awW+team.awL?num(team.awW)+'–'+num(team.awL):'—';
+  }
   function computeAnalytics() {
     var A = {}, lg = 0, lgN = 0;
     S.ids.forEach(function (i) { A[i] = { id: i, g: 0, w: 0, exp: 0, awW: 0, awL: 0, pf: 0, opp: 0, og: 0 }; });
@@ -4386,11 +4410,10 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       var n = ents.length;
       if (n < 2) continue;
       ents.forEach(function (e) {
-        var less = 0, eq = 0;
-        ents.forEach(function (o) { if (o === e) return; if (o.points < e.points) less++; else if (o.points === e.points) eq++; });
-        var a = A[e.roster_id];
-        a.exp += (less + eq / 2) / (n - 1);
-        a.awW += less + eq / 2; a.awL += (n - 1) - less - eq / 2;
+        var wins=weeklyAllPlayWins(e,ents), a=A[e.roster_id];
+        a.exp += wins / (n - 1);
+        a.awW += wins;
+        a.awL += n - 1 - wins;
         a.pf += e.points || 0; a.g++; lg += e.points || 0; lgN++;
       });
       pairsOf(w).forEach(function (g) {
@@ -6444,7 +6467,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   $('historicDraftId').addEventListener('change',function(){renderHistoricDraft(this.value);});
 
   function histData(){
-    var franchise={},games=[],seasons=[],missing=0;
+    var franchise={},games=[],seasons=[],missing=0,allPlaySkipped=0;
     // Resolve historical franchise identities to the latest season's team names.
     // HISTORY is fetched newest-to-oldest; do not let an old season rename a current team.
     var currentNames = {};
@@ -6454,7 +6477,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     HISTORY.forEach(function(H){
       var owners={},userNames={};H.users.forEach(function(u){userNames[u.user_id]=(u.metadata&&u.metadata.team_name)||u.display_name||'Unknown';});
       H.rosters.forEach(function(r){var key=r.owner_id||('unknown-'+H.league.league_id+'-'+r.roster_id);owners[r.roster_id]=key;
-        var v=franchise[key]||(franchise[key]={key:key,name:currentNames[key]||userNames[key]||'Unknown manager',w:0,l:0,t:0,pf:0,seasons:{}});
+        var v=franchise[key]||(franchise[key]={key:key,name:currentNames[key]||userNames[key]||'Unknown manager',w:0,l:0,t:0,pf:0,awW:0,awL:0,seasons:{}});
         if (currentNames[key]) v.name=currentNames[key];
         v.seasons[H.league.season]=1;
         var official=r.settings||{};
@@ -6465,6 +6488,20 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       });
       var regEndH=Number((H.league.settings||{}).playoff_week_start||15)-1;
       H.weeks.forEach(function(week,k){
+        if(k+1<=regEndH){
+          var entries=(week||[]).filter(function(e){
+            return e.matchup_id!=null&&owners[e.roster_id]&&Number.isFinite(e.points);
+          });
+          var expected=Number(H.league.total_rosters)||H.rosters.length;
+          var unique=new Set(entries.map(function(e){return String(e.roster_id);}));
+          if(expected>=2&&entries.length===expected&&unique.size===expected){
+            entries.forEach(function(e){
+              var team=franchise[owners[e.roster_id]], wins=weeklyAllPlayWins(e,entries);
+              team.awW+=wins;
+              team.awL+=entries.length-1-wins;
+            });
+          }else allPlaySkipped++;
+        }
         if(week===null){missing++;return;}
         var by={};(week||[]).forEach(function(e){if(e.matchup_id==null||!owners[e.roster_id])return;
           (by[e.matchup_id]=by[e.matchup_id]||[]).push(e);
@@ -6477,7 +6514,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       });
       seasons.push({year:H.league.season,teams:H.rosters.length,completed:H.weeks.length});
     });
-    return {franchise:franchise,games:games,seasons:seasons,missing:missing};
+    return {franchise:franchise,games:games,seasons:seasons,missing:missing,allPlaySkipped:allPlaySkipped};
   }
   function renderHistory(){
     if(!HISTORY.length)return;
@@ -6485,7 +6522,16 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     $('historyNote').textContent=HISTORY.length+' linked season(s) loaded; '+D.games.length+' completed matchups.'+(D.missing?' WARNING: '+D.missing+' completed-week API requests failed; records may be incomplete.':'')+' All-time standings use Sleeper’s official season totals. Head-to-head uses weekly matchup scores and lists playoffs separately. Historical continuity currently follows Sleeper owner IDs; franchise ownership transfers need an explicit mapping before records can be certified.';
     $('seasonArchive').innerHTML=D.seasons.sort(function(a,b){return b.year-a.year;}).map(function(x){return '<span class="chip">'+esc(x.year)+' · '+x.teams+' teams · '+x.completed+' completed weeks</span>';}).join(' ');
     keys.sort(function(a,b){return F[b].w-F[a].w||F[b].pf-F[a].pf;});
-    $('historicStandings').innerHTML=keys.map(function(id){var f=F[id],g=f.w+f.l+f.t;return '<tr><td class="tn">'+historicalLink(id,f.name)+'</td><td class="num">'+f.w+'–'+f.l+'–'+f.t+'</td><td class="num">'+(g?f1((f.w+f.t*.5)/g*100):'0')+'%</td><td class="num">'+f2(f.pf)+'</td><td class="num">'+Object.keys(f.seasons).length+'</td></tr>';}).join('');
+    $('historicStandings').innerHTML=keys.map(function(id){
+      var f=F[id], games=f.w+f.l+f.t, comparisons=f.awW+f.awL;
+      function cell(label,value){return '<td class="num" data-label="'+label+'">'+value+'</td>';}
+      return '<tr><td class="tn">'+historicalLink(id,f.name)+'</td>'+
+        cell('W–L–T',f.w+'–'+f.l+'–'+f.t)+cell('Win %',games?f1((f.w+f.t*0.5)/games*100)+'%':'—')+
+        cell('All-play',allPlayRecord(f))+cell('All-play %',comparisons?f1(f.awW/comparisons*100)+'%':'—')+
+        cell('PF',f2(f.pf))+cell('Seasons',Object.keys(f.seasons).length)+'</tr>';
+    }).join('');
+    $('historyAllPlayNote').textContent='All-play compares each team with every other team each completed regular-season week. Ties count as half a win and half a loss.'+
+      (D.allPlaySkipped?' Incomplete weeks excluded: '+D.allPlaySkipped+'.':'');
     renderHistoryH2H(D);
     var regs=D.games.filter(function(g){return g.reg;});
     // Rank individual completed regular-season performances; the same team can appear more than once.
