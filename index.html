@@ -3037,6 +3037,71 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
 #allPlayChart .dtrack::before{display:none}
 #allPlayChart .bpos{left:0}
 </style>
+<style>
+@media(max-width:800px){
+  body .wrap{box-sizing:border-box;min-width:0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .wrap>*,.stack>*,.h2h-panel>*,.draft-tab-panel,.hub-panel,.players-workspace,.picker>*,.data-health>*{min-width:0;max-width:100%;box-sizing:border-box}
+  .wrap :is(.scroll,.bracket-viewport,.hub-tabs){max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+  .wrap :is(.picker,.btnrow,.swap-controls,.mast-brandrow,.stand-viewbar){flex-wrap:wrap}
+  .wrap :is(select,input:not([type=checkbox],[type=radio],[type=range]),textarea){min-width:0;max-width:100%;box-sizing:border-box;font-size:16px!important;min-height:44px}
+  .wrap :is(.section-tab,.draft-tabs button,.hub-tabs button,.stand-viewtabs button,.themebtn,.btnrow button,.matchups-week-controls button){min-height:44px}
+  .wrap :is(h1,h2,h3,h4,.note,.data-health,.stand-highlight,.hof-metric,.picker label){overflow-wrap:anywhere}
+  .mast .site-nav-shell #nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px!important;overflow:visible!important}
+  .mast .site-nav-shell #nav>a,.mast .site-nav-shell #leagueMenuBtn{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;width:100%;box-sizing:border-box;
+    padding:6px 3px!important;text-align:center;white-space:normal;line-height:1.2!important;font-size:13px!important;overflow-wrap:anywhere
+  }
+  .mast #leagueMenu{grid-column:1/-1;min-width:0}
+  .mast #leagueMenuItems{position:static;width:100%;box-sizing:border-box;max-height:60dvh;box-shadow:none}
+  .mast #leagueMenuItems a{display:flex;align-items:center;min-height:44px;box-sizing:border-box}
+  .mast #leagueMenuBtn[aria-expanded=true]{background:var(--tint)!important;color:var(--accent)!important}
+  #history .section-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #history .section-tab-panel{padding:12px}
+  #history .section-tab{white-space:normal;min-width:0;overflow-wrap:anywhere}
+  #hist-rivalries .h2h-small label,#an-h2h .h2h-small label{display:grid;gap:6px;margin-bottom:10px}
+  #historyH2HTeam,#h2hTeam{width:100%;max-width:100%}
+  #historyH2HOpponents{gap:6px}
+  #historyH2HOpponents .h2h-matchup{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+    width:100%;min-height:48px;padding:9px 12px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font-size:14px}
+  #historyH2HOpponents .h2h-matchup span{overflow-wrap:anywhere}
+  #historyH2HOpponents .h2h-matchup strong{white-space:nowrap;color:var(--accent)}
+  #historyH2HOpponents .h2h-matchup[aria-pressed=true]{background:var(--tint);border-color:var(--accent);box-shadow:none}
+  #h2hResult .h2h-panel{grid-template-columns:minmax(0,1fr);gap:12px}
+  #h2hResult .h2h-overview,#hist-hall .hof-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #h2hResult .h2h-stat,#hist-hall .hof-metric{min-width:0;padding:10px}
+  #h2hResult .h2h-stat strong,#h2hSeriesHeading{font-size:19px}
+  #h2hResult .h2h-stat small{font-size:12px;overflow-wrap:anywhere}
+  #h2hResult .h2h-list{border:0;box-shadow:none;background:transparent}
+  #h2hResult .h2h-list :is(table,tbody),#hist-hall .hof-table,#hist-hall .hof-table tbody{display:block;width:100%;min-width:0!important}
+  #h2hResult .h2h-list thead,#hist-hall .hof-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #h2hResult .h2h-list tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 10px;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+  #h2hResult .h2h-list td,#hist-hall .hof-table td{display:block;position:static!important;padding:0!important;border:0!important;box-shadow:none!important;white-space:normal;min-width:0!important;background:transparent!important;font-size:13px!important}
+  #h2hResult .h2h-list td:nth-child(-n+3){color:var(--muted);font-size:12px!important}
+  #h2hResult .h2h-list td:nth-child(3){text-align:right}
+  #h2hResult .h2h-list td:nth-child(4){grid-column:1/-1;text-align:left;font-size:18px!important;font-weight:750}
+  #h2hResult .h2h-list td:nth-child(6){grid-column:2/-1;text-align:right}
+  #h2hResult .h2h-list td[colspan]{grid-column:1/-1}
+  #hist-hall .hof-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 5px;padding:14px 10px;border-bottom:1px solid var(--line)}
+  #hist-hall .hof-table td:nth-child(1){grid-column:1;grid-row:1;text-align:left;color:var(--muted)}
+  #hist-hall .hof-table td:nth-child(1)::before{content:'#'}
+  #hist-hall .hof-table td:nth-child(2){grid-column:1/-1;grid-row:1;margin:0 65px 0 32px;text-align:left;overflow-wrap:anywhere;font-weight:750}
+  #hist-hall .hof-table td:nth-child(3){grid-column:3;grid-row:1;text-align:right;justify-self:end}
+  #hist-hall .hof-table td:nth-child(3)::after{content:' pts'}
+  #hist-hall .hof-table td:nth-child(n+4){text-align:center;font-weight:700}
+  #hist-hall .hof-table td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:500}
+}
+@media(max-width:560px){
+  #historyH2HOpponents,#h2hOpponents{grid-template-columns:minmax(0,1fr)}
+  #h2hOpponents div{min-height:36px}
+  #h2hOpponents dt{font-size:14px}
+  .wrap .picker{display:flex;align-items:stretch;flex-direction:column;gap:7px}
+  .wrap .picker select{width:100%}
+  #analytics .section-tabs,#picks .draft-tabs,#picks .draft-center-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #analytics .section-tabs button,#picks .draft-tabs button,#picks .draft-center-nav button{white-space:normal;min-width:0;padding:8px 4px!important;overflow-wrap:anywhere}
+  #standings .stand-summary .stand-highlight{min-width:0;overflow-wrap:anywhere}
+  #history .section-tab{padding:8px 3px!important;font-size:12px!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3373,7 +3438,7 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
       <h3 class="section-panel-heading">Head-to-head history</h3>
       <p class="note">All recorded meetings, including the postseason. Select a record to open the series below.</p>
       <div class="h2h-wide"><table class="h2h-matrix" id="historyH2HMatrix" aria-label="All-time head-to-head records. Records are from the row team’s perspective."></table></div>
-      <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><dl id="historyH2HOpponents"></dl></div>
+      <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><div id="historyH2HOpponents"></div></div>
       <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
@@ -6245,7 +6310,7 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     function metric(icon,value,label,detail){return '<div class="hof-metric"><div class="icon" aria-hidden="true">'+icon+'</div><div class="value">'+value+'</div><div class="label">'+label+'</div><div class="detail">'+esc(detail)+'</div></div>';}
     var mostTitles=champions.length?champions[0].name:'Not yet verified';
     var metrics='<div class="hof-metrics">'+metric('🏆',verifiedFinals,'Verified championships','Across '+seasonsChecked+' completed seasons')+metric('🥈',arr.reduce(function(s,x){return s+x.runner;},0),'Runner-up finishes','Verified championship-game losses')+metric('🥉',arr.reduce(function(s,x){return s+x.top3;},0),'Top-three finishes','Confirmed playoff placements')+metric('🎟️',arr.reduce(function(s,x){return s+x.playoffs;},0),'Playoff appearances','Verified winners-bracket berths')+'</div>';
-    var rows=arr.map(function(x,i){return '<tr><td class="rank">'+(i+1)+'</td><td class="tn">'+esc(x.name)+'</td><td class="num hof-score">'+x.score+'</td><td class="num champ-col">'+x.champ+'</td><td class="num">'+x.runner+'</td><td class="num">'+x.top3+'</td><td class="num">'+x.top5+'</td><td class="num">'+x.playoffs+'</td><td class="num">'+x.last+'</td></tr>';}).join('');
+    var rows=arr.map(function(x,i){return '<tr><td class="rank">'+(i+1)+'</td><td class="tn">'+esc(x.name)+'</td><td class="num hof-score">'+x.score+'</td><td data-label="Titles" class="num champ-col">'+x.champ+'</td><td data-label="Runner-up" class="num">'+x.runner+'</td><td data-label="Top 3" class="num">'+x.top3+'</td><td data-label="Top 5" class="num">'+x.top5+'</td><td data-label="Playoffs" class="num">'+x.playoffs+'</td><td data-label="Last place" class="num">'+x.last+'</td></tr>';}).join('');
     var titleRows=champions.map(function(x){return '<tr><td class="tn">'+esc(x.name)+'</td><td class="num champ-col">'+x.champ+'</td><td>'+x.titles.slice().sort().reverse().map(function(y){return '<span class="hof-badge">'+esc(y)+'</span>';}).join('')+'</td></tr>';}).join('');
     $('hallContent').innerHTML='<div class="hof-hero"><h3>AP Fantasy Football · Trophy Room</h3><p>Championships lead the way, but runner-up finishes and consistent playoff success also earn recognition. Only completed seasons and verifiable playoff placements count.</p></div>'+metrics+
       '<h3 class="hof-section-title">All-time franchise honors</h3><div class="scroll"><table class="hof-table" style="min-width:870px"><thead><tr><th>#</th><th>Franchise</th><th class="num">HOF points</th><th class="num">🏆 Titles</th><th class="num">🥈 Runner-up</th><th class="num">Top 3</th><th class="num">Top 5</th><th class="num">Playoffs</th><th class="num">Last place</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
@@ -6265,11 +6330,11 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
       b[g.b>g.a?0:g.b<g.a?1:2]++;
     });
     function teamName(id){return F[id].name;}
-    function matchupButton(a,b,record){
+    function matchupButton(a,b,record,showName){
       var label=teamName(a)+' vs '+teamName(b)+' · '+(record?formatH2HRecord(record):'No recorded meetings');
       return '<button type="button" class="h2h-matchup" data-series-team="'+esc(a)+'" data-series-opponent="'+esc(b)+
         '" aria-controls="h2hResult" aria-label="'+esc(label)+'" aria-pressed="'+(historySeries[0]===a&&historySeries[1]===b)+'">'+
-        formatH2HRecord(record)+'</button>';
+        (showName?'<span>'+esc(teamName(b))+'</span><strong>'+formatH2HRecord(record)+'</strong>':formatH2HRecord(record))+'</button>';
     }
     $('historyH2HMatrix').innerHTML=headToHeadMatrix(ids,records,teamName,matchupButton);
     var select=$('historyH2HTeam'), previous=select.value;
@@ -6278,8 +6343,13 @@ body .data-health.healthy { padding: 6px 12px; background: transparent; border: 
     select.value=F[previous]?previous:roster&&F[roster.owner_id]?roster.owner_id:ids[0]||'';
     select.onchange=function(){
       var a=select.value;
+      if(historySeries.length&&historySeries[0]!==a){
+        historySeries=[];
+        $('h2hResult').hidden=true;
+        $('historyH2HMatrix').querySelectorAll('[aria-pressed=true]').forEach(function(cell){cell.setAttribute('aria-pressed','false');});
+      }
       $('historyH2HOpponents').innerHTML=ids.filter(function(b){return a!==b;}).map(function(b){
-        return '<div><dt>'+esc(teamName(b))+'</dt><dd>'+matchupButton(a,b,records[a][b])+'</dd></div>';
+        return matchupButton(a,b,records[a][b],true);
       }).join('');
     };
     select.onchange();
