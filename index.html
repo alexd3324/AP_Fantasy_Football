@@ -3275,6 +3275,21 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   #consistencyTable .ap-franchise{white-space:normal;overflow-wrap:anywhere}
 }
 </style>
+<style>
+/* Pick projections: let the wide table scroll inside its own box. */
+#picks :is(.draft-center-view,.draft-center-view.is-active,.pick-projection-module,#pickProjectionContent,.pick-projection-module>*,#pickProjectionContent>*){min-width:0;max-width:100%;box-sizing:border-box}
+#picks :is(.pick-projection-module,#pickProjectionContent){grid-template-columns:minmax(0,1fr)}
+#picks .pick-projection-module .scroll{overflow-x:auto}
+/* Standings: full width with playoff odds underneath, and no inner height limit. */
+#standings .stand-table-wrap{max-height:none}
+#standings .ap-grid:has(#apOdds){grid-template-columns:minmax(0,1fr)}
+#standings #apOdds:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}
+#standings #apOdds :is(h3,small){grid-column:1/-1}
+#standings #apOdds button:first-of-type{margin-top:0}
+@media(max-width:700px){#standings #apOdds:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#projectedBracket.is-live .bracket-desc::after{content:none}
+.bracket-placement{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3690,9 +3705,9 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   };
   var list = function (a) { return a.length < 2 ? (a[0] || "") : a.length === 2 ? a[0] + " and " + a[1] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
 
-  /* Hand-written Dynasty Dispatch features. Add one entry per week; any week without one gets an automatic recap. */
+  /* Hand-written Dynasty Dispatch features, keyed "season-week". Add one entry per week; any week without one gets an automatic recap. */
   var FEATURES = {
-    5: {
+    "2026-5": {
       headline: "Campburgers Smash the Season High as the Playoff Picture Shifts",
       dek: "Dan Campburgers drop 252.71, Goffenheimer stay perfect, and Pulham Bluecocks keep waiting for their record to catch up.",
       paras: [
@@ -3704,6 +3719,8 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       ]
     }
   };
+
+  function featureFor(week) { return FEATURES[((S.league && S.league.season) || "") + "-" + week]; }
 
   var standSort="seed", standDesc=false, standView="standings", capitalSort="rank", capitalDesc=false;
   var S = {};
@@ -3809,6 +3826,10 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
         (function(w){ jobs.push(getJSON(base + "/matchups/" + w).then(function(d){ S.futureWeeks[w] = d || []; }).catch(function(){ S.futureWeeks[w] = []; })); })(fw);
       }
       jobs.push(S.league.draft_id ? getJSON("/draft/" + S.league.draft_id).then(function (d) { S.draftDone = d && d.status === "complete"; }).catch(function () { S.draftDone = true; }) : Promise.resolve());
+      // Once the regular season is scored, load Sleeper's actual playoff bracket.
+      var previousBracket = S.bracket;
+      S.bracket = null;
+      if (playoffsStarted()) jobs.push(getJSON(base + "/winners_bracket").then(function (d) { S.bracket = d || []; }).catch(function () { S.bracket = previousBracket || []; }));
       return Promise.all(jobs);
     }).then(function () {
       scenarioBaseline=null;
@@ -4144,7 +4165,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       }).join('')+'</button>';
     }).join(''):'';
     var odds=$('apOdds');
-    odds.hidden=!scenarioBaseline||!scenarioContext||standView!=='standings';
+    odds.hidden=liveBracket()||!scenarioBaseline||!scenarioContext||standView!=='standings';
     if(!odds.hidden){
       odds.innerHTML='<h3>Playoff odds</h3><small>3,000 simulated seasons</small>'+S.order.map(function(id){
         var stat=scenarioBaseline[id];
@@ -4160,7 +4181,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   });
   function renderHomeFeed(){
     var latest=Math.min(S.lastScored,S.leg);
-    var article=latest&&(FEATURES[latest]||autoRecap(latest));
+    var article=latest&&(featureFor(latest)||autoRecap(latest));
     var moves=S.tx.filter(function(t){return t.status==='complete'&&t.type!=='trade'&&t.roster_ids&&t.roster_ids.length;})
       .sort(function(a,b){return b.created-a.created;}).slice(0,3);
     $('apFeed').innerHTML=(article?'<a class="ap-panel ap-story" href="#dispatch"><small>Dynasty Dispatch · Week '+latest+
@@ -4383,7 +4404,63 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     new ResizeObserver(function(){requestAnimationFrame(drawFixedBracketLines);}).observe($('bracketContent'));
   }
   window.addEventListener('resize',function(){requestAnimationFrame(drawFixedBracketLines);});
+  function playoffsStarted(){
+    var st=(S.league&&S.league.settings)||{},start=Number(st.playoff_week_start)||0;
+    return !!start&&Number(S.lastScored||0)>=start-1;
+  }
+  function liveBracket(){return playoffsStarted()&&Array.isArray(S.bracket)&&S.bracket.length>0;}
+  // Sleeper playoff_round_type: 0 = one week per round, 1 = two-week final, 2 = two weeks per round.
+  function roundWeeks(r,rounds){
+    var st=S.league.settings||{},start=Number(st.playoff_week_start),type=Number(st.playoff_round_type)||0;
+    if(type===2)return [start+2*(r-1),start+2*(r-1)+1];
+    var first=start+r-1;
+    return type===1&&r===rounds?[first,first+1]:[first];
+  }
+  function renderLiveBracket(el){
+    var games=S.bracket.slice(),rounds=Math.max.apply(null,games.map(function(g){return g.r;}));
+    var finalGame=games.find(function(g){return g.p===1;});
+    // Walk back from the title game so each column lines up with the game it feeds.
+    var path=[],level=finalGame?[finalGame]:[];
+    while(level.length){
+      path.unshift(level);
+      var prev=[];
+      level.forEach(function(g){[g.t1_from,g.t2_from].forEach(function(f){
+        if(f&&f.w!=null){var m=games.find(function(x){return x.m===f.w;});if(m)prev.push(m);}
+      });});
+      level=prev;
+    }
+    var seeds=S.order.slice(0,Number((S.league.settings||{}).playoff_teams)||6);
+    function team(id,g,from){
+      if(id==null)return '<div class="bracket-placeholder">'+(from?(from.w!=null?'Winner':'Loser')+' of game '+(from.w!=null?from.w:from.l):'To be decided')+'</div>';
+      var weeks=roundWeeks(g.r,rounds),total=0,scored=false;
+      weeks.forEach(function(w){(S.weeks[w]||[]).forEach(function(e){if(e.roster_id===id){total+=Number(e.points)||0;if(Number(e.points)>0)scored=true;}});});
+      var seed=seeds.indexOf(id)+1;
+      return '<div class="bracket-team'+(g.w===id?' bracket-winner':'')+'"><span class="bracket-seed">'+(seed||'–')+'</span><strong>'+esc(tname(id))+'</strong>'+(scored?'<span class="bracket-score">'+f2(total)+'</span>':'<small>'+esc(recStr(S.T[id]))+'</small>')+'</div>';
+    }
+    function slot(g,label){return '<div class="bracket-game"><span class="bracket-game-label">'+esc(label)+' · Game '+g.m+'</span>'+team(g.t1,g,g.t1_from)+team(g.t2,g,g.t2_from)+(g.p===1?'<div class="bracket-game-sub"><span class="bracket-champion">'+(g.w!=null?'🏆 '+esc(tname(g.w)):'Champion to be determined')+'</span></div>':'')+'</div>';}
+    function weekLabel(r){var w=roundWeeks(r,rounds);return w.length>1?'Weeks '+w[0]+'–'+w[1]:'Week '+w[0];}
+    var names=path.length===3?['Wild Card','Semifinals','Championship']:path.map(function(_,i){return i===path.length-1?'Championship':'Round '+(i+1);});
+    var classes=path.length===3?['wild-round','semi-round','final-round']:path.map(function(){return '';});
+    var main=path.reduce(function(a,l){return a.concat(l);},[]);
+    var others=games.filter(function(g){return main.indexOf(g)<0;}).sort(function(a,b){return a.r-b.r||a.m-b.m;});
+    el.innerHTML='<div class="bracket-viewport" tabindex="0" role="region" aria-label="Playoff bracket by round"><div class="bracket-grid">'+
+      path.map(function(level,i){return '<div class="bracket-round '+classes[i]+'"><h3>'+names[i]+' · '+weekLabel(level[0].r)+'</h3>'+level.map(function(g){return slot(g,g.p===1?'AP TITLE GAME':names[i]);}).join('')+'</div>';}).join('<div class="bracket-connector" aria-hidden="true"></div>')+
+      '</div></div>'+
+      (others.length?'<details class="bracket-method"><summary>Placement games</summary><div class="bracket-placement">'+others.map(function(g){return slot(g,(g.p?(g.p===3?'3rd':g.p+'th')+' place':'Placement')+' · '+weekLabel(g.r));}).join('')+'</div></details>':'');
+    var inBracket={};games.forEach(function(g){[g.t1,g.t2].forEach(function(id){if(id!=null)inBracket[id]=true;});});
+    var missing=seeds.filter(function(id){return !inBracket[id];});
+    $('bracketSimStatus').textContent=missing.length?'Check the commissioner settings: Sleeper’s bracket does not include '+list(missing.map(tname))+', who qualify under this site’s seeding.':'';
+    requestAnimationFrame(drawFixedBracketLines);
+  }
   function renderProjectedBracket(){
+    var live=liveBracket();
+    $('scenarioExplorer').hidden=live||!S.analyticsSafe;
+    if(live){$('wildcardDetails').hidden=true;$('apOdds').hidden=true;}
+    $('simulatePlayoffsBtn').hidden=live;
+    document.querySelector('#projectedBracket h2').textContent=live?'Playoff Bracket':'Projected Playoff Bracket';
+    $('projectedBracket').classList.toggle('is-live',live);
+    document.querySelector('#projectedBracket .bracket-desc').textContent=live?'Matchups, scores and results from Sleeper':'Current top six · provisional seeds · fixed bracket preview';
+    if(live){renderLiveBracket($('bracketContent'));return;}
     var el=$('bracketContent'),cut=Number((S.league.settings||{}).playoff_teams||6),btn=$('simulatePlayoffsBtn');
     if(cut!==6){el.innerHTML='<p class="note">This preview currently supports the league’s six-team playoff format.</p>';if(btn)btn.disabled=true;return;}
     var ids=S.order.slice(0,6);
@@ -4836,6 +4913,8 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   var scenarioReady=false, scenarioContext=null, scenarioBaseline=null;
   function setupScenarioExplorer(){
     if(S.analyticsSafe===false)return;
+    var keptLocks={};
+    document.querySelectorAll('[data-scenario-pair]').forEach(function(el){if(el.value)keptLocks[el.getAttribute('data-week')+':'+el.dataset.scenarioPair]=el.value;});
     $('scenarioResults').innerHTML='';
     var box=$('scenarioExplorer');if(!box||!S.T)return;
     var last=Math.min(S.lastScored,regEnd()),next=last+1,ids=S.ids.slice(),future=[],missing=[];
@@ -4853,10 +4932,14 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     var leagueAvg=ids.reduce(function(a,id){return a+S.T[id].pf/Math.max(1,last);},0)/Math.max(1,ids.length),strength={};
     ids.forEach(function(id){var scores=[];for(var w=1;w<=last;w++)(S.weeks[w]||[]).forEach(function(e){if(Number(e.roster_id)===id&&e.matchup_id!=null)scores.push(Number(e.points)||0);});var mean=scores.length?scores.reduce(function(a,b){return a+b;},0)/scores.length:leagueAvg,shrink=scores.length/(scores.length+3),mu=mean*shrink+leagueAvg*(1-shrink),variance=scores.length>1?scores.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/(scores.length-1):0;strength[id]={mu:mu,sd:Math.max(20,Math.sqrt(variance)*shrink+mu*.18*(1-shrink))};});
     scenarioContext={ids:ids,current:current,future:future,next:next,strength:strength,cut:Number((S.league.settings||{}).playoff_teams||6)};
-    $('scenarioGames').innerHTML=future.filter(function(g){return g.week===next;}).map(function(g,i){return '<div class="scenario-game"><label for="scenarioGame'+i+'">'+esc(tname(g.a))+' vs. '+esc(tname(g.b))+'</label><select id="scenarioGame'+i+'" data-scenario-pair="'+g.a+'-'+g.b+'"><option value="">No prediction — simulate game</option><option value="'+g.a+'">'+esc(tname(g.a))+' wins</option><option value="'+g.b+'">'+esc(tname(g.b))+' wins</option></select></div>';}).join('');
+    var gamesHtml=future.filter(function(g){return g.week===next;}).map(function(g,i){return '<div class="scenario-game"><label for="scenarioGame'+i+'">'+esc(tname(g.a))+' vs. '+esc(tname(g.b))+'</label><select id="scenarioGame'+i+'" data-week="'+next+'" data-scenario-pair="'+g.a+'-'+g.b+'"><option value="">No prediction — simulate game</option><option value="'+g.a+'">'+esc(tname(g.a))+' wins</option><option value="'+g.b+'">'+esc(tname(g.b))+' wins</option></select></div>';}).join('');
+    // Only rebuild the dropdowns when the matchups change, so an open menu survives a refresh.
+    var gamesBox=$('scenarioGames'),signature=next+'|'+future.filter(function(g){return g.week===next;}).map(function(g){return g.a+'-'+g.b+':'+tname(g.a)+':'+tname(g.b);}).join('|');
+    if(gamesBox.dataset.signature!==signature||!gamesBox.querySelector('select')){gamesBox.dataset.signature=signature;gamesBox.innerHTML=gamesHtml;}
+    gamesBox.querySelectorAll('[data-scenario-pair]').forEach(function(el){var v=keptLocks[next+':'+el.dataset.scenarioPair];if(v)el.value=v;});
     $('scenarioRun').disabled=false;
     if(!scenarioReady){scenarioReady=true;teamSelect.addEventListener('change',function(){renderScenarioView();});$('scenarioRun').addEventListener('click',function(){runScenario();});$('scenarioReset').addEventListener('click',function(){document.querySelectorAll('[data-scenario-pair]').forEach(function(el){el.value='';});runScenario();});$('scenarioGames').addEventListener('change',function(){ $('scenarioStatus').textContent='Predictions changed. Recalculate to update the odds.';});}
-    scenarioBaseline=simulateScenario({});renderScenarioView();if(S&&S.T)renderStandings();
+    scenarioBaseline=simulateScenario({});renderScenarioView();if(Object.keys(keptLocks).length)runScenario();else $('scenarioStatus').textContent='';if(S&&S.T)renderStandings();
   }
   function simulateScenario(locks){
     var ctx=scenarioContext;if(!ctx)return null;
@@ -4988,7 +5071,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
       return '<button type="button" data-d="' + w + '" aria-pressed="' + (w === dispWeek) + '">Week ' + w + "</button>";
     }).join("");
     var F = weekFacts(dispWeek);
-    var feat = FEATURES[dispWeek];
+    var feat = featureFor(dispWeek);
     var art = feat || autoRecap(dispWeek);
     if (art && F) {
       // Preserve editorial narrative; render structured stats below, not as a wall of text.
@@ -5269,7 +5352,7 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
     var box=$('matchupAnalysis');
     if(!box)return;
     var F=weekFacts(week);
-    if(!F){box.innerHTML='';return;}
+    if(!F||!F.ents.some(function(e){return Number(e.points)>0;})){box.innerHTML='';return;}
     var ents=F.ents,n=ents.length;
     var sorted=ents.slice().sort(function(a,b){return (Number(b.points)||0)-(Number(a.points)||0);});
     var pts=sorted.map(function(e){return Number(e.points)||0;});
@@ -6985,11 +7068,11 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
   });
   $("slink").href = "https://sleeper.com/leagues/" + LEAGUE_ID;
   route(false);
-  /* Optional weekly editorial features: data/features.json, e.g. {"6":{"headline":"…","dek":"…","paras":["…"]}} */
+  /* Optional weekly editorial features: data/features.json, e.g. {"2026-6":{"headline":"…","dek":"…","paras":["…"]}} */
   function loadFeatures(){
     return fetch("data/features.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
       if(!d||typeof d!=="object")return;
-      Object.keys(d).forEach(function(k){var f=d[k];if(f&&f.headline&&Array.isArray(f.paras))FEATURES[k]=f;});
+      Object.keys(d).forEach(function(k){var f=d[k];if(f&&f.headline&&Array.isArray(f.paras))FEATURES[k.indexOf('-')<0?'2026-'+k:k]=f;});
       if(S.league){renderDispatch();renderHomeFeed();}
     }).catch(function(){});
   }
