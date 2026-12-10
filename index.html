@@ -3253,14 +3253,14 @@ body .wrap>section :is(.shead,.section-page-head,.matchups-page-head,.hub-headin
 }
 </style>
 <style>
-#historyTotals td:nth-child(4),#historyTotals td:nth-child(5){color:var(--accent);font-weight:700}
+:is(#historyTotals,#bestTotals) td:nth-child(4),:is(#historyTotals,#bestTotals) td:nth-child(5){color:var(--accent);font-weight:700}
 @media(max-width:800px){
-  #historyTotals,#historyTotals tbody{display:block;width:100%;min-width:0!important}
-  #historyTotals thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #historyTotals tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border-bottom:1px solid var(--line)}
-  #historyTotals td{display:block;min-width:0!important;padding:0!important;border:0!important;text-align:left!important;white-space:normal;overflow-wrap:anywhere;font-size:14px!important}
-  #historyTotals td:first-child{grid-column:1/-1;font-weight:750}
-  #historyTotals td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:500}
+  :is(#historyTotals,#bestTotals),:is(#historyTotals,#bestTotals) tbody{display:block;width:100%;min-width:0!important}
+  :is(#historyTotals,#bestTotals) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :is(#historyTotals,#bestTotals) tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border-bottom:1px solid var(--line)}
+  :is(#historyTotals,#bestTotals) td{display:block;min-width:0!important;padding:0!important;border:0!important;text-align:left!important;white-space:normal;overflow-wrap:anywhere;font-size:14px!important}
+  :is(#historyTotals,#bestTotals) td:first-child{grid-column:1/-1;font-weight:750}
+  :is(#historyTotals,#bestTotals) td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);font-weight:500}
 }
 </style>
 <style>
@@ -3708,6 +3708,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
       <button type="button" class="section-tab" data-panel="hist-seasons" aria-selected="true">📚 Season archive</button>
       <button type="button" class="section-tab" data-panel="hist-records" aria-selected="false">🏆 League records</button>
       <button type="button" class="section-tab" data-panel="hist-rivalries" aria-selected="false">⚔️ Head-to-head</button>
+      <button type="button" class="section-tab" data-panel="hist-best" aria-selected="false">Best Seasons</button>
       <button type="button" class="section-tab" data-panel="hist-hall" aria-selected="false">🏅 Hall of Fame</button>
     </div>
     <div class="section-tab-panel is-active" id="hist-seasons" role="tabpanel">
@@ -3727,6 +3728,12 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
       <div class="h2h-wide"><table class="h2h-matrix" id="historyH2HMatrix" aria-label="All-time head-to-head records. Records are from the row team’s perspective."></table></div>
       <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><div id="historyH2HOpponents"></div></div>
       <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
+    </div>
+    <div class="section-tab-panel" id="hist-best" role="tabpanel">
+      <h3 class="section-panel-heading">Best team seasons</h3>
+      <p class="note">All-play win percentage is worth up to 55 points and regular-season win percentage up to 20. Each playoff win earns 5 points, including the final. Champions earn another 10 🏆. Byes and placement games earn zero. All-play ties count as half a win and half a loss.</p>
+      <div class="scroll"><table id="bestTotals"><thead><tr><th>Rank · Franchise</th><th class="num">Season</th><th class="num">W–L–T</th><th class="num">Score</th><th class="num">Playoff wins</th><th class="num">All-play</th><th class="num">All-play %</th><th class="num">PF / game</th><th class="num">PF</th></tr></thead><tbody id="bestRows"></tbody></table></div>
+      <p class="note" id="bestNote">Loading seasons…</p>
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
       <h3 class="section-panel-heading">Hall of Fame</h3>
@@ -6809,6 +6816,51 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     });
     return {franchise:franchise,games:games,seasons:seasons,missing:missing,allPlaySkipped:allPlaySkipped};
   }
+  function renderBestSeasons(F){
+    const rows=[], skipped=[];
+    HISTORY.forEach(H=>{
+      const year=H.league.season, n=Number(H.league.total_rosters)||H.rosters.length;
+      const end=Number((H.league.settings||{}).playoff_week_start||15)-1;
+      const weeks=H.weeks.slice(0,end);
+      const ids=new Set(H.rosters.map(r=>String(r.roster_id)));
+      if(n<2||ids.size!==n||end<1||weeks.length!==end||weeks.some(w=>!w||w.length!==n||
+        new Set(w.map(e=>String(e.roster_id))).size!==n||
+        w.some(e=>!ids.has(String(e.roster_id))||e.matchup_id==null||!Number.isFinite(e.points)))){
+        skipped.push(year);return;
+      }
+      const results=(H.bracket||[]).filter(m=>Number(m.p||0)<=1 &&
+        !m.t1_from?.l && !m.t2_from?.l && ids.has(String(m.w)) &&
+        ids.has(String(m.l)) && String(m.w)!==String(m.l));
+      const final=results.find(m=>Number(m.p)===1);
+      if(!final||H.league.status!=='complete'){skipped.push(year);return;}
+      H.rosters.forEach(r=>{
+        const id=r.owner_id||('unknown-'+H.league.league_id+'-'+r.roster_id);
+        let wins=0,pf=0;
+        weeks.forEach(w=>{
+          const e=w.find(x=>String(x.roster_id)===String(r.roster_id));
+          wins+=weeklyAllPlayWins(e,w);pf+=e.points;
+        });
+        const {wins:a=0,losses:b=0,ties:c=0}=r.settings||{};
+        const total=end*(n-1);
+        const champ=String(final.w)===String(r.roster_id);
+        const playoff=results.filter(m=>String(m.w)===String(r.roster_id)).length;
+        const rate=wins/total,pct=(+a+c/2)/Math.max(1,+a + +b + +c);
+        const score=+(55*rate+20*pct+5*playoff+(champ?10:0)).toFixed(2);
+        rows.push({year,id,champ,playoff,score,ap:wins+'–'+(total-wins),record:[a,b,c].join('–'),pct,rate,pf,avg:Math.round(pf*100)/100/end});
+      });
+    });
+    const compare=(a,b)=>b.score-a.score||b.rate-a.rate||b.pct-a.pct||b.avg-a.avg;
+    let rank=0;
+    $('bestRows').innerHTML=rows.sort(compare).map((r,i)=>{
+      if(!i||compare(rows[i-1],r))rank=i+1;
+      const cell=(label,value)=>'<td class="num" data-label="'+label+'">'+value+'</td>';
+      return '<tr><td class="tn">#'+rank+' · '+historicalLink(r.id,F[r.id].name)+(r.champ?' 🏆':'')+'</td>'+
+        cell('Season',esc(String(r.year)))+cell('W–L–T',r.record)+cell('Score',f2(r.score))+cell('Playoff wins',r.playoff)+
+        cell('All-play',r.ap)+cell('All-play %',f1(r.rate*100)+'%')+cell('PF / game',f2(r.avg))+cell('PF',f2(r.pf))+'</tr>';
+    }).join('');
+    $('bestNote').textContent=rows.length+' team seasons ranked. Only finished seasons with complete regular-season scores and a confirmed champion count. Ties break by all-play %, regular-season win %, then PF per game.'+
+      (skipped.length?' In progress or missing results: '+skipped.join(', ')+'.':'');
+  }
   function renderHistory(){
     if(!HISTORY.length)return;
     var D=histData(),F=D.franchise,keys=Object.keys(F);
@@ -6825,6 +6877,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     }).join('');
     $('historyAllPlayNote').textContent='All-play compares each team with every other team each completed regular-season week. Ties count as half a win and half a loss.'+
       (D.allPlaySkipped?' Incomplete weeks excluded: '+D.allPlaySkipped+'.':'');
+    renderBestSeasons(F);
     renderHistoryH2H(D);
     var regs=D.games.filter(function(g){return g.reg;});
     // Rank individual completed regular-season performances; the same team can appear more than once.
