@@ -4096,9 +4096,6 @@ body.league #standings #loBox{margin:0;position:relative}
 #standings #loBox .loHeading{font:700 30px/1.15 var(--display);text-transform:uppercase;padding:8px 0 16px}
 #standings #loStamp{font:500 12px/1.4 var(--body);text-transform:none;letter-spacing:0}
 #standings #loBody{padding:0}
-#standings #loViews{display:flex;gap:3px;padding:3px;background:var(--soft);border-radius:9px}
-#standings #loViews button{border:0;background:transparent;font:600 14px var(--body);color:var(--muted);padding:10px 18px;border-radius:6px}
-#standings #loViews button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px #0002}
 #standings #loBox #loRefresh{font:600 13px var(--body);color:var(--accent);padding:8px 12px}
 #standings #loScroll{border:1px solid var(--line);border-radius:9px;background:var(--surface);margin:12px 0}
 body.league #standings #loBox #loTable{width:100%;min-width:0;table-layout:auto}
@@ -4112,14 +4109,12 @@ body.league #standings #loBox #loTable td.loMain{font-weight:700;color:var(--acc
 @media(max-width:650px){
  #standings #loStamp{margin:5px 0 0;font-size:11px}
  #standings #loBox #loRefresh{position:absolute;right:0;top:7px}
- #standings #loViews{width:100%}
- #standings #loViews button{flex:1;padding:11px 2px;font-size:13px}
  body.league #standings #loBox #loTable :is(th,td){padding-inline:5px!important;font-size:clamp(12px,3.4vw,14px)!important}
  body.league #standings #loBox #loTable :is(th,td):first-child{width:auto;min-width:84px;padding-left:8px!important}
  body.league #standings #loBox #loTable th{font-size:12px!important}
 }
 body.league #standings.show-live > :is(#apGames,.standIntro,.hq-split-layout,.stand-viewbar){display:none!important}
-body.league #standings.show-live #loBox{max-width:940px;margin-inline:auto}
+body.league #standings.show-live #loBox{max-width:100%;margin-inline:auto}
 body.league #standings.show-live > .shead{display:none!important}
 body.league #standings.show-live #loBox{width:100%;min-width:0;box-sizing:border-box}
 #standings #loBox #loTable{min-width:0!important;width:100%!important}
@@ -4128,8 +4123,25 @@ body.league #standings.show-live #loBox{width:100%;min-width:0;box-sizing:border
 #standings #loBox #loTable td:first-child :is(button,a,span){white-space:normal!important;overflow-wrap:anywhere;text-decoration:none;font:inherit}
 #standings #loBox #loTable td:first-child :is(button,a):hover{text-decoration:underline}
 @media(max-width:650px){
- #standings #loBox #loViews{box-sizing:border-box;min-width:0}
- #standings #loBox #loViews button{min-width:0!important}
+}
+body.league #standings #loBox .loTools{color:var(--muted);font-size:13px}
+body.league #standings #loBox .loHeading{padding-bottom:5px}
+body.league #standings #loBox #loTable tr[data-odds-row]{cursor:pointer}
+body.league #standings #loBox #loTable td:first-child .loClub{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;color:var(--fg);font:650 15px/1.3 var(--body);text-decoration:none;width:100%}
+body.league #standings #loBox #loTable .loClub>span:first-child{font-size:17px;color:var(--muted)}
+body.league #standings #loBox #loTable .loClub .score-avatar{width:34px;height:34px;flex:none;font-size:11px}
+body.league #standings #loBox #loTable .chance{font-size:inherit;max-width:88px}
+body.league #standings #loBox #loTable .ap-detail td{background:var(--tint);text-align:left;width:auto;padding:15px}
+#loTable .loMore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;color:var(--muted);font-size:13px}
+#loTable .loMore b{display:block;color:var(--fg);font-size:15px}
+@media(max-width:650px){
+ #loTable .loMore{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #loTable .loScore{display:none}
+ body.league #standings #loBox #loTable td:first-child .loClub{gap:5px;font-size:13px}
+ body.league #standings #loBox #loTable .loClub .score-avatar{width:24px;height:24px}
+ body.league #standings #loBox #loTable .loClub>span:first-child{display:none}
+ body.league #standings #loBox #loTable .chance{width:auto;min-width:47px}
+ body.league #standings #loBox #loTable tr>:not(:first-child){width:1%}
 }
 </style></head>
 <body class="league">
@@ -4190,7 +4202,7 @@ body.league #standings.show-live #loBox{width:100%;min-width:0;box-sizing:border
  <div class="loHeading">Live Odds <span id="loStamp" role="status">Waiting for league data</span></div>
  <div id="loBody" hidden>
   <div class="loTools">
-   <div id="loViews" role="group" aria-label="Odds view"><button type="button" data-odds="overview" aria-pressed="true">Overview</button><button type="button" data-odds="games" aria-pressed="false">Scores</button><button type="button" data-odds="pf" aria-pressed="false">PF race</button><button type="button" data-odds="seeds" aria-pressed="false">Seeding</button></div>
+   <span>Select a team for more details</span>
    <button id="loRefresh" type="button">Refresh</button>
   </div>
   <div id="loScroll"><table id="loTable" aria-label="League odds"><thead><tr id="loLabels"></tr></thead><tbody id="loRows"></tbody></table></div>
@@ -5020,7 +5032,23 @@ function showHistoryPanel(id){
     for(const m of Object.values(models))m.pct=100-m.non/100;
     return {models,teams,year,w,n:liveN,nonPlayoff:6,games:Object.values(games),at:Date.now()};
   }
-  let oddsView='overview';
+  function teamAvatar(id) {
+    var t=S.T[id], name=tname(id);
+    var initials=name.trim().split(/\s+/).slice(0,2).map(function(word){return Array.from(word)[0]||'';}).join('').toUpperCase();
+    var sources=[];
+    [t&&t.teamAvatar,t&&t.avatar].forEach(function(value){
+      if(typeof value!=='string')return;
+      if(/^https:\/\//i.test(value))sources.push(value);
+      else if(/^[a-z0-9_-]+$/i.test(value)){
+        sources.push('https://sleepercdn.com/avatars/thumbs/'+value,'https://sleepercdn.com/avatars/'+value);
+      }
+    });
+    sources=Array.from(new Set(sources));
+    var img=sources.length?'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+esc(sources.shift())+'" data-fallback="'+esc(JSON.stringify(sources))+'" onerror="var urls=JSON.parse(this.dataset.fallback);if(urls.length){this.src=urls.shift();this.dataset.fallback=JSON.stringify(urls)}else{this.remove()}">':'';
+    return '<span class="score-avatar" aria-hidden="true">'+esc(initials||'—')+img+'</span>';
+  }
+
+  let expandedOdds=null;
   function livePaint(){
     if(!liveResult)return;
     const {models:m,teams,year,w,games}=liveResult,id=+$('loTeam').value,post=w>regEnd(),prior=liveSeries.at(-2);
@@ -5050,22 +5078,23 @@ function showHistoryPanel(id){
     html+='<h3>'+year+' first-round picks owned</h3>'+(own.length?'':'<p>No first-round picks held.</p>');
     for(const i of own)html+=name(i)+(i===id?' · Own':' · Acquired')+'<div class="loBins">'+m[i].dist.slice(1).map((n,j)=>'<span style="background:color-mix(in srgb,var(--accent) '+(5+35*n/liveN)+'%,var(--surface))">'+liveSlot(j+1)+'<b>'+livePct(n)+'</b></span>').join('')+'</div>';
     $('loFocus').innerHTML=html;
-    const views={
-      overview:post?[0,1,4,11]:[0,4,5,11],
-      games:[0,1,2,3,4],
-      pf:[0,7,8],
-      seeds:[0,5,6,9,10]
-    };
-    const cols=views[post&&['pf','seeds'].includes(oddsView)?'overview':oddsView];
-    const labels=['Franchise','Score','Left','Proj.','Win','Playoffs','Δ pp','PF wildcard','Most PF','Bye','#1 seed','Title'];
-    $('loLabels').innerHTML=cols.map(k=>'<th scope="col">'+labels[k]+'</th>').join('');
+    const cols=post?[0,1,4,11]:[0,1,4,5,11];
+    const labels=['Franchise','Score','Starters left','Projected score','Win','Playoffs','Playoff change','PF wildcard','Most PF','Bye','#1 seed','Title'];
+    const cellClass=k=>k===1&&!post?' class="loScore"':'';
+    $('loLabels').innerHTML=cols.map(k=>'<th scope="col"'+cellClass(k)+'>'+labels[k]+'</th>').join('');
     $('loRows').innerHTML=S.order.map(i=>{
-      const t=teams[i],x=m[i],delta=prior?x.pct-prior.v[i][0]:0;
-      const values=[name(i),t?f2(t.score):'—',t?t.left:'—',t?f1(x.projected/liveN):'—',t?livePct(x.win):'—',livePct(liveN-x.non),prior?(delta>0?'+':'')+delta.toFixed(1):'—',post?'—':livePct(x.wild),post?'—':livePct(x.pfLead),livePct(x.bye),post?'—':livePct(x.top),livePct(x.title)];
-      return '<tr>'+cols.map(k=>'<td'+(k===(post?11:5)?' class="loMain"':'')+'>'+values[k]+'</td>').join('')+'</tr>';
+      const t=teams[i],x=m[i],delta=prior?x.pct-prior.v[i][0]:0,open=expandedOdds===i;
+      const team='<button type="button" class="loClub" data-odds-team="'+i+'" aria-expanded="'+open+'"><span aria-hidden="true">'+(open?'−':'+')+'</span>'+teamAvatar(i)+'<span>'+name(i)+'</span></button>';
+      const values=[team,t?f2(t.score):'—',t?t.left:'—',t?f1(x.projected/liveN):'—',t?livePct(x.win):'—',livePct(liveN-x.non),prior?(delta>0?'+':'')+delta.toFixed(1)+' pp':'—',livePct(x.wild),livePct(x.pfLead),livePct(x.bye),livePct(x.top),livePct(x.title)];
+      const k=post?11:5,p=parseFloat(values[k]);
+      values[k]='<span class="chance" style="--p:'+p+'%;--bar:'+(p>=90?'#34bf96':p>=50?'#5d9aff':p>0?'#dfa642':'#8896aa')+'">'+values[k]+'</span>';
+      const row='<tr data-odds-row="'+i+'">'+cols.map(j=>'<td'+cellClass(j)+'>'+values[j]+'</td>').join('')+'</tr>';
+      if(!open)return row;
+      const extra=post?[2,3]:[1,2,3,7,8,9,10,6];
+      return row+'<tr class="ap-detail"><td colspan="'+cols.length+'"><div class="loMore">'+extra.map(j=>'<span>'+labels[j]+'<b>'+values[j]+'</b></span>').join('')+'</div></td></tr>';
     }).join('');
     const moves=prior?S.ids.map(i=>[i,(post?m[i].title/100:m[i].pct)-prior.v[i][post?1:0]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])):[];
-    $('loNote').innerHTML=(moves.length&&Math.abs(moves[0][1])>=.1?'Biggest '+(post?'title':'playoff')+' swing since '+time(prior.at)+' · '+name(moves[0][0])+' '+(moves[0][1]>0?'+':'')+moves[0][1].toFixed(1)+' pp. ':'')+(oddsView==='seeds'?'Δ pp = change in playoff odds since the last update.':oddsView==='games'?'Left = starters still to play or in progress. Proj. = estimated final score.':'');
+    $('loNote').innerHTML=(moves.length&&Math.abs(moves[0][1])>=.1?'Biggest '+(post?'title':'playoff')+' swing since '+time(prior.at)+' · '+name(moves[0][0])+' '+(moves[0][1]>0?'+':'')+moves[0][1].toFixed(1)+' pp. ':'');
     $('loFallback').textContent='Starters using fallback estimates: '+Object.values(teams).reduce((v,x)=>v+x.fallback,0)+'.';
     $('loBody').hidden=false;
   }
@@ -5094,7 +5123,7 @@ function showHistoryPanel(id){
       const sel=$('loTeam'),prev=+sel.value||myTeam()||S.ids.find(i=>S.T[i].handle==='alexd33')||S.order[0];
       if(!sel.options.length)sel.innerHTML=S.order.map(i=>'<option value="'+i+'">'+esc(tname(i))+'</option>').join('');
       sel.value=String(prev);
-      setOddsView(oddsView,w>regEnd());livePaint();renderStandings();renderPickProjections();if(!$('teamhub').hidden&&$('apTeamSeason'))$('apTeamSeason').outerHTML=teamSeasonPanel(+$('hubTeam').value);
+      livePaint();renderStandings();renderPickProjections();if(!$('teamhub').hidden&&$('apTeamSeason'))$('apTeamSeason').outerHTML=teamSeasonPanel(+$('hubTeam').value);
       if(location.hash==='#matchups')renderMatchupsPage();
       if(bracket)renderProjectedBracket();
       stamp.textContent='Week '+w+' · Updated '+new Date(result.at).toLocaleTimeString()+' · Every 60s';
@@ -5107,19 +5136,14 @@ function showHistoryPanel(id){
       }
     }finally{liveBusy=false}
   }
-  function setOddsView(view,post){
-    oddsView=post&&['pf','seeds'].includes(view)?'overview':view;
-    for(const btn of $('loViews').querySelectorAll('button')){
-      btn.hidden=post&&['pf','seeds'].includes(btn.dataset.odds);
-      btn.setAttribute('aria-pressed',String(btn.dataset.odds===oddsView));
-    }
-  }
-  $('loViews').onclick=e=>{
-    const btn=e.target.closest('[data-odds]');
-    if(!btn||!liveResult)return;
-    setOddsView(btn.dataset.odds,liveResult.w>regEnd());
+  $('loRows').onclick=e=>{
+    const row=e.target.closest('[data-odds-row]');
+    if(!row||!liveResult)return;
+    const i=+row.dataset.oddsRow;
+    expandedOdds=expandedOdds===i?null:i;
+    if(expandedOdds!==null)$('loTeam').value=String(i);
     livePaint();
-    $('loScroll').scrollLeft=0;
+    $('loRows').querySelector('[data-odds-team="'+i+'"]')?.focus({preventScroll:true});
   };
   $('loTeam').onchange=livePaint;
   $('loRefresh').onclick=liveUpdate;
@@ -5303,22 +5327,6 @@ function showHistoryPanel(id){
   function tname(id) { return S.T[id] ? S.T[id].name : "Team " + id; }
   function pname(id) { var n = NAMES[id]; return n ? n[0] : "Player " + id; }
   function ppos(id) { var n = NAMES[id]; return n ? n[1] : "?"; }
-  function teamAvatar(id) {
-    var t=S.T[id], name=tname(id);
-    var initials=name.trim().split(/\s+/).slice(0,2).map(function(word){return Array.from(word)[0]||'';}).join('').toUpperCase();
-    var sources=[];
-    [t&&t.teamAvatar,t&&t.avatar].forEach(function(value){
-      if(typeof value!=='string')return;
-      if(/^https:\/\//i.test(value))sources.push(value);
-      else if(/^[a-z0-9_-]+$/i.test(value)){
-        sources.push('https://sleepercdn.com/avatars/thumbs/'+value,'https://sleepercdn.com/avatars/'+value);
-      }
-    });
-    sources=Array.from(new Set(sources));
-    var img=sources.length?'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+esc(sources.shift())+'" data-fallback="'+esc(JSON.stringify(sources))+'" onerror="var urls=JSON.parse(this.dataset.fallback);if(urls.length){this.src=urls.shift();this.dataset.fallback=JSON.stringify(urls)}else{this.remove()}">':'';
-    return '<span class="score-avatar" aria-hidden="true">'+esc(initials||'—')+img+'</span>';
-  }
-
   function scoreChart(title, items) {
     return '<div class="score-chart"><h3>'+esc(title)+'</h3>'+items.map(function(item){
       return '<div class="score-chart-row"><span class="score-chart-label">'+esc(item.name)+'</span><span class="score-chart-track" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,item.percent)).toFixed(1)+'%"></i></span><strong>'+esc(item.value)+'</strong></div>';
