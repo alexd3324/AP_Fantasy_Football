@@ -3729,6 +3729,119 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
 }
 #teamhub .command-record .mobilePower{display:none}
 @media(max-width:760px){#teamhub .command-record .mobilePower{display:inline}}
+</style><style>#pf[hidden],#pfMini[hidden],body[data-page=hall] #history>.section-page-head{display:none!important}
+#pfMini{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+#pfMini>a,.pfLink,.pfTitlebar,#hallContent .legacyTop,#hallContent .legacyHint{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pfMini a,.pfLink a,#pf a{text-decoration:none;color:var(--fg);font-weight:700}
+#pfMini a:hover,#pf a:hover,.pfLink a:hover{text-decoration:underline}
+#pfMini>a{font-size:17px}
+#pfMini>a span+span,.pfLink a{font-size:13px;color:var(--accent)}
+#pfMini>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 4px;margin-top:14px;font:650 12px var(--body)}
+#pfMini small{color:var(--muted);font:500 11px var(--body);grid-column:1/-1}
+#pfMini>div b,.pfCompact b{color:var(--accent)}
+#pfMini>div a,.pfRow a,.pfCards a,.legacyName{display:flex;align-items:center;gap:9px;overflow-wrap:anywhere;min-width:0}
+#pfMini>div a{gap:5px}
+#pfMini .score-avatar{display:none}
+.pfCompact{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:5px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14px;text-align:right}
+.pfCompact button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#pf,.pfCompact,#hallContent{font-variant-numeric:tabular-nums}
+#pfTitle{margin:0}
+#pfModes{background:var(--tint);padding:4px;display:flex;gap:4px;border-radius:12px}
+#pfModes button{flex:1;cursor:pointer;padding:11px 16px;border:none;background:transparent;color:var(--muted);font:700 14px var(--body);border-radius:9px;white-space:nowrap}
+#pfModes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.pfStatus,.pfLink span,#pfBoard p{font:500 13px/1.55 var(--body);color:var(--muted);margin:12px 0}
+.pfCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+.pfCards>div{padding:18px 20px;border-radius:14px;background:linear-gradient(115deg,var(--tint),var(--surface))}
+.pfCards small,.pfBand,.legacyTop small{font:750 11px/1.45 var(--body);text-transform:uppercase;letter-spacing:.085em;color:var(--accent)}
+.pfCards a{font-size:clamp(18px,2vw,24px);letter-spacing:-.025em;margin:12px 0 8px;line-height:1.2}
+.pfCards strong{font:700 16px var(--body)}
+#pf .score-avatar,#hallContent .score-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;position:relative;display:inline-grid;place-items:center;background:var(--tint);color:var(--accent);flex:none;font-size:12px}
+#pf .score-avatar img,#hallContent .score-avatar img{width:100%;height:100%;inset:0;position:absolute;object-fit:cover}
+.pfHead,.pfRow{display:grid;grid-template-columns:minmax(0,2.3fr) 1fr .9fr 1fr 1.15fr 1fr 1fr;gap:10px;align-items:center;text-align:right;padding:13px 12px;font:600 14px var(--body);border-bottom:1px solid var(--line)}
+.pfFinal :is(.pfHead,.pfRow){grid-template-columns:2.3fr repeat(5,1fr)}
+.pfHead{font-size:12px;color:var(--muted)}
+.pfHead span:first-child,.pfRow a{text-align:left}
+.pfBand{padding:9px 12px;background:var(--tint);border-radius:6px;margin-top:8px}
+.pfChance{color:var(--accent);font-weight:800}
+.pfChance:after{content:'';display:block;margin-top:5px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--pct),var(--line) var(--pct))}
+.pfGap{color:var(--muted)}
+#pfBoard,.pfRow{min-width:0;max-width:100%}
+body[data-page=hall] #history #hist-hall.is-active{border:none!important;padding:0!important;background:none!important;box-shadow:none!important}
+#history #hallContent{display:block!important;--gold:#936308;--metal:#77511a;min-width:0}
+:root[data-theme=dark] #history #hallContent{--gold:#f4cb75;--metal:#ecc393}
+#hallContent .legacyTop{padding:7px 0 18px}
+#hallContent .legacyTop small{color:var(--gold)}
+#hallContent .legacyTop h2{font:800 clamp(28px,4vw,42px)/1.1 var(--body);letter-spacing:-.05em;margin:6px 0 0;padding:0}
+#hallContent .legacyTop h2:before{display:none}
+.legacyTop>span,.legacyHint>span{color:var(--muted);font:550 13px var(--body)}
+#hallContent .medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+#hallContent .medal{--tone:#a9b9d1;position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;text-decoration:none;background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 14%,var(--surface)),var(--surface) 70%);padding:16px 18px 20px;border-radius:16px;box-shadow:inset 0 3px var(--tone);color:var(--fg);min-width:0}
+#hallContent .medal0{--tone:var(--gold)}
+#hallContent .medal2{--tone:var(--metal)}
+#hallContent .medal:hover{outline:1px solid var(--tone)}
+#hallContent .medal>div:first-child{align-self:stretch;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:750 12px var(--body);letter-spacing:.06em;text-transform:uppercase}
+#hallContent .medal>div:first-child span:first-child{font:italic 850 24px var(--body);letter-spacing:-.05em;color:var(--fg)}
+#hallContent .medal .score-avatar{width:62px;height:62px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--tone);margin:2px 0 16px}
+#hallContent .medal strong{font:750 clamp(16px,1.6vw,21px)/1.2 var(--body);letter-spacing:-.03em;text-align:center;overflow-wrap:anywhere}
+#hallContent .medal>div:nth-child(4){color:var(--muted);font:600 12px var(--body);margin:5px 0 12px}
+#hallContent .medal b{font:800 30px var(--body);letter-spacing:-.04em;color:var(--fg)}
+#hallContent .medal footer{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:auto;color:var(--muted);font:600 12px var(--body)}
+.laurel{color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);padding:4px 6px;border-radius:5px}
+#hallContent .legacyHint{margin:28px 0 12px}
+.legacyHint b{font-size:19px;letter-spacing:-.025em}
+#hallContent .legacyGrid{display:grid;grid-template-columns:30px minmax(0,3.6fr) repeat(3,.75fr) 1fr .7fr 1fr 18px;gap:10px;align-items:center;padding:12px 14px;text-align:center;color:var(--fg);font:600 14px/1.35 var(--body);background:none;list-style:none;border:0}
+#hallContent .legacyGrid>*:nth-child(2){text-align:left}
+#hallContent .legacyGrid>span:first-child{color:var(--muted)}
+#hallContent .legacyHead{font-size:12px;color:var(--muted);background:var(--surface);border-radius:9px}
+#hallContent .legacyItem{padding:0;margin:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#hallContent .legacyItem summary{cursor:pointer}
+#hallContent .legacyItem summary::-webkit-details-marker,#hallContent .legacyItem summary:before,#hallContent .legacyItem summary:after{display:none}
+#hallContent .legacyItem summary:hover,#hallContent .legacyItem[open]{background:var(--surface)}
+#hallContent .legacyItem summary strong{font-size:17px;color:var(--accent)}
+#hallContent .legacyItem summary i:before{content:'+';font:500 18px var(--body);color:var(--muted)}
+#hallContent .legacyItem[open] summary i:before{content:'−'}
+.legacyMore{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;background:var(--tint);border-radius:10px;padding:16px;font:500 13px/1.5 var(--body)}
+.legacyMore p{margin:4px 0}
+.legacyMore>div:nth-child(2)>div{display:flex;justify-content:space-between;gap:6px;padding:4px}
+.legacyMore small{display:block}
+#hallContent .hof-note{margin:18px 0}
+@media(max-width:880px),(min-width:1101px) and (max-width:1150px){
+ .pfHead{display:none}
+ #pfBoard .pfRow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 10px;text-align:left;font-size:14px;align-items:start}
+ .pfRow>a{grid-column:1/-1;font-size:16px}
+ .pfRow>span:before{content:attr(data-k);display:block;color:var(--muted);font:550 11px var(--body);margin-bottom:4px}
+ #hallContent .legacyGrid{grid-template-columns:22px minmax(0,3fr) .85fr 1fr 1fr 15px;gap:6px;padding-inline:5px}
+ #hallContent .legacyGrid>*:is(:nth-child(4),:nth-child(5),:nth-child(7)){display:none}
+}
+@media(max-width:680px){
+ #pfModes{width:100%}
+ .pfCards{gap:8px}
+ .pfCards>div{padding:12px 10px}
+ .pfCards small{font-size:10px;letter-spacing:.03em}
+ .pfCards a{font-size:15px;display:block}
+ #pf .pfCards .score-avatar{display:block;margin-bottom:8px}
+ .pfCards strong{font-size:13px}
+ #hallContent .medals{grid-template-columns:1fr;gap:9px}
+ #hallContent .medal{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:4px 10px;box-shadow:inset 3px 0 var(--tone);padding:14px 12px;border-radius:11px}
+ #hallContent .medal>div:first-child{align-items:center;grid-row:1/3}
+ #hallContent .medal>div:first-child span:first-child{font-size:18px}
+ #hallContent .medal>div:first-child span+span{display:none}
+ #hallContent .medal .score-avatar{width:33px;height:33px;grid-row:1/3;margin:0;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--tone)}
+ #hallContent .medal strong{text-align:left;font-size:15px}
+ #hallContent .medal>div:nth-child(4){grid-column:4;grid-row:1/3;margin:0;text-align:center}
+ #hallContent .medal b{display:block;font-size:22px}
+ #hallContent .medal footer{grid-column:3;justify-content:flex-start;font-size:10px;gap:4px}
+ .laurel{padding:1px 3px}
+ #hallContent .legacyGrid{grid-template-columns:17px minmax(0,1fr) 38px 49px 15px;gap:4px;font-size:13px}
+ #hallContent .legacyGrid>*:nth-child(6){display:none}
+ #hallContent .legacyName{gap:6px}
+ #hallContent .legacyName .score-avatar{width:24px;height:24px}
+ #hallContent .legacyTop>span{font-size:11px}
+ .legacyMore{grid-template-columns:1fr}
+ .pfCompact{font-size:12px;grid-template-columns:1fr 55px 55px}
+ body[data-page=standings] #localNav,body[data-page=pf] #localNav{gap:13px}
+ body[data-page=standings] #localNav a,body[data-page=pf] #localNav a{font-size:12px}
+}
 </style></head>
 <body>
 <div class="wrap">
@@ -3769,7 +3882,8 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
   <div id="dataHealth" class="data-health" role="status" aria-live="polite"></div>
   <noscript><div class="status">This page needs JavaScript to load the league from Sleeper.</div></noscript>
 
-  <nav id="localNav" aria-label="Section navigation"></nav><section id="standings" aria-labelledby="h-standings">
+  <nav id="localNav" aria-label="Section navigation"></nav><section id="pf" aria-labelledby="pfTitle" hidden><div class="pfTitlebar"><h2 id="pfTitle">Points for race</h2><div id="pfModes"><button type="button" data-mode="wild" aria-pressed="true">PF wildcard</button><button type="button" data-mode="most" aria-pressed="false">Most PF</button></div></div><div id="pfBoard">Loading scores…</div></section>
+  <section id="standings" aria-labelledby="h-standings">
     <div class="shead">
       <h2 id="h-standings">Headquarters</h2>
       <p class="note" id="standNote"></p>
@@ -3788,7 +3902,7 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
  <div id="loBody" hidden>
   <div class="loTools"><label>Franchise <select id="loTeam"></select></label><button id="loRefresh" type="button">Update now</button></div>
   <div id="loFocus"></div>
-  <div id="loScroll"><table id="loTable"><thead><tr><th>Franchise</th><th>Score</th><th>Left</th><th>Est. final</th><th>Win</th><th>Playoffs</th><th>Δ pp</th><th>Bye</th><th>#1 seed</th><th>Title</th></tr></thead><tbody id="loRows"></tbody></table></div>
+  <div id="loScroll"><table id="loTable"><thead><tr><th>Franchise</th><th>Score</th><th>Left</th><th>Est. final</th><th>Win</th><th>Playoffs</th><th>Δ pp</th><th>PF wildcard</th><th>Most PF</th><th>Bye</th><th>#1 seed</th><th>Title</th></tr></thead><tbody id="loRows"></tbody></table></div>
   <div id="loNote"></div>
   <details><summary>How these estimates work</summary>
    <p>10,000 simulations every minute while open. The score is banked. Remaining production uses Sleeper projections scaled by ESPN game clocks, with historical or position estimates for missing projections. Left counts starters with time remaining. Byes and players without an NFL team on the scoreboard contribute no further points. Changes compare playoff odds to the previous saved reading in percentage points. History stays in this browser.</p>
@@ -3806,7 +3920,7 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
       </table>
     </div>
 
-    <aside id="leaderBox"><h3>League leaders</h3><div id="standSummary"></div></aside><aside id="apOdds" class="ap-panel" hidden></aside></div>
+    <aside id="leaderBox"><h3>League leaders</h3><div id="standSummary"></div><div id="pfMini" hidden></div></aside><aside id="apOdds" class="ap-panel" hidden></aside></div>
     <div id="raceKeys"></div><p class="legend" id="standLegend">Rankings follow your league's playoff rules. Click a column heading to sort, or a franchise to open Team Hub.</p>
 
     <details id="wildcardDetails" class="wildcard-details" open><summary>Points wildcard race <span>Sixth playoff berth</span></summary><div id="wildcardRace" class="wildcard-race"></div></details>
@@ -4127,7 +4241,7 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
       <p class="note" id="bestNote">Loading seasons…</p>
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
-      <h3 class="section-panel-heading">Hall of Fame</h3>
+
       <div class="stack" id="hallContent"><p>Loading history…</p></div>
     </div>
   </section>
@@ -4210,7 +4324,7 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
   var IDPPOS = { LB: 1, DB: 1, DL: 1, DE: 1, DT: 1 };
   var POSORD = ["QB", "RB", "WR", "TE", "K", "DL", "DE", "DT", "LB", "DB"];
   var SLOTLABEL = { QB: "QB", RB: "RB", WR: "WR", TE: "TE", FLEX: "Flex", REC_FLEX: "Flex", WRRB_FLEX: "Flex", SUPER_FLEX: "SFlx", K: "K", DEF: "DEF", DL: "DL", LB: "LB", DB: "DB", IDP_FLEX: "IDP" };
-  var VIEWS = ["matchups", "standings", "analytics", "dispatch", "scores", "teamhub", "rosters", "moves", "picks", "players", "history", "rules", "settings"];
+  var VIEWS = ["pf","matchups", "standings", "analytics", "dispatch", "scores", "teamhub", "rosters", "moves", "picks", "players", "history", "rules", "settings"];
 
   function setStatus(msg, retry) {
     var el = $("status");
@@ -4236,12 +4350,12 @@ function showHistoryPanel(id){
   section.querySelectorAll('.section-tab-panel').forEach(function(panel){panel.classList.toggle('is-active',panel===target);});
 }
   const destinations={
-    standings:{standings:'Standings',dispatch:'League news',moves:'Transactions'},
+    standings:{standings:'Standings',pf:'PF race',dispatch:'League news',moves:'Transactions'},
     matchups:{matchups:'Matchups',live:'Live odds',playoffs:'Playoffs',simulations:'Simulations'},
     analytics:{analytics:'Forecast',power:'Power rankings',advanced:'Advanced',league:'All-play & luck',consistency:'Consistency',h2h:'Head-to-head',profiles:'Team trends',age:'Roster age'},
     teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players',rivalries:'Rivalries'},
     picks:{picks:'Pick projections',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade tracker'},
-    history:{history:'All-time standings',records:'Record book',hall:'Hall of fame',champions:'Championships',best:'Best seasons'},
+    history:{history:'All-time standings',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
     rules:{rules:'League rules',settings:'Season settings'}
   };
   function sectionRoute(hash){
@@ -4401,6 +4515,7 @@ function showHistoryPanel(id){
     if (leagueActive) $("leagueMenuBtn").setAttribute("aria-current", "page"); else $("leagueMenuBtn").removeAttribute("aria-current");
     $("leagueMenuItems").hidden = true;
     $("leagueMenuBtn").setAttribute("aria-expanded", "false");
+    if(h==='pf'&&S.T)displayPF();
     if (h === "matchups"&&S.T) renderMatchupsPage();
     if(h==='standings'&&S.T)renderStandings();
     if(h==='teamhub'&&S.T)renderTeamHub();
@@ -4531,7 +4646,7 @@ function showHistoryPanel(id){
       const mu=(current[id].pf+3*avg)/(last+3);
       let variance=0;
       for(let k=1;k<=last;k++)variance+=(S.weeks[k].find(e=>e.roster_id===id).points-mu)**2;
-      models[id]={mu,sd:Math.max(20,Math.sqrt(variance/last)),dist:Array(13).fill(0),non:0,slotSum:0,bye:0,top:0,wild:0,title:0,win:0,projected:0};
+      models[id]={mu,sd:Math.max(20,Math.sqrt(variance/last)),dist:Array(13).fill(0),non:0,slotSum:0,bye:0,top:0,wild:0,pfTotal:0,pfLead:0,title:0,win:0,projected:0};
     }
     const full=id=>Math.max(0,models[id].mu+models[id].sd*normalPick(rand));
     const bracket=w>end&&S.bracket?.length?S.bracket.slice().sort((a,b)=>a.r-b.r||a.m-b.m):null;
@@ -4564,6 +4679,8 @@ function showHistoryPanel(id){
           if(!k){models[win].win++;observed.push([record(a,b,win),win===a]);}
         }
       }));
+      const highPF=Math.max(...ids.map(i=>stats[i].pf));
+      for(const i of ids){models[i].pfTotal+=stats[i].pf;if(stats[i].pf===highPF)models[i].pfLead++}
       const order=seeding(stats,ids,6).order,field=order.slice(0,6),tieOrder=order.slice();
       if(bracket){
         const entrants=[...new Set(bracket.flatMap(g=>[g.t1,g.t2]).filter(Boolean))];
@@ -4639,7 +4756,7 @@ function showHistoryPanel(id){
     $('loFocus').innerHTML=html+'<h3>Week '+w+' · League outlook</h3>';
     $('loRows').innerHTML=S.order.map(i=>{
       const t=teams[i],x=m[i],delta=prior?x.pct-prior.v[i][0]:0;
-      return '<tr'+(i===id?' style="color:var(--accent);font-weight:bold"':'')+'>'+[name(i),t?f2(t.score):'—',t?t.left:'—',t?f1(x.projected/liveN):'—',t?livePct(x.win):'—',livePct(liveN-x.non),prior?(delta>0?'+':'')+delta.toFixed(1):'—',livePct(x.bye),post?'—':livePct(x.top),livePct(x.title)].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+      return '<tr'+(i===id?' style="color:var(--accent);font-weight:bold"':'')+'>'+[name(i),t?f2(t.score):'—',t?t.left:'—',t?f1(x.projected/liveN):'—',t?livePct(x.win):'—',livePct(liveN-x.non),prior?(delta>0?'+':'')+delta.toFixed(1):'—',post?'—':livePct(x.wild),post?'—':livePct(x.pfLead),livePct(x.bye),post?'—':livePct(x.top),livePct(x.title)].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
     }).join('');
     const moves=prior?S.ids.map(i=>[i,(post?m[i].title/100:m[i].pct)-prior.v[i][post?1:0]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])):[];
     $('loNote').innerHTML=(moves.length&&Math.abs(moves[0][1])>=.1?'Biggest '+(post?'title':'playoff')+' swing since '+time(prior.at)+' · '+name(moves[0][0])+' '+(moves[0][1]>0?'+':'')+moves[0][1].toFixed(1)+' pp. ':'')+'10,000 simulations · '+Object.values(teams).reduce((v,x)=>v+x.fallback,0)+' remaining starters using fallback estimates. Scroll for more columns.';
@@ -4661,7 +4778,7 @@ function showHistoryPanel(id){
       const inputs=JSON.stringify([rows,nfl.events?.map(e=>e.status),bracket,PROJ_STATE[w]?.at]);
       const result=liveResult?.inputs===inputs?{...liveResult,at:Date.now()}:liveSim(rows,liveClocks(nfl,w),w);
       result.inputs=inputs;
-      S.weeks[w]=rows;liveResult=result;
+      S.weeks[w]=rows;liveResult=result;pfPaused=false;
       const key='ap-live-'+LEAGUE_ID+'-'+S.league.season+'-'+w;
       try{liveSeries=JSON.parse(store.get(key)||'[]')}catch{liveSeries=[]}
       const v={};for(const i of S.ids){const x=result.models[i];v[i]=[x.pct,x.title/100,x.slotSum/liveN];}
@@ -4677,7 +4794,7 @@ function showHistoryPanel(id){
     }catch(e){
       if(epoch===liveEpoch){
         stamp.textContent=liveResult?'Paused · Last update '+new Date(liveResult.at).toLocaleTimeString():'Live feeds unavailable · Historical estimates only';
-        console.warn('Live odds',e.message);
+        console.warn('Live odds',e.message);pfPaused=true;displayPF();
         if(liveResult)$('pickProjectionStatus').classList.remove("pvLive");
         if(liveResult)$('pickProjectionStatus').textContent='Paused · Last update '+new Date(liveResult.at).toLocaleTimeString();
       }
@@ -5145,6 +5262,66 @@ function showHistoryPanel(id){
       (next.length?line('Up next',next.slice(0,2).join(' / ')):'')+line(year+' draft picks',picks.join(' · ')||'None')+history+'</div></div>';
   }
 
+  let pfMode='wild',pfPaused=false;
+  function pfPercent(p){
+    if(p==null||!Number.isFinite(p))return '—';
+    if(p>0&&p<.05)return '&lt;0.1%';
+    if(p<100&&p>=99.95)return '&gt;99.9%';
+    return p.toFixed(1)+'%';
+  }
+  function pfData(){
+    const end=regEnd(),final=S.lastScored>=end,base=forecastStandings(),ids=S.ids;
+    const live=!final&&liveResult?.w===S.lastScored+1&&liveResult.w<=end?liveResult:null;
+    const pre=!final&&!live&&S.analyticsSafe?scenarioBaseline:null;
+    const cut=Number(S.league.settings.playoff_teams);
+    if(cut!==6||ids.length<cut)return null;
+    const seeds=seeding(base,ids,cut),automatic=new Set(seeds.pure.slice(0,5));
+    const best=Math.max(...ids.map(id=>base[id].pf));
+    const rows=ids.map(id=>{
+      const m=live?.models[id]||pre?.[id],n=live?.n||3000;
+      const bonus=live?.teams[id]?.score||0;
+      const record=automatic.has(id);
+      const wild=final?Number(seeds.wild===id)*100:m?100*m.wild/n:null;
+      const most=final?Number(base[id].pf===best)*100:m?100*m.pfLead/n:null;
+      const playoffs=final?Number(record||seeds.wild===id)*100:m?.pct;
+      return {id,record,wild,most,playoffs,viaRecord:playoffs==null?null:Math.max(0,playoffs-wild),now:base[id].pf+bonus,projected:final?base[id].pf:m?m.pfTotal/n:null};
+    });
+    const all=rows.slice().sort((a,b)=>b.now-a.now||seeds.pure.indexOf(a.id)-seeds.pure.indexOf(b.id));
+    const eligible=all.filter(r=>!r.record);
+    const stamp=final?'Final regular season':live?(pfPaused?'Paused':'Live')+' · Week '+live.w+' · '+new Date(live.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · 10,000 simulations':pre?'Pregame estimates · 3,000 simulations':'Completed weeks · Odds unavailable';
+    return {all,eligible,stamp,live,final};
+  }
+  function displayPF(){
+    if(!S.T)return;
+    const d=pfData(),mini=$('pfMini'),root=$('pfBoard');
+    if(!d){mini.hidden=true;root.innerHTML='<p>PF wildcard estimates require the six-team playoff format.</p>';return}
+    const {all,eligible,stamp,live,final}=d;
+    const gap=(r,first)=>first.now-r.now<.005?'Leader':'−'+f2(first.now-r.now);
+    const name=r=>'<a href="#team-'+r.id+'">'+teamAvatar(r.id)+'<span>'+esc(tname(r.id))+'</span></a>';
+    mini.hidden=false;
+    mini.innerHTML='<a href="#pf"><span>PF race</span><span>View all →</span></a><small>'+(final?'Final wildcard standings':live?'Live PF · Wildcard odds':'Points for · Wildcard odds')+'</small>'+eligible.slice(0,3).map((r,i)=>'<div>'+name(r)+'<b>'+pfPercent(r.wild)+'</b><small>'+f2(r.now)+' · '+gap(r,eligible[0])+'</small></div>').join('');
+    const wild=pfMode==='wild',list=wild?eligible:all,key=wild?'wild':'most',first=list[0],second=list[1];
+    const count=wild?eligible.length:all.length;
+    const front=(rows,k)=>rows.reduce((a,b)=>(b[k]??-1)>(a[k]??-1)?b:a);
+    const favorite=front(all,key);
+    const card=(caption,r,value)=>'<div><small>'+caption+'</small>'+name(r)+'<strong>'+value+'</strong></div>';
+    const leaderGap=second?' · '+f2(first.now-second.now)+' ahead':'';
+    const row=r=>'<div class="pfRow">'+name(r)+'<span data-k="PF">'+f2(r.now)+'</span><span class="pfGap" data-k="Gap">'+(wild&&r.record?'Top 5':gap(r,first))+'</span>'+
+      (final?'':'<span data-k="Est. PF">'+(r.projected==null?'—':f2(r.projected))+'</span>')+
+      '<span class="pfChance" data-k="'+(wild?'Wildcard':'Most PF')+'" style="--pct:'+(r[key]||0)+'%">'+pfPercent(r[key])+'</span><span data-k="By record">'+pfPercent(r.viaRecord)+'</span><span data-k="Playoffs">'+pfPercent(r.playoffs)+'</span></div>';
+    root.classList.toggle('pfFinal',final);
+    root.innerHTML='<div class="pfStatus">'+stamp+'</div><div class="pfCards">'+card(wild?'Current wildcard pool · PF leader':'League scoring leader',first,f2(first.now)+leaderGap)+
+      card(final?(wild?'PF wildcard':'Most points'):wild?'Best wildcard odds':'Best odds to lead the league',favorite,pfPercent(favorite[key]))+'</div>'+
+      '<p>'+(wild?'The top five qualify by record. The highest-scoring remaining team gets seed 6. Each simulation recalculates the top five before awarding the wildcard.':'Most PF is the chance of finishing first in regular-season points across all teams, including ties. It is separate from playoff seeding.')+'</p>'+
+      '<div class="pfHead"><span>Franchise</span><span>'+(live?'Live PF':'PF')+'</span><span>Gap</span>'+(final?'':'<span>Est. final PF</span>')+'<span>'+(wild?'PF wildcard':'Most PF')+'</span><span>By record</span><span>Playoffs</span></div>'+
+      '<div class="pfBand">'+(wild?'Outside the top five by record':'All franchises')+' · '+count+'</div>'+list.map(row).join('')+
+      (wild?'<div class="pfBand">Top five by record · '+(final?'Qualified':'Can enter the race if they drop out')+'</div>'+all.filter(r=>r.record).map(row).join(''):'')+
+      '<p>'+(live?'PF includes Week '+live.w+' scores so far. Groups use completed records. ':final?'Regular-season results only. ':'PF and records use completed weeks. ')+(final?'':'Estimated final PF is the simulation average. Playoff odds combine record and wildcard paths. Percentages are rounded and simulations cannot guarantee a result.')+'</p>';
+    $('pfModes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===pfMode)));
+    return d;
+  }
+  $('pfModes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){pfMode=b.dataset.mode;displayPF()}});
+
   function renderStandings() {
     var st=S.league.settings||{},cut=Number(st.playoff_teams||0),form=S.analyticsSafe?formFor():{},mine=myTeam();
     var faab=st.waiver_type===2&&st.waiver_budget;
@@ -5156,6 +5333,7 @@ function showHistoryPanel(id){
     var ordered=S.order.slice(),leader=S.T[S.order[0]],wildcard=S.T[S.wild];
     renderHeadquarters(form,leader,wildcard,cut);
     drawPulse();
+    const pfRace=displayPF();
     document.querySelectorAll('[data-stand-view]').forEach(function(btn){btn.setAttribute('aria-pressed',String(btn.dataset.standView===standView));});
     $('standNote').textContent=cut?'Top '+cut+' qualify · Seed '+cut+' is the points-for wildcard':'Ranked by wins, then points for';
     $('standViewNote').textContent=standView==='standings'?'':standView==='advanced'?'All-play records, scoring efficiency, points allowed, potential points, scoring differential, and waiver budget.':'Wins to secure a record berth assume rivals win out. Clinching may happen sooner. The points wildcard stays open through the regular season.';
@@ -5235,10 +5413,7 @@ function showHistoryPanel(id){
     race.hidden=standView!=='playoffs'||cut<2||liveBracket();
     $('wildcardDetails').hidden=race.hidden;
     if(!race.hidden){
-      var directIds=new Set(S.pure.slice(0,directCut));
-      var contenders=S.ids.filter(function(id){return !directIds.has(id);}).sort(function(a,b){return S.T[b].pf-S.T[a].pf;});
-      var top=contenders.length?S.T[contenders[0]].pf:0;
-      race.innerHTML='<div class="race-title"><div><span class="race-kicker">THE SIXTH PLAYOFF BERTH</span><p>Highest points for among teams outside the five record-based berths. The eligible pool changes as standings change.</p></div><span class="race-pill">'+contenders.length+' eligible teams</span></div><div class="race-list">'+contenders.map(function(id,i){var t=S.T[id],behind=top-t.pf;return '<div class="race-row"><span class="race-rank">'+(i+1)+'</span><button class="team-jump" type="button" data-team-jump="'+id+'">'+esc(t.name)+'</button><div class="race-track"><span style="width:'+(top?Math.max(2,t.pf/top*100):0).toFixed(1)+'%"></span></div><strong>'+f2(t.pf)+'</strong><span class="race-gap">'+(i===0?'LEADER':'−'+f2(behind))+'</span></div>';}).join('')+'</div>';
+      race.innerHTML=pfRace?'<div class="pfLink"><a href="#pf">Full PF race →</a><span>'+pfRace.stamp+'</span></div><p class="note">Current non-qualifiers by record · PF wildcard probability</p>'+pfRace.eligible.map((x,i)=>'<div class="pfCompact">'+franchiseLink(x.id)+'<span>'+f2(x.now)+'</span><b>'+pfPercent(x.wild)+'</b></div>').join(''):'';
     }
     if(S.analyticsSafe && !race.hidden && S.order.length>=6 && Number((S.league.settings||{}).playoff_teams||6)===6){
       var contenders6=S.order.slice(0,6), odds6=bracketTitleOdds(contenders6);
@@ -5892,12 +6067,12 @@ function showHistoryPanel(id){
     gamesBox.querySelectorAll('[data-scenario-pair]').forEach(function(el){var v=keptLocks[next+':'+el.dataset.scenarioPair];if(v)el.value=v;});
     $('scenarioRun').disabled=false;
     if(!scenarioReady){scenarioReady=true;teamSelect.addEventListener('change',function(){renderScenarioView();});$('scenarioRun').addEventListener('click',function(){runScenario();});$('scenarioReset').addEventListener('click',function(){document.querySelectorAll('[data-scenario-pair]').forEach(function(el){el.value='';});runScenario();});$('scenarioGames').addEventListener('change',function(){ $('scenarioStatus').textContent='Predictions changed. Recalculate to update the odds.';});}
-    scenarioBaseline=simulateScenario({});renderScenarioView();if(Object.keys(keptLocks).length)runScenario();else $('scenarioStatus').textContent='';if(S&&S.T)renderStandings();
+    scenarioBaseline=simulateScenario({});displayPF();renderScenarioView();if(Object.keys(keptLocks).length)runScenario();else $('scenarioStatus').textContent='';if(S&&S.T)renderStandings();
   }
   function simulateScenario(locks){
     var ctx=scenarioContext;if(!ctx)return null;
     var random=forecastRandom();
-    var ids=ctx.ids,n=3000,totals={},qualWins={};ids.forEach(function(id){totals[id]={playoffs:0,wins:0};qualWins[id]=[];});
+    var ids=ctx.ids,n=3000,totals={},qualWins={};ids.forEach(function(id){totals[id]={playoffs:0,wins:0,wild:0,pfLead:0,pfTotal:0};qualWins[id]=[];});
     function normal(){var a=Math.max(1e-8,random()),b=random();return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*b);}
     for(var sim=0;sim<n;sim++){
       var rec={};ids.forEach(function(id){var r=ctx.current[id];rec[id]={w:r.w,t:r.t,pf:r.pf};});
@@ -5908,7 +6083,9 @@ function showHistoryPanel(id){
         if(winner===a)rec[a].w++;else if(winner===b)rec[b].w++;else if(pa>pb)rec[a].w++;else if(pb>pa)rec[b].w++;else{rec[a].t++;rec[b].t++;}
       });
       var order=ids.slice().sort(function(a,b){return rec[b].w+rec[b].t/2-rec[a].w-rec[a].t/2||rec[b].pf-rec[a].pf;});
-      var cut=Math.min(ctx.cut,ids.length),top=order.slice(0,Math.max(0,cut-1)),wild=order.slice(Math.max(0,cut-1)).sort(function(a,b){return rec[b].pf-rec[a].pf;})[0];if(wild&&cut)top.push(wild);
+      var cut=Math.min(ctx.cut,ids.length),top=order.slice(0,Math.max(0,cut-1)),wild=order.slice(Math.max(0,cut-1)).sort(function(a,b){return rec[b].pf-rec[a].pf;})[0];if(wild&&cut){top.push(wild);totals[wild].wild++}
+      const highestPF=Math.max(...ids.map(i=>rec[i].pf));
+      for(const i of ids){totals[i].pfTotal+=rec[i].pf;if(rec[i].pf===highestPF)totals[i].pfLead++}
       ids.forEach(function(id){var wins=rec[id].w+rec[id].t/2;totals[id].wins+=wins;if(top.indexOf(id)!==-1){totals[id].playoffs++;qualWins[id].push(wins);}});
     }
     ids.forEach(function(id){totals[id].pct=100*totals[id].playoffs/n;totals[id].wins/=n;qualWins[id].sort(function(a,b){return a-b;});totals[id].needed=qualWins[id].length?qualWins[id][Math.floor((qualWins[id].length-1)*.25)]:null;});
@@ -5924,8 +6101,8 @@ function showHistoryPanel(id){
   }
   function renderScenarioResults(result){
     if(!result||!scenarioBaseline)return;
-    var rows=scenarioContext.ids.slice().sort(function(a,b){return result[b].pct-result[a].pct;}).map(function(id){var baseline=scenarioBaseline[id].pct,now=result[id].pct,delta=now-baseline,cls=delta>0.05?'scenario-positive':delta<-.05?'scenario-negative':'';return '<tr><td class="tn">'+franchiseLink(id)+'</td><td class="num">'+baseline.toFixed(1)+'%</td><td class="num">'+now.toFixed(1)+'%</td><td class="num '+cls+'">'+(delta>0?'+':'')+delta.toFixed(1)+' pp</td></tr>';}).join('');
-    $('scenarioResults').innerHTML='<h3 class="sub">League-wide playoff impact</h3><div class="scenario-table-wrap"><table><thead><tr><th>Franchise</th><th class="num">Baseline</th><th class="num">Scenario</th><th class="num">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="scenario-note" style="margin-top:9px">* Qualifying wins is the lower-quartile total among simulated seasons in which the selected franchise makes the playoffs, rounded up. It is a rough benchmark, not a clinching threshold. Small changes may reflect simulation noise.</p>';
+    var rows=scenarioContext.ids.slice().sort(function(a,b){return result[b].pct-result[a].pct;}).map(function(id){var baseline=scenarioBaseline[id].pct,now=result[id].pct,delta=now-baseline,cls=delta>0.05?'scenario-positive':delta<-.05?'scenario-negative':'';return '<tr><td class="tn">'+franchiseLink(id)+'</td><td class="num">'+baseline.toFixed(1)+'%</td><td class="num">'+now.toFixed(1)+'%</td><td class="num '+cls+'">'+(delta>0?'+':'')+delta.toFixed(1)+' pp</td><td class="num">'+pfPercent(result[id].wild/30)+'</td><td class="num">'+pfPercent(result[id].pfLead/30)+'</td></tr>';}).join('');
+    $('scenarioResults').innerHTML='<h3 class="sub">League-wide playoff impact</h3><div class="scenario-table-wrap"><table><thead><tr><th>Franchise</th><th class="num">Baseline</th><th class="num">Scenario</th><th class="num">Change</th><th class="num">PF wildcard</th><th class="num">Most PF</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="scenario-note" style="margin-top:9px">* Qualifying wins is the lower-quartile total among simulated seasons in which the selected franchise makes the playoffs, rounded up. It is a rough benchmark, not a clinching threshold. Small changes may reflect simulation noise.</p>';
   }
   function runScenario(){if(!scenarioContext)return;var locks={};document.querySelectorAll('[data-scenario-pair]').forEach(function(el){if(el.value)locks[el.dataset.scenarioPair]=Number(el.value);});var results=Object.keys(locks).length?simulateScenario(locks):scenarioBaseline;renderScenarioResults(results);$('scenarioStatus').textContent=Object.keys(locks).length?'Updated with '+Object.keys(locks).length+' predicted result(s).':'Showing baseline probabilities (no results locked).';}
 
@@ -8142,27 +8319,25 @@ function showHistoryPanel(id){
       return x;
     });
     arr.sort(function(a,b){return b.score-a.score||b.champ-a.champ||b.runner-a.runner||b.top3-a.top3||a.name.localeCompare(b.name);});
-    var champions=arr.filter(function(x){return x.champ>0;});
+    const club=x=>S.rosters?.find(r=>r.owner_id===x.id)?.roster_id;
+    const logo=x=>club(x)&&S.T[club(x)]?teamAvatar(club(x)):'<span class="score-avatar">'+esc(x.name.slice(0,2).toUpperCase())+'</span>';
+    const crowns=x=>x.titles.slice().sort().reverse().map(y=>'<span class="laurel">★ '+esc(y)+'</span>').join('');
+    const podium=arr.slice(0,3).map((x,i)=>'<a class="medal medal'+i+'" href="#'+(club(x)?'team-'+club(x):'hall')+'"><div><span>0'+(i+1)+'</span><span>'+x.champ+' title'+(x.champ===1?'':'s')+'</span></div>'+logo(x)+'<strong>'+esc(x.name)+'</strong><div><b>'+x.score+'</b> pts</div><footer>'+(crowns(x)||x.playoffs+' playoff appearances')+'</footer></a>').join('');
+    const previous=new Set([...($('hallContent').querySelectorAll?.('details[open]')||[])].map(el=>el.dataset.key));
     const rows=arr.map((x,i)=>{
-      const info=[['Titles',x.champ,100],['Runner-up',x.runner,55],['Third',x.third,30],['Fourth',x.fourth,15],['Fifth',x.fifth,8],['Playoffs',x.playoffs,10],['Last place',x.last,-12]];
-      const list=info.filter(v=>v[1]).map(([label,n,p])=>'<li>'+label+' · '+n+' × '+p+' = <b>'+n*p+'</b></li>').join('');
-      const item=(label,ys)=>ys.length?'<div><strong>'+label+'</strong> · '+ys.slice().sort().join(', ')+'</div>':'';
-      return '<tr><td>'+(i+1)+'</td><td><button class="hofOpen" type="button" aria-expanded="false" aria-controls="honor-'+i+'">'+esc(x.name)+'</button></td>'+[x.score,x.champ,x.runner,x.third,x.playoffs,x.last].map((v,j)=>'<td data-label="'+['Points','Titles','2nd','3rd','Playoffs','Last'][j]+'">'+v+'</td>').join('')+'</tr>'+
-        '<tr class="honorRow" id="honor-'+i+'" hidden><td colspan="8"><div class="honorDetail"><div>'+teamLabel(x)+item('Titles',x.titles)+item('Top 3',x.podiums)+item('Top 5',x.fifths)+item('Playoffs',x.years)+item('Last place',x.lastYears)+'</div><ul>'+(list||'<li>No points earned yet</li>')+'</ul></div></td></tr>';
+      const parts=[['Champion',x.champ,100],['Runner-up',x.runner,55],['Third',x.third,30],['Fourth',x.fourth,15],['Fifth',x.fifth,8],['Playoffs',x.playoffs,10],['Last place',x.last,-12]];
+      const breakdown=parts.filter(a=>a[1]).map(([label,n,value])=>'<div>'+label+' · '+n+' × '+value+'<b>'+n*value+'</b></div>').join('');
+      const seasons=[['Titles',x.titles],['Top 3',x.podiums],['Top 5',x.fifths],['Playoffs',x.years],['Last place',x.lastYears]].filter(a=>a[1].length).map(([label,ys])=>'<p><b>'+label+'</b> '+ys.slice().sort().join(', ')+'</p>').join('');
+      return '<details class="legacyItem" data-key="'+esc(x.id)+'" '+(previous.has(String(x.id))?'open':'')+'><summary class="legacyGrid"><span>'+(i+1)+'</span><span class="legacyName">'+logo(x)+'<span>'+esc(x.name)+'</span></span><span>'+x.champ+'</span><span>'+x.runner+'</span><span>'+x.third+'</span><span>'+x.playoffs+'</span><span>'+x.last+'</span><strong>'+x.score+'</strong><i aria-hidden="true"></i></summary>'+
+        '<div class="legacyMore"><div>'+teamLabel(x)+seasons+'</div><div>'+ (breakdown||'No points earned')+'</div></div></details>';
     }).join('');
-    var titleRows=champions.map(function(x){return '<tr><td class="tn">'+teamLabel(x)+'</td><td class="num champ-col">'+x.champ+'</td><td>'+x.titles.slice().sort().reverse().map(function(y){return '<span class="hof-badge">'+esc(y)+'</span>';}).join('')+'</td></tr>';}).join('');
-    $('hallContent').innerHTML='<p class="note">'+label+' · '+range+' · '+verifiedFinals+' championships. Select a franchise for years and scoring.</p>'+
-      '<div class="scroll"><table class="honorsTable"><thead><tr><th>#</th><th>Franchise</th><th>Points</th><th>Titles</th><th>2nd</th><th>3rd</th><th>Playoffs</th><th>Last</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<h3 class="hof-section-title">Championship seasons</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No completed championships loaded yet.</div>')+
+    $('hallContent').innerHTML='<div class="legacyTop"><div><small>'+esc(label)+' &nbsp; / &nbsp; '+esc(range)+'</small><h2>Hall of Fame</h2></div><span>'+verifiedFinals+' championships</span></div><div class="medals">'+podium+'</div>'+
+      '<div class="legacyHint"><b>Franchise rankings</b><span>Tap a row for seasons and points</span></div><div class="legacyGrid legacyHead"><span>#</span><span>Franchise</span><span>Titles</span><span>2nd</span><span>3rd</span><span>Playoffs</span><span>Last</span><span>Points</span><span></span></div>'+rows+
       '<details class="hof-note"><summary>How points are awarded</summary><p>First through fifth earn 100, 55, 30, 15 and 8 points respectively. Each team earns one placement award per season, plus 10 points for reaching the playoffs. Last place costs 12 points.</p>'+
       (hofMode==='dynasty'?'':'<p>Redraft uses <a href="https://leaguelegacy.io/leagues/ap-fantasy-football/playoffs" target="_blank" rel="noopener">League Legacy</a> playoff participation and final ranks, including last place. Smaller names show historical aliases.</p>')+
       (hofMode==='redraft'?'':'<p>Dynasty uses completed Sleeper winners brackets and the lowest Max PF among non-playoff teams for last place.</p>')+
       (skipped.length?'<p>Incomplete results · '+esc(skipped.join(', '))+'</p>':'')+'</details>';
   }
-  $('hallContent').addEventListener('click',e=>{
-    const btn=e.target.closest('.hofOpen');if(!btn)return;
-    const row=$(btn.getAttribute('aria-controls'));row.hidden=!row.hidden;btn.setAttribute('aria-expanded',String(!row.hidden));
-  });
   var historySeries=[], historyH2HData=null;
   function renderHistoryH2H(D){
     seriesData=D;honors();drawTicker();
