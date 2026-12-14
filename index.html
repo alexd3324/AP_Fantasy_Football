@@ -4121,6 +4121,16 @@ body.league #standings #loBox #loTable td.loMain{font-weight:700;color:var(--acc
 body.league #standings.show-live > :is(#apGames,.standIntro,.hq-split-layout,.stand-viewbar){display:none!important}
 body.league #standings.show-live #loBox{max-width:940px;margin-inline:auto}
 body.league #standings.show-live > .shead{display:none!important}
+body.league #standings.show-live #loBox{width:100%;min-width:0;box-sizing:border-box}
+#standings #loBox #loTable{min-width:0!important;width:100%!important}
+#standings #loBox #loTable :is(th,td){min-width:0!important}
+#standings #loBox #loTable tbody tr{background:var(--surface)}
+#standings #loBox #loTable td:first-child :is(button,a,span){white-space:normal!important;overflow-wrap:anywhere;text-decoration:none;font:inherit}
+#standings #loBox #loTable td:first-child :is(button,a):hover{text-decoration:underline}
+@media(max-width:650px){
+ #standings #loBox #loViews{box-sizing:border-box;min-width:0}
+ #standings #loBox #loViews button{min-width:0!important}
+}
 </style></head>
 <body class="league">
 <div class="wrap">
