@@ -3686,6 +3686,49 @@ body[data-page=playoffs] #standings .hq-bracket-column{position:static!important
 #teamhub .command-depth-title:after{content:'See Rosters for players';font-size:12px;color:var(--muted)}
 #teamhub .command-hero .score-avatar img{object-fit:cover}
 #teamhub .command-hero .command-rank{background:#0d2a56!important}
+@media(min-width:701px){
+ #standings .hq-standings-column .stand-table-wrap #standTable[data-view] tr>:is(th,td):nth-child(n){width:auto!important;min-width:0!important}
+ #standings .hq-standings-column #standTable[data-view] .form{display:flex;justify-content:center;width:100%;gap:2px}
+ #standings .hq-standings-column #standTable[data-view] .form b{width:17%;max-width:22px;min-width:0;font:700 10px/20px var(--body);height:21px;border-radius:4px}
+ #standings #standTable[data-view=standings] .score-franchise .tn{white-space:normal;flex-wrap:wrap;overflow-wrap:anywhere}
+ #standings #standTable[data-view=standings] .team-jump{white-space:normal;text-align:left;overflow-wrap:anywhere}
+ #standings #standTable[data-view=standings] th:last-child{text-align:center!important}
+}
+@media(min-width:1101px) and (max-width:1249px){
+ #standings .ap-grid .stand-table-wrap #standTable[data-view=standings] tr>:is(td,th):nth-child(n){padding-inline:4px!important}
+ #standings #standTable[data-view=standings] .score-franchise .tag{font-size:10px}
+}
+#teamhub .ap-season-info small{line-height:1.4;display:block}
+#teamhub .honorRoll small{margin:10px 0}
+#teamhub .command-depth-title:after{content:none}
+#teamhub .command-depth-title a{font:600 13px var(--body);color:var(--accent)}
+#teamhub .command-hero{margin-bottom:12px}
+#teamhub .ap-season{margin-top:0}
+#teamhub .command-hero .command-record{margin-top:14px}
+#teamhub .command-hero .command-rank{max-width:100%}
+#teamhub .command-rank strong{line-height:1}
+#teamhub .command-hero-copy h3{margin-block:12px 4px}
+#teamhub .command-hero-copy p{margin:0}
+@media(max-width:760px){
+ body{padding-inline:0!important}
+ body .wrap .mast{padding-bottom:0!important;margin-bottom:0!important}
+ #standings #pulse{margin:8px 0 4px;padding:10px 12px}
+ #pulse a:first-child b{display:none}
+ #pulse a:first-child:only-child b{display:inline}
+ #standings #pulse strong{font-size:14px}
+ #teamhub .command-rank{display:none!important}
+ #teamhub .section-page-head p{display:none}
+ #teamhub .command-hero{display:block!important}
+ #teamhub .command-hero-copy h3{font-size:24px!important}
+ #teamhub .command-hero-copy>.score-avatar{width:46px;height:46px}
+ #teamhub .hub-toolbar{gap:6px}
+ #teamhub .hub-toolbar>label{display:none}
+ #teamhub #hubTeam{min-width:0;max-width:100%}
+ #teamhub .ap-season-info>div{min-width:0}
+ #standings #apGames .ap-week{scroll-snap-align:start}
+}
+#teamhub .command-record .mobilePower{display:none}
+@media(max-width:760px){#teamhub .command-record .mobilePower{display:inline}}
 </style></head>
 <body>
 <div class="wrap">
@@ -4242,10 +4285,11 @@ function showHistoryPanel(id){
     const end=regEnd(),week=Number(S.leg),status=S.league.status;
     const winner=S.bracket?.find(g=>+g.p===1&&g.w)?.w;
     let label,headline,link,action;
-    if(status==='complete'||winner){
-      label=S.league.season+' season recap';headline=winner&&S.T[winner]?tname(winner)+' win the championship':'Season in review';link='champions';action='Champions';
-    }else if(!week||['pre_draft','drafting'].includes(status)||(!S.lastScored&&S.state?.season_type==='pre')){
+    const off=['pre_draft','drafting'].includes(status)||S.state?.season_type==='off'||(!S.lastScored&&(!week||S.state?.season_type==='pre'));
+    if(off){
       label='Offseason';headline='Rookie draft order and future picks';link='picks';action='Draft room';
+    }else if(status==='complete'||winner){
+      label=S.league.season+' season recap';headline=winner&&S.T[winner]?tname(winner)+' win the championship':'Season in review';link='champions';action='Champions';
     }else if(week>end||liveBracket()){
       label='Playoffs · Week '+week;headline='Road to the championship';link='playoffs';action='Live bracket';
     }else if(week>=end-3&&S.T[S.wild]){
@@ -4257,8 +4301,9 @@ function showHistoryPanel(id){
       const close=pairsOf(week).filter(p=>p.length===2&&p.every(e=>e.points>0)).sort((a,b)=>Math.abs(a[0].points-a[1].points)-Math.abs(b[0].points-b[1].points))[0];
       if(close){label='Closest game';headline=close.map(e=>tname(e.roster_id)).join(' vs ')+' · '+f2(Math.abs(close[0].points-close[1].points))+' apart'}
     }
+    const secondary=off?['trades','Trades']:status==='complete'||winner?['dispatch','Recap']:week>end?['live','Title odds']:week>=end-3?['picks','Pick odds']:['power','Rankings'];
     $('pulse').innerHTML='<a href="#'+link+'"><span><small>'+esc(label)+'</small><strong>'+esc(headline)+'</strong></span><b>'+action+' →</b></a>'+
-      (week>=end-3&&week<=end&&status==='in_season'?'<a href="#picks">Pick odds →</a>':'');
+      '<a href="#'+secondary[0]+'">'+secondary[1]+' →</a>';
     $('scenarioExplorer').hidden=standView!=='playoffs'||liveBracket()||!S.analyticsSafe;
     $('simNotice').hidden=S.analyticsSafe&&!liveBracket();
     $('simNotice').textContent=liveBracket()?'The bracket is set. Open Playoffs to see results.':'Simulations need complete weekly scores.';
@@ -4274,6 +4319,18 @@ function showHistoryPanel(id){
   function career(id,D,line){
     const owner=S.T[id].r.owner_id,slots=anchorOwners(),rows=eraData(D).filter(r=>(slots.get(r.id)||r.id)===owner).sort((a,b)=>b.year-a.year);
     if(!rows.length)return '';
+    for(const h of HISTORY){
+      if(h.league.status!=='complete'||+h.league.season<2023)continue;
+      const row=rows.find(r=>r.year===+h.league.season),rid=h.rosters.find(r=>r.owner_id===owner)?.roster_id;
+      if(!row||!rid||row.rank)continue;
+      const place=(h.bracket||[]).find(g=>+g.p===5&&g.w&&g.l&&[+g.w,+g.l].includes(+rid));
+      if(place)row.rank=+place.w===+rid?5:6;
+      else if(h.rosters.every(r=>r.settings?.ppts!=null)){
+        const playoff=new Set((h.bracket||[]).flatMap(g=>[+g.t1,+g.t2]).filter(Boolean));
+        const rest=h.rosters.filter(r=>!playoff.has(+r.roster_id)).sort((a,b)=>b.settings.ppts-a.settings.ppts||(b.settings.ppts_decimal||0)-(a.settings.ppts_decimal||0));
+        if(playoff.size===6&&rest.some(r=>r.owner_id===owner))row.rank=7+rest.findIndex(r=>r.owner_id===owner);
+      }
+    }
     const total=eraTotals(rows)[0],titles=rows.filter(r=>r.rank===1).map(r=>r.year);
     let po={w:0,l:0,t:0},games=[],series=new Map();
     const add=(a,b)=>{po[a>b?'w':a<b?'l':'t']++};
@@ -4300,7 +4357,7 @@ function showHistoryPanel(id){
       line('Career all-play',recStr({w:total.aw,l:total.al,t:total.at}))+
       (rival?line('Most regular-season meetings',(D.franchise[rival[0]]?.name||'Opponent')+' · '+rival[1]):'')+
       (games.length?line('Best week',show(games.at(-1)))+line('Lowest week',show(games[0])):'')+
-      '<div class="honorRoll">'+(titles.length?titles.map(y=>'<b>★ '+y+' Champion</b>').join(''):'')+'<small>Season history · verified finishes where available</small><div>'+rows.map(r=>'<span>'+r.year+' &nbsp; '+recStr(r)+(r.rank?' · #'+r.rank:'')+'</span>').join('')+'</div>'+(partial?'<small>Some historical games are unavailable.</small>':'')+'</div>';
+      '<div class="honorRoll">'+(titles.length?titles.map(y=>'<b>★ '+y+' Champion</b>').join(''):'')+'<small>Season history · non-playoff finishes by Max PF</small><div>'+rows.map(r=>'<span>'+r.year+' &nbsp; '+recStr(r)+(r.rank?' · #'+r.rank:'')+'</span>').join('')+'</div>'+(partial?'<small>Some historical games are unavailable.</small>':'')+'</div>';
   }
   // Link plain franchise labels without intercepting matchup, draft or sorting controls.
   let linkFrame=0;
@@ -5083,8 +5140,6 @@ function showHistoryPanel(id){
     function line(label,value){return '<div><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';}
     var history='', data=historyH2HData;
     if(data&&data.franchise[owner])history=career(id,data,line);
-    const power=weeklyRanks(Math.min(S.lastScored,regEnd()),Number(S.league.settings.playoff_teams)||6);
-    if(power)history=line('Power rank','#'+(power.power.indexOf(id)+1))+history;
     return '<div class="ap-season" id="apTeamSeason"  >'+(chart?'<div><small>Points by week</small><div class="ap-bars">'+chart+'</div></div>':'')+
       '<div class="ap-season-info">'+((liveResult?.models[id]||scenarioBaseline?.[id])&&!playoffsStarted()?line('Playoff odds',f1((liveResult?.models[id]||scenarioBaseline[id]).pct)+'%'):'')+
       (next.length?line('Up next',next.slice(0,2).join(' / ')):'')+line(year+' draft picks',picks.join(' · ')||'None')+history+'</div></div>';
@@ -5176,7 +5231,7 @@ function showHistoryPanel(id){
     var race=$('wildcardRace');
     if(power)$('standLegend').textContent='Ties in power score are broken by total points. Select a rank for season stats.';
     else if(standView==='standings')$('standLegend').textContent='Arrows show weekly seed changes. Playoff odds use 3,000 simulations and can round to 0% or 100%. Select a seed for details or a team for its profile.';
-    if(liveResult&&!power&&standView!=='advanced')$('standLegend').textContent='Odds as of '+new Date(liveResult.at).toLocaleTimeString()+' · 10,000 simulations. Records and PF reflect completed weeks. Select Live Odds for remaining players, bye chances and picks.';
+    if(liveResult&&!power&&standView!=='advanced')$('standLegend').textContent='Odds as of '+new Date(liveResult.at).toLocaleTimeString()+' · 10,000 simulations. Records and PF reflect completed weeks. See Game Center for live odds, remaining players and bye chances.';
     race.hidden=standView!=='playoffs'||cut<2||liveBracket();
     $('wildcardDetails').hidden=race.hidden;
     if(!race.hidden){
@@ -8225,16 +8280,16 @@ function showHistoryPanel(id){
     var scoringRank=S.ids.slice().sort(function(a,b){return S.T[b].pf-S.T[a].pf;}).indexOf(id)+1;
     var leagueSize=S.ids.length, wins=Number(team.w||0), losses=Number(team.l||0), ties=Number(team.t||0);
     var winPct=(wins+losses+ties)?Math.round((wins+ties*.5)/(wins+losses+ties)*100):0;
-    var pointsRankPct=leagueSize>1?Math.round((leagueSize-scoringRank)/(leagueSize-1)*100):100;
+    const ranking=weeklyRanks(Math.min(S.lastScored,regEnd()),Number(S.league.settings.playoff_teams)||6);
+    const rating=ranking?'#'+(ranking.power.indexOf(id)+1):'—';
     var depthGroups=['QB','RB','WR','TE','IDP'];
     var depthMarkup=depthGroups.map(function(g){
       var count=all.filter(function(pid){return grp(pid)===g;}).length;
       return '<div class="command-depth-item"><span>'+g+'</span><strong>'+count+'</strong><small>players</small></div>';
     }).join('');
-    $('hubOverview').innerHTML='<div class="command-hero"><div class="command-hero-copy">'+teamAvatar(id)+'<span class="command-kicker">'+(Number((S.league.metadata||{}).latest_league_winner_roster_id)===id?'Defending champion':'Seed '+(S.order.indexOf(id)+1))+'</span><h3>'+esc(team.name)+'</h3><p>'+esc(team.handle||'Fantasy franchise')+'</p><div class="command-record"><span class="command-record-badge">'+esc(recStr(team))+'</span><span>'+winPct+'% win rate</span><span>Scoring rank '+scoringRank+' of '+leagueSize+'</span></div></div><div class="command-rank"><span>LEAGUE SCORING RANK</span><strong>#'+scoringRank+'</strong><small>of '+leagueSize+' franchises</small></div></div>'+
+    $('hubOverview').innerHTML='<div class="command-hero"><div class="command-hero-copy">'+teamAvatar(id)+'<span class="command-kicker">'+(Number((S.league.metadata||{}).latest_league_winner_roster_id)===id?'Defending champion':'Seed '+(S.order.indexOf(id)+1))+'</span><h3>'+esc(team.name)+'</h3><p>'+esc(team.handle||'Fantasy franchise')+'</p><div class="command-record"><span class="command-record-badge">'+esc(recStr(team))+'</span><span>'+winPct+'% win rate</span><span>Scoring #'+scoringRank+'</span><span class="mobilePower">Power '+rating+'</span></div></div><div class="command-rank"><span>POWER RANK</span><strong>'+rating+'</strong><small>of '+leagueSize+' franchises</small></div></div>'+
       '<div class="command-stat-grid">'+[['Points scored',f2(team.pf)],['Points allowed',f2(team.pa)],['Points / game',f2(team.pf/played)],['Active roster',all.length],['Average age',mean(all)],['Starting lineup',starters.length]].map(function(x){return '<div class="command-stat"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></div>';}).join('')+'</div>'+
-      '<div class="command-insights"><div class="command-insight-head"><strong>League scoring position</strong><span>Rank '+scoringRank+' / '+leagueSize+'</span></div><div class="command-track" role="img" aria-label="Scoring rank '+scoringRank+' of '+leagueSize+'"><i style="width:'+pointsRankPct+'%"></i></div><p>Relative standing by season points scored. Higher is better.</p></div>'+
-      '<div class="command-depth"><div class="command-depth-title"><strong>Roster composition</strong><span>Tap a position tab below for player details</span></div><div class="command-depth-grid">'+depthMarkup+'</div></div>';
+      '<div class="command-depth"><div class="command-depth-title"><strong>Roster composition</strong><a href="#rosters">View roster →</a></div><div class="command-depth-grid">'+depthMarkup+'</div></div>';
     $('hubOverview').querySelector('.command-hero').insertAdjacentHTML('afterend',teamSeasonPanel(id));
     $('hubPositionTabs').querySelectorAll('[data-hubpos]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.hubpos===group));});
     $('hubRosterPanel').hidden=false;$('hubNewsPanel').hidden=false;
