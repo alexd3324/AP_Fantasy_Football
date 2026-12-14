@@ -3410,6 +3410,14 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
 .eraScroll th button{padding:0;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
 .eraScroll th:not([aria-sort=none]) button,.eraPanel a{color:var(--accent)}
 @media(max-width:650px){.eraLeaders{grid-template-columns:1fr;gap:4px}.eraLeaders>div{display:flex;align-items:center;justify-content:space-between;padding:7px;font-size:12px;gap:6px}.eraLeaders strong{font-size:12px;text-align:center}.eraLeaders small{font-size:11px}#history .eraScroll :is(th,td):first-child{max-width:123px;white-space:normal;padding:9px}.eraPanel small{font-size:11px}}
+</style><style>
+#hofViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;border-radius:12px;background:var(--tint);margin:12px 0 18px;max-width:540px}
+#hofViews button{font:700 14px var(--body);padding:10px 3px;min-height:44px;cursor:pointer;border:0;border-radius:9px;color:var(--fg);background:transparent}
+#hofViews button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#hist-hall .hof-alias{display:block;font-size:11px;color:var(--muted);font-weight:500}
+#hist-hall .hof-note p{margin:6px 0}
+#hist-hall .hof-note a{color:var(--accent)}
+#hist-hall .hof-badge{white-space:nowrap}
 </style></head>
 <body>
 <div class="wrap">
@@ -3761,7 +3769,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     <div class="players-table-meta"><strong>Player leaderboard</strong><details class="players-method-details"><summary>About these stats ⓘ</summary><div class="players-method-content"><p>Fantasy points come from Sleeper, including the live week when available. Games counted are inferred fantasy appearances, not verified NFL games played. Current-week games count after the NFL game finishes; zero-stat appearances may be missed. Sleeper does not provide dynasty market values.</p><p id="playerMethod"></p><p id="playerStatus" role="status">Checking NFL game results…</p></div></details></div>
     <div id="ktcRankings" hidden class="profile-section" style="margin:18px 0;padding:26px"><h3 style="margin:0 0 12px">Dynasty player values · KeepTradeCut</h3><p class="note" style="margin:0 0 18px">For dynasty trade values and long-term player rankings, visit KeepTradeCut. Choose Superflex for a closer match to this league. KTC rankings are maintained by KeepTradeCut and open on their website; they are not reproduced or automatically imported here. KTC does not cover this league’s IDP values.</p><a href="https://keeptradecut.com/dynasty-rankings" target="_blank" rel="noopener noreferrer" class="ktc-link">View live dynasty rankings on KeepTradeCut ↗</a></div><div id="playerLeaderboard" class="scroll"><table><thead id="playerTableHead"><tr><th>#</th><th>Player</th><th>Pos</th><th>NFL</th><th>Fantasy franchise</th><th class="num">Points</th><th class="num">Games counted</th><th class="num">Pts / game</th></tr></thead><tbody id="playerRows"></tbody></table></div></section>
   <section id="history" hidden>
-    <div class="section-page-head"><h2>League History</h2><p>Compare redraft and dynasty records. Matchup archives, Best Seasons and Hall of Fame cover the Sleeper era.</p></div>
+    <div class="section-page-head"><h2>League History</h2><p>Compare redraft and dynasty records. The Hall of Fame covers both eras. Matchup archives and Best Seasons cover the Sleeper era.</p></div>
     <div class="section-tabs" role="tablist" aria-label="League history sections">
 <button type="button" class="section-tab" data-panel="hist-overall" aria-selected="true">Overall Stats</button>
 <button type="button" class="section-tab" data-panel="hist-redraft" aria-selected="false">Redraft Stats</button>
@@ -3801,7 +3809,11 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
       <h3 class="section-panel-heading">Hall of Fame</h3>
-      <p class="note">Championships, podium finishes and franchise history — verified against completed Sleeper seasons.</p>
+      <div id="hofViews" role="group" aria-label="Hall of Fame era">
+        <button type="button" data-hof="overall" aria-pressed="true">Overall</button>
+        <button type="button" data-hof="redraft" aria-pressed="false">Redraft</button>
+        <button type="button" data-hof="dynasty" aria-pressed="false">Dynasty</button>
+      </div>
       <div class="stack" id="hallContent"><p>Loading history…</p></div>
     </div>
   </section>
@@ -7405,14 +7417,41 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     document.querySelectorAll('#recordRows .record-detail').forEach(function(d){d.hidden=true;});
     if(!open){btn.setAttribute('aria-expanded','true');detail.hidden=false;}
   });
-  function renderHallOfFame(D){
+  let hofMode='overall',hofData=null;
+  $('hofViews').addEventListener('click',function(e){
+    const btn=e.target.closest('button[data-hof]');
+    if(!btn)return;
+    hofMode=btn.dataset.hof;
+    $('hofViews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    if(hofData)renderHallOfFame(hofData);
+  });
+  function tallyHonors(D,mode){
+    const years=[],aliases={};
+    const anchor=HISTORY.find(h=>String(h.league.league_id)==='1314307626137321472');
+    const ownersBySlot=new Map((anchor?.rosters||[]).map(r=>[r.roster_id,r.owner_id]));
     var F=D.franchise, totals={}, seasonsChecked=0, verifiedFinals=0, skipped=[];
     Object.keys(F).forEach(function(id){totals[id]={id:id,name:F[id].name,champ:0,runner:0,third:0,fourth:0,fifth:0,top3:0,top5:0,playoffs:0,last:0,years:[],titles:[],podiums:[],fifths:[],lastYears:[]};});
-    HISTORY.forEach(function(H){
+    // League Legacy playoff participation, verified against the final placement of each entrant.
+    const berths={2018:6,2019:5,2020:5,2021:7,2022:7};
+    if(mode!=='dynasty')for(const [year,finish] of Object.entries(espnArchive)){
+      const keys=finish.map(([slot])=>ownersBySlot.get(slot));
+      if(keys.some(key=>!totals[key])||new Set(keys).size!==finish.length){skipped.push(year+' (franchise mapping unavailable)');continue;}
+      years.push(year);seasonsChecked++;verifiedFinals++;
+      keys.forEach((key,i)=>{
+        const x=totals[key],slot=finish[i][0];
+        if(eraAlias[slot])aliases[key]=eraAlias[slot];
+        if(i<berths[year])x.playoffs++;
+        if(i<5){x[['champ','runner','third','fourth','fifth'][i]]++;x.top5++;x.fifths.push(year);}
+        if(i<3){x.top3++;x.podiums.push(year);}
+        if(!i)x.titles.push(year);
+        if(i===keys.length-1){x.last++;x.lastYears.push(year);}
+      });
+    }
+    if(mode!=='redraft')HISTORY.forEach(function(H){
       var year=String(H.league.season);
       // An active season must never be counted as a completed championship/last-place finish.
-      if(String(H.league.status||'').toLowerCase()!=='complete')return;
-      seasonsChecked++;
+      if(+year<2023||String(H.league.status||'').toLowerCase()!=='complete')return;
+      years.push(year);seasonsChecked++;
       var owners={};H.rosters.forEach(function(r){owners[r.roster_id]=r.owner_id||('unknown-'+H.league.league_id+'-'+r.roster_id);});
       var finals={};
       // Sleeper winners_bracket placement games use p=1 (title), p=3 (third), p=5 (fifth).
@@ -7474,7 +7513,17 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
       var last=totals[nonPlayoff[0].owner];
       if(last){last.last++;last.lastYears.push(year);}
     });
-    titleMap=totals;honors();
+    return {totals,seasonsChecked,verifiedFinals,skipped,years:years.sort(),aliases};
+  }
+  function renderHallOfFame(D){
+    hofData=D;
+    const overall=tallyHonors(D,'overall');
+    titleMap=overall.totals;honors();
+    const {totals,seasonsChecked,verifiedFinals,skipped,years,aliases}=hofMode==='overall'?overall:tallyHonors(D,hofMode);
+    const label={overall:'Overall',redraft:'Redraft',dynasty:'Dynasty'}[hofMode];
+    const range=years.length?[...new Set([years[0],years.at(-1)])].join('–'):'Loading seasons…';
+    const teamLabel=x=>historicalLink(x.id,x.name)+(aliases[x.id]?'<small class="hof-alias">'+esc(aliases[x.id])+'</small>':'');
+    const basis={redraft:'ESPN final standings and playoff appearances from League Legacy. Last place follows the final standings.',dynasty:'Sleeper playoff brackets determine placements. Last place goes to the non-playoff team with the lowest Max PF.',overall:'ESPN redraft results through 2022 and Sleeper dynasty results from 2023. Only completed seasons count.'}[hofMode];
     var arr=Object.keys(totals).map(function(id){
       var x=totals[id];
       // Exclusive finish points: a championship counts once, not again as top 3/top 5.
@@ -7485,13 +7534,16 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     var champions=arr.filter(function(x){return x.champ>0;});
     function metric(icon,value,label,detail){return '<div class="hof-metric"><div class="icon" aria-hidden="true">'+icon+'</div><div class="value">'+value+'</div><div class="label">'+label+'</div><div class="detail">'+esc(detail)+'</div></div>';}
     var mostTitles=champions.length?champions[0].name:'Not yet verified';
-    var metrics='<div class="hof-metrics">'+metric('🏆',verifiedFinals,'Verified championships','Across '+seasonsChecked+' completed seasons')+metric('🥈',arr.reduce(function(s,x){return s+x.runner;},0),'Runner-up finishes','Verified championship-game losses')+metric('🥉',arr.reduce(function(s,x){return s+x.top3;},0),'Top-three finishes','Confirmed playoff placements')+metric('🎟️',arr.reduce(function(s,x){return s+x.playoffs;},0),'Playoff appearances','Verified winners-bracket berths')+'</div>';
-    var rows=arr.map(function(x,i){return '<tr><td class="rank">'+(i+1)+'</td><td class="tn">'+historicalLink(x.id,x.name)+'</td><td class="num hof-score">'+x.score+'</td><td data-label="Titles" class="num champ-col">'+x.champ+'</td><td data-label="Runner-up" class="num">'+x.runner+'</td><td data-label="Top 3" class="num">'+x.top3+'</td><td data-label="Top 5" class="num">'+x.top5+'</td><td data-label="Playoffs" class="num">'+x.playoffs+'</td><td data-label="Last place" class="num">'+x.last+'</td></tr>';}).join('');
-    var titleRows=champions.map(function(x){return '<tr><td class="tn">'+historicalLink(x.id,x.name)+'</td><td class="num champ-col">'+x.champ+'</td><td>'+x.titles.slice().sort().reverse().map(function(y){return '<span class="hof-badge">'+esc(y)+'</span>';}).join('')+'</td></tr>';}).join('');
-    $('hallContent').innerHTML='<div class="hof-hero"><h3>AP Fantasy Football · Trophy Room</h3><p>Championships lead the way, but runner-up finishes and consistent playoff success also earn recognition. Only completed seasons and verifiable playoff placements count.</p></div>'+metrics+
-      '<h3 class="hof-section-title">All-time franchise honors</h3><div class="scroll"><table class="hof-table" style="min-width:870px"><thead><tr><th>#</th><th>Franchise</th><th class="num">HOF points</th><th class="num">🏆 Titles</th><th class="num">🥈 Runner-up</th><th class="num">Top 3</th><th class="num">Top 5</th><th class="num">Playoffs</th><th class="num">Last place</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<h3 class="hof-section-title">Championship banner wall</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No championship games could be verified from the linked Sleeper winners brackets.</div>')+
-      '<div class="hof-note"><strong>How this is counted:</strong> Rankings use exclusive finishing-position points: champion +100, runner-up +55, third +30, fourth +15, fifth +8, verified playoff appearance +10, last place −12. Finishing-position awards are exclusive; playoff qualification is a separate bonus earned once per season, including by champions. Runner-up = loser of the verified championship game. Championships = winner of the Sleeper title game. Top 3 = first, second or third in verified playoff placement games. Top 5 = first through fifth in verified playoff placement games. Last place goes to the team with the lowest Sleeper Max PF among teams that missed the playoffs in a completed season. Playoff appearances are verified from the Sleeper winners bracket, not regular-season ranking. Missing placement games are never guessed. '+esc(skipped.length?'Incomplete results: '+skipped.join('; ')+'.':'All available completed seasons were evaluated.')+'</div>';
+    var metrics='<div class="hof-metrics">'+metric('🏆',verifiedFinals,'Verified championships','Across '+seasonsChecked+' completed seasons')+metric('🥈',arr.reduce(function(s,x){return s+x.runner;},0),'Runner-up finishes','Verified championship-game losses')+metric('🥉',arr.reduce(function(s,x){return s+x.top3;},0),'Top-three finishes','Confirmed playoff placements')+metric('🎟️',arr.reduce(function(s,x){return s+x.playoffs;},0),'Playoff appearances','Across completed seasons')+'</div>';
+    var rows=arr.map(function(x,i){return '<tr><td class="rank">'+(i+1)+'</td><td class="tn">'+teamLabel(x)+'</td><td class="num hof-score">'+x.score+'</td><td data-label="Titles" class="num champ-col">'+x.champ+'</td><td data-label="Runner-up" class="num">'+x.runner+'</td><td data-label="Top 3" class="num">'+x.top3+'</td><td data-label="Top 5" class="num">'+x.top5+'</td><td data-label="Playoffs" class="num">'+x.playoffs+'</td><td data-label="Last place" class="num">'+x.last+'</td></tr>';}).join('');
+    var titleRows=champions.map(function(x){return '<tr><td class="tn">'+teamLabel(x)+'</td><td class="num champ-col">'+x.champ+'</td><td>'+x.titles.slice().sort().reverse().map(function(y){return '<span class="hof-badge">'+esc(y)+'</span>';}).join('')+'</td></tr>';}).join('');
+    $('hallContent').innerHTML='<div class="hof-hero"><h3>'+label+' · '+range+'</h3><p>'+basis+'</p></div>'+metrics+
+      '<h3 class="hof-section-title">'+label+' franchise honors</h3><div class="scroll"><table class="hof-table" style="min-width:870px"><thead><tr><th>#</th><th>Franchise</th><th class="num">HOF points</th><th class="num">🏆 Titles</th><th class="num">🥈 Runner-up</th><th class="num">Top 3</th><th class="num">Top 5</th><th class="num">Playoffs</th><th class="num">Last place</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<h3 class="hof-section-title">Championship banner wall</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No completed championships loaded yet.</div>')+
+      '<div class="hof-note"><strong>Hall of Fame scoring</strong><p>First through fifth earn 100, 55, 30, 15 and 8 points respectively. Each team earns one placement award per season, plus 10 points for reaching the playoffs. Last place costs 12 points.</p>'+
+      (hofMode==='dynasty'?'':'<p>Redraft uses <a href="https://leaguelegacy.io/leagues/ap-fantasy-football/playoffs" target="_blank" rel="noopener">League Legacy</a> playoff participation and final ranks, including last place. Smaller names show historical aliases.</p>')+
+      (hofMode==='redraft'?'':'<p>Dynasty uses completed Sleeper winners brackets and the lowest Max PF among non-playoff teams for last place.</p>')+
+      (skipped.length?'<p>Incomplete results · '+esc(skipped.join(', '))+'</p>':'')+'</div>';
   }
   var historySeries=[], historyH2HData=null;
   function renderHistoryH2H(D){
