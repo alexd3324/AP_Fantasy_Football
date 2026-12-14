@@ -3385,6 +3385,15 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
 #loBox .loBins b{display:block}
 @media(max-width:650px){#loBox .loBins{grid-template-columns:repeat(6,1fr)}#loStamp{display:block;margin:3px 0 0}#loTable :is(td,th):first-child{max-width:110px}}
 </style>
+<style>
+#loBox[hidden],#standings.show-live > :is(#standViewNote,.hq-split-layout,#scenarioExplorer){display:none!important}
+#loBox .loHeading{padding:14px;font-weight:800;font-size:16px}
+@media(max-width:760px){
+ #standings .stand-viewtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+ #standings .stand-viewtabs button{grid-column:span 2;line-height:1.2;min-height:44px}
+ #standings .stand-viewtabs button:nth-child(n+4){grid-column:span 3}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3437,8 +3446,15 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     </div>
     <div id="apGames" aria-label="Weekly scoreboard"></div>
     <div class="stand-summary" id="standSummary" aria-label="League standings highlights"></div>
-<details id="loBox">
- <summary>Live odds <span id="loStamp" role="status">Waiting for league data</span></summary>
+    <div class="stand-viewbar">
+      <div class="stand-viewtabs" role="group" aria-label="Standings view">
+        <button type="button" data-stand-view="standings" aria-pressed="true">Standings</button><button type="button" id="liveOddsTab" data-stand-view="live" aria-controls="loBox" aria-pressed="false">Live Odds</button><button type="button" data-stand-view="playoffs" aria-pressed="false">Playoff Center</button><button type="button" data-stand-view="power" aria-pressed="false">Power rankings</button>
+        <button type="button" data-stand-view="advanced" aria-pressed="false">Advanced stats</button>
+      </div>
+      <label class="stand-odds" id="standOddsLabel"><input type="checkbox" id="standOddsToggle"> Show simulated playoff odds</label>
+    </div>
+<div id="loBox" role="region" aria-labelledby="liveOddsTab" hidden>
+ <div class="loHeading">Live Odds <span id="loStamp" role="status">Waiting for league data</span></div>
  <div id="loBody" hidden>
   <div class="loTools"><label>Franchise <select id="loTeam"></select></label><button id="loRefresh" type="button">Update now</button></div>
   <div id="loFocus"></div>
@@ -3449,14 +3465,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
    <p>Five teams qualify by record, then one by points. Picks 1.01–1.06 use ascending Max PF with an estimated optimal lineup including the bench. Reserve players are excluded. Future weeks use scoring history. Picks 1.07–1.12 assume reverse final placement including fifth and third place games. The fixed bracket gives way to Sleeper’s posted games. Estimates may round to 0% or 100% and can change with corrections.</p>
   </details>
  </div>
-</details>
-    <div class="stand-viewbar">
-      <div class="stand-viewtabs" role="group" aria-label="Standings view">
-        <button type="button" data-stand-view="standings" aria-pressed="true">Standings</button><button type="button" data-stand-view="playoffs" aria-pressed="false">Playoff Center</button><button type="button" data-stand-view="power" aria-pressed="false">Power rankings</button>
-        <button type="button" data-stand-view="advanced" aria-pressed="false">Advanced stats</button>
-      </div>
-      <label class="stand-odds" id="standOddsLabel"><input type="checkbox" id="standOddsToggle"> Show simulated playoff odds</label>
-    </div>
+</div>
     <p class="stand-view-note" id="standViewNote"></p>
     <div class="hq-split-layout"><div class="hq-standings-column">
     <div class="mobile-columns"><input type="checkbox" id="fullColumns" hidden><select id="tableMode" aria-label="Standings layout"><option value="compact">Compact</option><option value="full">Full table</option></select></div>
@@ -4724,7 +4733,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     var race=$('wildcardRace');
     if(power)$('standLegend').textContent='Ties in power score are broken by total points. Select a rank for season stats.';
     else if(standView==='standings')$('standLegend').textContent='Arrows show weekly seed changes. Playoff odds use 3,000 simulations and can round to 0% or 100%. Select a seed for details or a team for its profile.';
-    if(liveResult&&!power&&standView!=='advanced')$('standLegend').textContent='Odds as of '+new Date(liveResult.at).toLocaleTimeString()+' · 10,000 simulations. Records and PF reflect completed weeks. Expand Live odds for remaining players, bye chances and picks.';
+    if(liveResult&&!power&&standView!=='advanced')$('standLegend').textContent='Odds as of '+new Date(liveResult.at).toLocaleTimeString()+' · 10,000 simulations. Records and PF reflect completed weeks. Select Live Odds for remaining players, bye chances and picks.';
     race.hidden=power||standView==='advanced'||cut<2;
     $('wildcardDetails').hidden=race.hidden;
     if(!race.hidden){
@@ -4744,7 +4753,12 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     renderRosterAges();
   }
 
-  document.querySelectorAll('[data-stand-view]').forEach(function(btn){btn.addEventListener('click',function(){standView=btn.dataset.standView;standSort='seed';standDesc=false;if(S&&S.T)renderStandings();});});
+  document.querySelectorAll('[data-stand-view]').forEach(function(btn){btn.addEventListener('click',function(){standView=btn.dataset.standView;
+    const live=standView==='live';
+    $('loBox').hidden=!live;
+    $('standings').classList.toggle('show-live',live);
+    document.querySelectorAll('[data-stand-view]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+    standSort='seed';standDesc=false;if(S&&S.T)renderStandings();});});
 
   $("standOddsToggle").addEventListener("change", function(){
     if(S.T) renderStandings();
