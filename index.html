@@ -3467,6 +3467,117 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
  #hist-hall .honorsTable .honorRow td{grid-column:1/-1}
 }
 </style>
+<style>
+#picks #pickProjectionModule{padding:clamp(10px,2vw,22px);gap:13px;font-variant-numeric:tabular-nums;--pvHeat:#1649ad;--pvInk:white;--gold:#975600;--purple:#7440bf;--blue:#155bba}
+:root[data-theme=dark] #picks #pickProjectionModule{--gold:#ffd06b;--purple:#c49bff;--blue:#82bbff;--pvHeat:#3579dc}
+#picks #pickProjectionContent[hidden]{display:none!important}
+#picks #pickProjectionContent{display:grid;gap:13px}
+#picks .pvHead,#picks .pvTools,#picks .pvDetailTitle,#picks .pvHeatTop,#picks .pvCardMain,#picks .pvOwned{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#picks .pvHead h3{font-size:clamp(20px,2vw,25px);letter-spacing:-.6px;margin:3px 0}
+#picks #pickProjectionYear{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1.4px;text-transform:uppercase}
+#picks #pickProjectionStatus{font-size:12px;color:var(--muted);line-height:1.6}
+#pickProjectionStatus.pvLive:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--positive,#31b886)}
+#picks .pvInfo{position:relative;align-self:center;margin:0}
+#picks .pvInfo summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;list-style:none;padding:8px}
+#picks .pvInfo[open]{width:100%}
+#picks .pvInfo p{font-size:13px;color:var(--muted);line-height:1.6;margin:5px 0}
+#picks .pvTabs,#picks .pvPages{display:flex;gap:3px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+#picks #pickProjectionModule button{font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums;color:inherit;box-shadow:none;border:0;margin:0;min-width:0;letter-spacing:normal;text-transform:none}
+#picks #pickProjectionModule button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#picks .pvTools .pvTabs button,#picks .pvPages button{color:var(--muted);font-weight:700;font-size:13px;padding:9px 12px;border-radius:7px;background:transparent}
+#picks .pvTools .pvTabs button[aria-pressed=true],#picks .pvPages button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#picks .pvTools .picker{display:flex;gap:7px;align-items:center;margin:0;max-width:100%}
+#picks .pvTools .picker label{font-size:12px;color:var(--muted)}
+#picks #pickTeam{max-width:205px;min-width:0;font-size:13px;padding:9px;border-radius:8px}
+#picks #pvBody{width:100%;min-width:0;font-size:14px;line-height:1.35}
+#pvBody .early{--tone:var(--gold)}#pvBody .mid{--tone:var(--blue)}#pvBody .late{--tone:var(--purple)}
+#picks .pvOwned{justify-content:flex-start;background:var(--tint);padding:10px;border-radius:10px;margin-bottom:12px}
+#pvBody .pvOwned>span:not(.score-avatar){font-size:12px;color:var(--muted)}
+#picks #pvBody .pvOwned button{padding:6px 10px;background:var(--surface);border-radius:7px;font-weight:800;color:var(--tone)}
+#pvBody .pvHeader,#picks #pvBody .pvRow{display:grid;width:100%;grid-template-columns:65px 34px minmax(0,1fr) 38px minmax(120px,24%) 22px;align-items:center;gap:12px;text-align:left;padding:10px 12px}
+#pvBody .pvHeader,#pvBody .pvDivider{font-weight:750;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);background:var(--bg);border-radius:7px}
+#pvBody .pvHeader span:nth-child(2){grid-column:2/5}
+#pvBody .pvHeader span:last-child{text-align:right}
+#pvBody .pvDivider{padding:8px 12px;color:var(--purple);margin:5px 0}
+#picks #pvBody .pvRow,#picks #pvBody .pvCardBtn,#picks #pvBody .pvHeatRow{background:transparent;font-size:14px;font-weight:500;border-radius:8px;scroll-margin-top:100px}
+#pvBody .pvItem{border-bottom:1px solid var(--line)}
+#picks #pvBody .isMine,#picks #pvBody button[data-pick-id]:hover,#picks #pvBody button[data-pick-id][aria-expanded=true]{background:var(--tint);border-radius:8px}
+#picks #pvBody .isMine{box-shadow:inset 3px 0 var(--accent)}
+#pvBody .pvSlot{background:color-mix(in srgb,var(--tone) 12%,var(--surface));color:var(--tone);border-radius:8px;padding:8px 5px;text-align:center;font-size:18px;font-weight:850;letter-spacing:-.4px}
+#pvBody .score-avatar{position:relative;display:inline-grid;place-items:center;overflow:hidden;width:32px;height:32px;border-radius:50%;font-size:11px;font-weight:800;background:var(--bg);color:var(--accent);border:1px solid var(--line)}
+#pvBody .score-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pvBody .pvWho,#pvBody .pvWho strong,#pvBody small{min-width:0;display:block;overflow-wrap:anywhere;text-align:left;white-space:normal}
+#pvBody small,#pvBody .pvSub,#pvBody .pvHeatTop,#pvBody .pvDetailTitle span{font-size:12px;color:var(--muted);font-weight:500}
+#pvBody .pvWho small{margin-top:2px}
+#pvBody .pvChance{display:grid;gap:5px;text-align:right}
+#pvBody .pvChance>span,#pvBody .pvBar>span{display:block;background:var(--line);height:6px;border-radius:8px;overflow:hidden}
+#pvBody i{display:block;height:100%;border-radius:8px;background:var(--tone)}
+#pvBody .pvArrow{font-size:21px;text-align:center;color:var(--muted)}
+#pvBody .pvUp{color:var(--positive,#19a877)}#pvBody .pvDown{color:var(--loss,#e35461)}
+#pvBody .pvDetails{background:var(--bg);padding:16px;border-radius:10px;margin:5px 0 12px;min-width:0}
+#pvBody .pvStats,#pvBody .pvCardStats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;border-block:1px solid var(--line);padding:12px 0;margin:12px 0}
+#pvBody .pvStats b,#pvBody .pvCardStats b{display:block;margin-top:4px}
+#pvBody .pvDetailGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+#pvBody h4{margin:6px 0 10px;font-size:14px}
+#pvBody .pvBars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:8px 18px}
+#pvBody .pvBar{display:grid;align-items:center;grid-template-columns:32px 1fr 48px;gap:4px;font-size:12px;text-align:right}
+#pvBody .pvBar.favorite b,#pvBody .pvBar.favorite small{color:var(--tone);font-weight:800}
+#pvBody .pvTrend svg{width:100%;height:50px;color:var(--accent)}
+#pvBody .pvTrend div{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:16px}
+#pvBody .pvDetailGrid p{font-size:13px;margin:6px 0;line-height:1.5}
+#pvBody .pvCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#pvBody .pvCard{border:1px solid var(--line);border-top:3px solid var(--tone);border-radius:12px;overflow:hidden;min-width:0}
+#pvBody .pvCard:has(.pvDetails){grid-column:1/-1}
+#picks #pvBody .pvCardBtn{padding:15px;width:100%;text-align:left}
+#pvBody .pvCardMain{flex-wrap:nowrap}
+#pvBody .pvCardMain .pvWho{flex:1}
+#pvBody .pvCardMain .pvSlot{padding:10px;font-size:22px}
+#pvBody .pvCardStats{grid-template-columns:repeat(3,1fr);margin-bottom:0;padding-bottom:0;border-bottom:0}
+#pvBody .pvCardStats b{font-size:18px}
+#pvBody .pvEmpty{color:var(--muted);padding:24px 12px;text-align:center}
+#picks #pvBody .pvHeatRow{display:grid;grid-template-columns:minmax(125px,1fr) repeat(12,minmax(0,.27fr));width:100%;gap:3px;padding:3px 0;align-items:stretch}
+#pvBody .pvCell,#pvBody .pvHeatHead span{display:grid;place-items:center;min-height:35px;font-size:12px;border-radius:5px;background:var(--bg);font-weight:700}
+#pvBody .pvHeatHead span{color:var(--tone,var(--muted));background:none;font-size:11px}
+#pvBody .pvOrigin{text-align:left;align-self:center;padding:2px 6px;font-size:12px;font-weight:700;overflow-wrap:anywhere;white-space:normal}
+#pvBody .pvOrigin small{font-size:10px}
+#picks #pvBody .pvPages{display:none}
+@container pvBoard (max-width:730px){
+ #picks #pvBody .pvPages{display:flex;width:100%}
+ #pvBody .pvPages button{flex:1}
+ #picks #pvBody .pvHeatRow{grid-template-columns:minmax(85px,1fr) repeat(6,minmax(0,.30fr));gap:2px}
+ #pvBody .page0 .half1,#pvBody .page1 .half0{display:none}
+ #pvBody .pvCell,#pvBody .pvHeatHead span{font-size:10px}
+ #pvBody .pvOrigin{font-size:11px}
+ #pvBody .pvDetailGrid,#pvBody .pvCards{grid-template-columns:1fr}
+ #pvBody .pvStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pvBody .pvHeader,#picks #pvBody .pvRow{grid-template-columns:48px 26px minmax(0,1fr) 60px 14px;gap:6px;padding:10px 4px}
+ #pvBody .pvHeader span:nth-child(2){grid-column:2/4}
+ #pvBody .pvHeader{font-size:10px;letter-spacing:0}
+ #pvBody .pvMove{grid-column:1;grid-row:2;justify-self:center;font-size:11px}
+ #pvBody .pvMove:empty{display:none}
+ #pvBody .pvWho strong,#pvBody .pvChance b{font-size:12px}
+ #pvBody .pvWho small{font-size:11px}
+ #pvBody .pvSlot{font-size:15px}
+ #pvBody .score-avatar{width:25px;height:25px}
+ #pvBody .pvDetails{padding:10px}
+ #pvBody .pvBars{gap:8px}
+ #pvBody .pvCardStats b{font-size:15px}
+ #pvBody .pvDetailGrid{gap:12px}
+ #picks .pvTools .picker,#picks .pvTools .pvTabs{width:100%}
+ #picks .pvTools .pvTabs button{flex:1;font-size:12px;padding:7px 2px;min-height:40px;white-space:normal}
+ #picks #pickTeam{flex:1;max-width:100%;min-width:0}
+}
+@container pvBoard (max-width:340px){
+ #pvBody .pvBars{grid-template-columns:1fr;grid-template-rows:auto;grid-auto-flow:row}
+ #pvBody .pvHeader,#picks #pvBody .pvRow{grid-template-columns:43px minmax(0,1fr) 57px 14px}
+ #pvBody .pvRow .score-avatar{display:none}
+ #pvBody .pvHeader span:nth-child(2){grid-column:2}
+ #pvBody .pvStats b{font-size:12px}
+ #pvBody .pvHeatHead span{font-size:9px}
+}
+#picks #pickProjectionContent{container:pvBoard / inline-size;width:100%}
+@media(max-width:650px){#picks #pickProjectionModule{border:none!important;padding:0!important;background:transparent!important}#picks .pvHead{gap:3px}#picks .pvHead h3{font-size:20px}#picks .pvInfo summary{padding:6px 0}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3786,7 +3897,25 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
   <p class="note trade-method-note">Open any trade for a franchise impact report. Draft-capital scores are round-based estimates, not market values; historical roster changes cannot be reconstructed from current rosters.</p><div id="tradeTrackerList" class="dynasty-trade-list"></div><div class="trade-load-actions"><button type="button" id="tradeShowMore" hidden>Show 25 more trades</button></div>
 </div>
 <div class="draft-quick-nav" aria-label="Draft Center sections"><button type="button" data-draft-go="historicalDraftPanel" data-draft-child="draftFranchiseFold">🏆 Drafting rankings <span>Compare teams &amp; audit picks</span></button><button type="button" data-draft-go="historicalDraftPanel" data-draft-child="draftBoardFold">📚 Rookie draft archive <span>Boards by season</span></button><button type="button" data-draft-go="futureDraftPanel">📈 Future picks <span>Capital &amp; projections</span></button></div>
-    <details class="draft-main-accordion draft-primary" id="futureDraftPanel"><summary><span>📈 Future draft capital</span><small>Power rankings, pick ownership &amp; projected draft board</small></summary><div class="stack" style="padding:0 18px 18px"><div class="draft-future-controls"><div class="picker"><label for="pickTeam">Highlight franchise</label><select id="pickTeam"></select></div><p class="pickfocus" id="pickFocus"></p></div><div class="pick-projection-module" id="pickProjectionModule"><div class="pick-projection-head"><div><span class="race-kicker">UPCOMING ROOKIE DRAFT</span><h3>🎯 Pick projections</h3><p class="note">Odds for the original franchise’s pick — traded picks are credited to their current owner. Non-playoff order uses reverse Max PF.</p></div><span class="race-pill" id="pickProjectionYear">—</span></div><div id="pickProjectionStatus" class="softnote" role="status">Loading projections…</div><div id="pickProjectionContent" hidden><div class="scroll"><table class="pick-projection-table"><thead><tr><th>Original franchise</th><th>Current owner</th><th class="num">1.01</th><th class="num">Top 3</th><th class="num">Top 6</th><th class="num">Projected Draft Slot</th></tr></thead><tbody id="pickProjectionRows"></tbody></table></div><div class="pick-dist-card"><div class="picker"><label for="pickDistTeam">Pick outcome breakdown</label><select id="pickDistTeam" aria-label="Original franchise for pick outcome chart"></select></div><div id="pickDistChart" class="pick-dist-chart" aria-label="Pick outcome probability chart"></div></div><details class="draft-sub-accordion"><summary>ⓘ Projection methodology &amp; limitations</summary><div class="future-methodology-content"><p>3,000 simulated regular seasons using completed matchup scores, the actual remaining Sleeper schedule, and the same record-based berths plus points wildcard used by playoff forecasts. Weekly scoring is sampled from a shrunk normal distribution.</p><p><strong>Max PF estimate:</strong> Sleeper does not provide future optimal lineups. We estimate future Max PF from simulated weekly scores multiplied by each franchise’s current season Max PF / actual PF ratio, shrunk toward the league average. This is an approximation, not an official future Max PF forecast.</p><p><strong>Projected Draft Slot:</strong> every team receives a numerical average across all simulated seasons. Non-playoff slots use reverse Max PF. For playoff qualifiers, slots 7–12 are <strong>provisional seed-based placeholders</strong> (best regular-season seed assigned the latest pick), NOT simulated playoff outcomes or official draft order. The chart marks these playoff-slot estimates with an asterisk. Top 6 is the probability of missing the playoffs. Actual playoff draft slots depend on postseason results.</p></div></details></div></div><h3 class="sub">Draft capital power rankings</h3><div class="scroll"><table><thead><tr><th><button class="table-sort" data-cap-sort="rank">Rank <span class="sort-arrow"></span></button></th><th><button class="table-sort" data-cap-sort="name">Team <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="score">Capital score <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="count">Picks <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="firsts">Firsts <span class="sort-arrow"></span></button></th></tr></thead><tbody id="capitalRows"></tbody></table></div><h3 class="sub">Future pick ownership</h3><div class="scroll"><table><thead><tr><th>Franchise</th><th>2027</th><th>2028</th><th>2029</th></tr></thead><tbody id="capitalByYear"></tbody></table></div><details class="draft-sub-accordion future-methodology"><summary>ⓘ How draft capital is calculated</summary><div class="future-methodology-content"><p>Capital score weights rounds 1–4 at 100, 45, 20 and 8 points, discounted for later years. Only the upcoming draft uses projected pick slots; future years are valued by round, without speculative positions.</p><p id="pickNote"></p><p>Upcoming draft: non-playoff picks are projected from reverse Max PF. Playoff slots require final bracket placement. Future drafts show the round and original franchise, not speculative pick numbers.</p></div></details><details class="draft-sub-accordion"><summary>🗓️ Projected future draft board</summary><div style="padding:0 18px 18px"><div class="board" id="pickBoard"></div><p class="legend">Non-playoff draft slots are projected from reverse Max PF. Playoff-team slots are provisional until postseason results are final. A green “from” label marks a traded pick.</p></div></details></div></details>
+    <details class="draft-main-accordion draft-primary" id="futureDraftPanel"><summary><span>📈 Future draft capital</span><small>Power rankings, pick ownership &amp; projected draft board</small></summary><div class="stack" style="padding:0 18px 18px"><div class="draft-future-controls"><p id="pickFocus" class="pickfocus"></p></div>
+<div class="pick-projection-module" id="pickProjectionModule">
+ <div class="pvHead">
+  <div><span id="pickProjectionYear">Upcoming rookie draft</span><h3>First-round projections</h3><div id="pickProjectionStatus" role="status">Loading projections…</div></div>
+  <details class="pvInfo"><summary>ⓘ How it works</summary>
+   <p id="pvModeNote"></p>
+   <p>The board ranks picks by their average slot. Exact slot odds show how often a pick landed in that specific spot. The most likely slot can differ from its rank. Picks 1.01–1.06 follow ascending Max PF among non-playoff teams. These estimates can change with scoring corrections.</p>
+   <p>Gold marks 1.01–1.03, blue 1.04–1.06 and purple 1.07–1.12. Arrows track changes in projected order since this browser’s first saved reading for the week. Earlier picks move up. The trend shows average position, with earlier picks higher.</p>
+   <p>The rooting guide compares top-six chances when each team wins or loses. During the playoffs it compares the chance of avoiding the last pick. It requires at least 100 simulations on both sides and a change of more than one percentage point.</p>
+  </details>
+ </div>
+ <div id="pickProjectionContent" hidden>
+  <div class="pvTools">
+   <div class="pvTabs" role="group" aria-label="Pick projection view"><button type="button" data-pv-view="order" aria-pressed="true">Draft Order</button><button type="button" data-pv-view="heat" aria-pressed="false">Probability Heatmap</button><button type="button" data-pv-view="mine" aria-pressed="false">My Picks</button></div>
+   <div class="picker"><label for="pickTeam">Franchise</label><select id="pickTeam"></select></div>
+  </div>
+  <div id="pvBody"></div>
+ </div>
+</div><h3 class="sub">Draft capital power rankings</h3><div class="scroll"><table><thead><tr><th><button class="table-sort" data-cap-sort="rank">Rank <span class="sort-arrow"></span></button></th><th><button class="table-sort" data-cap-sort="name">Team <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="score">Capital score <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="count">Picks <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="firsts">Firsts <span class="sort-arrow"></span></button></th></tr></thead><tbody id="capitalRows"></tbody></table></div><h3 class="sub">Future pick ownership</h3><div class="scroll"><table><thead><tr><th>Franchise</th><th>2027</th><th>2028</th><th>2029</th></tr></thead><tbody id="capitalByYear"></tbody></table></div><details class="draft-sub-accordion future-methodology"><summary>ⓘ How draft capital is calculated</summary><div class="future-methodology-content"><p>Capital score weights rounds 1–4 at 100, 45, 20 and 8 points, discounted for later years. Only the upcoming draft uses projected pick slots; future years are valued by round, without speculative positions.</p><p id="pickNote"></p><p>Upcoming draft: non-playoff picks are projected from reverse Max PF. Playoff slots require final bracket placement. Future drafts show the round and original franchise, not speculative pick numbers.</p></div></details><details class="draft-sub-accordion"><summary>🗓️ Projected future draft board</summary><div style="padding:0 18px 18px"><div class="board" id="pickBoard"></div><p class="legend">Non-playoff draft slots are projected from reverse Max PF. Playoff-team slots are provisional until postseason results are final. A green “from” label marks a traded pick.</p></div></details></div></details>
     <details class="draft-main-accordion draft-primary" id="historicalDraftPanel"><summary><span>📚 Rookie drafts &amp; franchise drafting rankings</span><small>Browse boards, compare draft classes, and evaluate managers</small></summary><div class="draft-main-inner">
       <details class="draft-sub-accordion" id="draftFranchiseFold"><summary>🏆 Who drafts best? · Rookie draft rankings</summary><div class="draft-ranking-content"><div class="draft-history-controls"><label for="draftRankYear">Season</label><select id="draftRankYear"><option value="all">All years · Cumulative</option></select><label for="draftRankMode">Ranking</label><select id="draftRankMode"><option value="evaluator">Per-pick talent evaluation</option><option value="class">Total draft haul</option><option value="decision">Decision quality · vs next 5 picks</option></select><label for="draftRankPosition">Positions</label><select id="draftRankPosition"><option value="all">All positions · including IDP</option><option value="offense">Offense · QB / RB / WR / TE</option><option value="defense">Defense · DL / LB / DB</option></select><label for="draftRankBasis">Value basis</label><select id="draftRankBasis"><option value="production" selected>Production only · same for all positions</option><option value="blend">Production + market · offense only</option></select><button type="button" id="draftRankDetailsBtn" class="draft-method-button" aria-pressed="false">Show detailed columns</button></div><div id="draftRankBanner" role="note"></div><div id="draftRankReliability" role="note" style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:12px;line-height:1.5" hidden></div><div class="draft-rank-results-head"><strong>Franchise leaderboard</strong><span>Click a franchise to inspect its draft picks</span></div><div id="draftRankTable" class="scroll"></div><div id="draftRankDetail" class="draft-rank-detail" aria-live="polite"></div><div class="draft-rank-insights-label">Draft insights</div><div id="draftRankCards" class="draft-eval-highlights"></div><details class="draft-rank-data-fold"><summary>Data coverage &amp; evaluation notes</summary><div id="draftRankStatus" class="note" role="status">Loading historical selections…</div></details><details class="draft-minor-fold"><summary>How these rankings are calculated</summary><div class="draft-method"><p><strong>1 · Value each selection:</strong> For QB, RB, WR and TE, fantasy production percentile is converted to a nonlinear 0–100 production score and current Stats Guy Fantasy value to a separate 0–100 market score. With a market quote, the player score is 50% production and 50% market. Without a quote, the clearly labeled production-only score is used; a missing quote is not assumed to be zero. Players below the 50th production percentile get no production credit.</p><p><strong>2 · Include IDP fairly:</strong> Defensive players use the same position-relative production scoring, then receive a 0.40 player-value multiplier. This is a disclosed assumption, not an IDP market price.</p><p><strong>3 · Recalibrate pick cost:</strong> Within each historical draft, observed player scores form the reference distribution. Earlier slots carry a smoothly declining cost curve, blended with the observed class outcomes; late-round costs are never artificially flattened. Crucially, expected values and actual values now use <em>the same scale</em>. A complete draft therefore has approximately zero total surplus across all managers.</p><p><strong>4 · Rank franchises:</strong> Each pick contributes player value minus calibrated pick expectation. Best Draft Class adds these differences; Best Talent Evaluator averages with four neutral picks of sample-size shrinkage. Click any franchise to audit its contributions.</p><p><strong>Read carefully:</strong> Scores are <em>relative to the other selections in the same draft</em>, not a claim that a manager generated an absolute financial gain. The within-class benchmark is descriptive, not a historical success-probability model. Missing market values, incomplete historical scoring, and recent rookies make some comparisons provisional. Filtering positions preserves the original all-position baseline.</p></div></details></div></details>
 
@@ -4252,6 +4381,7 @@ function showHistoryPanel(id){
       if(epoch===liveEpoch){
         stamp.textContent=liveResult?'Paused · Last update '+new Date(liveResult.at).toLocaleTimeString():'Live feeds unavailable · Historical estimates only';
         console.warn('Live odds',e.message);
+        if(liveResult)$('pickProjectionStatus').classList.remove("pvLive");
         if(liveResult)$('pickProjectionStatus').textContent='Paused · Last update '+new Date(liveResult.at).toLocaleTimeString();
       }
     }finally{liveBusy=false}
@@ -6205,42 +6335,108 @@ function showHistoryPanel(id){
     }
     PICK_PROJECTION_CACHE={key:key,year:year,n:n,models:models,nonPlayoff:nonPlayoff};displayPickProjections(PICK_PROJECTION_CACHE);
   }
-  function displayPickProjections(result){
-    var ids=S.ids.slice(),n=result.n,m=result.models,year=result.year;
-    var sorted=ids.slice().sort(function(a,b){return (m[a].slotSum-m[b].slotSum)||String(tname(a)).localeCompare(String(tname(b)));});
-    // Display a unique projected draft order; simulation averages remain the sorting key.
-    var projectedRank={};sorted.forEach(function(id,i){projectedRank[id]='1.'+String(i+1).padStart(2,'0');});
-    UPCOMING_PROJECTED_ORDER={year:year,ids:sorted.slice()};
-    if(lastCapitalYears.length)renderCapital(lastCapitalYears,lastCapitalRounds);
-    $('pickProjectionRows').innerHTML=sorted.map(function(id){var d=m[id].dist,owner=holder(year,1,id),pct=function(x){return (100*x/n).toFixed(1)+'%';};
-      var top3=d.slice(1,Math.min(4,result.nonPlayoff+1)).reduce(function(a,b){return a+b;},0);
-      return '<tr><td class="tn">'+franchiseLink(id)+'</td><td>'+esc(tname(owner))+(owner!==id?' <span class="tag">Traded</span>':'')+'</td><td class="num pick-lead">'+pct(d[1])+'</td><td class="num">'+pct(top3)+'</td><td class="num">'+pct(m[id].non)+'</td><td class="num">'+projectedRank[id]+'</td></tr>';
-    }).join('');
-    var sel=$('pickDistTeam'),previous=sel.value;sel.innerHTML=sorted.map(function(id){return '<option value="'+id+'">'+esc(tname(id))+' → '+esc(tname(holder(year,1,id)))+'</option>';}).join('');
-    sel.value=m[previous]?previous:String(sorted[0]);
-    function draw(){
-      var d=m[Number(sel.value)].dist, rows=[], best=1, bestPct=-1;
-      for(var i=1;i<=ids.length;i++){
-        var pct=100*(d[i]||0)/n;
-        rows.push({slot:i,pct:pct,playoff:i>result.nonPlayoff});
-        if(pct>bestPct){bestPct=pct;best=i;}
-      }
-      var html='<div class="pick-dist-intro"><div><strong>Where could this pick land?</strong><p>Probability of each draft slot across 3,000 simulated seasons.</p></div><div class="pick-dist-favorite"><small>Most likely</small><strong>1.'+String(best).padStart(2,'0')+'</strong><span>'+bestPct.toFixed(1)+'% chance</span></div></div>';
-      html+='<div class="pick-dist-list">';
-      rows.forEach(function(row){
-        var slot='1.'+String(row.slot).padStart(2,'0');
-        html+='<div class="pick-dist-row'+(row.slot===best?' is-likely':'')+'" aria-label="'+slot+', '+row.pct.toFixed(1)+' percent'+(row.playoff?', provisional playoff slot':'')+'">';
-        html+='<span class="pick-dist-slot">'+slot+(row.playoff?'<sup title="Provisional playoff seeding estimate">*</sup>':'')+'</span>';
-        html+='<div class="pick-dist-track"><span style="width:'+row.pct.toFixed(2)+'%"></span></div>';
-        html+='<strong class="pick-dist-percent">'+row.pct.toFixed(1)+'%</strong></div>';
-      });
-      html+='</div><p class="pick-dist-footnote"><span aria-hidden="true">*</span> Picks 1.07–1.12 are provisional seeding-based estimates, not simulated playoff results.</p>';
-      if(result.at)html=html.replace('3,000','10,000').replaceAll('Provisional playoff seeding estimate','Simulated playoff finish').replace('provisional seeding-based estimates, not simulated playoff results','based on simulated playoff finishes');
-      $('pickDistChart').innerHTML=html;
+  let pickView='order',pickOpen=0,pickPage=0,pickSelected=false,pickSnapshot=null;
+  const pickName=id=>esc(tname(id));
+  function pickRooting(r,id){
+    if(!r.at)return 'Matchup guidance is available when live scores load.';
+    let best=1,tip='';
+    for(const g of r.games){
+      const c=g.counts[id];
+      if(!c||Math.min(g.wins,g.n-g.wins)<100)continue;
+      const post=r.w>regEnd(),idx=post?4:0;
+      const a=1-c[idx+1]/g.wins,b=1-c[idx]/(g.n-g.wins),swing=100*Math.abs(a-b);
+      if(swing<=best)continue;
+      best=swing;
+      tip='Root for <b>'+pickName(a>b?g.a:g.b)+'</b> over '+pickName(a>b?g.b:g.a)+'. The chance of '+(post?'avoiding 1.12':'a top-six pick')+' is '+f1(100*Math.max(a,b))+'% with a win and '+f1(100*Math.min(a,b))+'% with a loss.';
     }
-    sel.onchange=draw;draw();$('pickProjectionContent').hidden=false;
-    if(result.at){$('pickProjectionStatus').textContent='Week '+result.w+' · '+new Date(result.at).toLocaleTimeString()+' · 10,000 simulations · Estimated Max PF and playoff finishes';return;}
-    $('pickProjectionStatus').textContent='Exploratory scoring model · 3,000 simulations · '+(Math.max(0,regEnd()-Math.min(S.lastScored,regEnd())))+' regular-season weeks remaining · probabilities are estimates; playoff slots use seeding proxies, not postseason results.';
+    return tip||'No remaining matchup has a clear effect on '+(r.w>regEnd()?'the chance of avoiding 1.12.':'top-six odds.');
+  }
+  function slotTrend(r,id){
+    const samples=r.at?liveSeries.filter(x=>Number.isFinite(x.v?.[id]?.[2])):[];
+    if(samples.length<2)return '<span class="pvSub">Trend starts after two live readings on this device.</span>';
+    const a=samples.map(x=>x.v[id][2]),min=Math.min(...a),max=Math.max(...a),range=Math.max(.25,max-min);
+    const time=x=>new Date(x.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    return '<div class="pvTrend"><svg viewBox="0 0 260 48" role="img" aria-label="Average slot, earlier picks higher" preserveAspectRatio="none"><polyline stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2.2" fill="none" points="'+a.map((v,i)=>(2+256*i/(a.length-1))+','+(24+40*(v-(min+max)/2)/range)).join(' ')+'"/></svg><div><span>'+time(samples[0])+' · '+f2(a[0])+'</span><span>'+time(samples.at(-1))+' · '+f2(a.at(-1))+'</span></div></div>';
+  }
+  function paintPicks(){
+    if(!pickSnapshot)return;
+    const {result:r,sorted:order}=pickSnapshot,view=$('pvBody'),n=r.n,focus=pickFocus||(pickSelected?0:myTeam())||0;
+    const pc=count=>count>0&&count/n<.0005?'&lt;0.1%':count<n&&count/n>.9995?'&gt;99.9%':f1(100*count/n)+'%';
+    const point=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+    const tier=k=>k<=3?'early':k<=6?'mid':'late';
+    const previous=r.at&&liveSeries.length>1?liveSeries[0].v:null;
+    const oldOrder=previous&&order.every(i=>Number.isFinite(previous[i]?.[2]))?order.slice().sort((a,b)=>previous[a][2]-previous[b][2]||tname(a).localeCompare(tname(b))):null;
+    const picks=order.map((id,j)=>{
+      const k=j+1,owner=holder(r.year,1,id),model=r.models[id],d=model.dist,avg=model.slotSum/n;
+      const favorite=d.indexOf(Math.max(...d.slice(1)),1),delta=oldOrder?oldOrder.indexOf(id)-j:0;
+      const via=owner===id?'Own pick':'Via '+pickName(id);
+      const move=delta?'<span class="'+(delta>0?'pvUp':'pvDown')+'" title="Change since first reading this week">'+(delta>0?'↑':'↓')+Math.abs(delta)+'</span>':'';
+      return {id,k,owner,d,avg,favorite,move,via,top6:model.non,top3:d[1]+d[2]+d[3],mine:owner===focus};
+    });
+    const owned=picks.filter(p=>p.mine);
+    const slot=p=>'<span class="pvSlot '+tier(p.k)+'">'+liveSlot(p.k)+'</span>';
+    const who=p=>'<span class="pvWho"><strong>'+pickName(p.owner)+'</strong><small>'+p.via+'</small></span>';
+    const detail=p=>{
+      const {id,d,favorite}=p,t=S.T[id];
+      const bars=d.slice(1).map((count,j)=>'<div class="pvBar '+tier(j+1)+(j+1===favorite?' favorite':'')+'" title="'+liveSlot(j+1)+' · '+pc(count)+'"><small>'+liveSlot(j+1)+'</small><span><i style="width:'+100*count/n+'%"></i></span><b>'+(count?pc(count):'—')+'</b></div>').join('');
+      return '<div class="pvDetails" id="pvDetail'+id+'"><div class="pvDetailTitle"><strong>'+pickName(id)+' · Original pick</strong><span>Held by '+pickName(p.owner)+'</span></div><div class="pvStats">'+point('Record',recStr(t))+point('Max PF',f2(t.max))+point('Playoffs',pc(n-p.top6))+point('Top 3',pc(p.top3))+point('Top 6',pc(p.top6))+point('Avg. slot',f2(p.avg))+'</div><div class="pvDetailGrid"><div><h4>Slot probabilities</h4><div class="pvBars">'+bars+'</div></div><div><h4>Average slot this week</h4>'+slotTrend(r,id)+'<h4>Rooting guide</h4><p>'+pickRooting(r,id)+'</p></div></div></div>';
+    };
+    const arrow=p=>'<span class="pvArrow" aria-hidden="true">'+(pickOpen===p.id?'−':'+')+'</span>';
+    const props=p=>' type="button" data-pick-id="'+p.id+'" aria-expanded="'+(pickOpen===p.id)+'"'+(pickOpen===p.id?' aria-controls="pvDetail'+p.id+'"':'');
+    const bar=p=>'<span class="pvChance"><b>'+pc(p.d[p.k])+'</b><span><i style="width:'+100*p.d[p.k]/n+'%"></i></span></span>';
+    const more=p=>pickOpen===p.id?detail(p):'';
+    const row=p=>'<div class="pvItem '+tier(p.k)+(p.mine?' isMine':'')+'"><button class="pvRow"'+props(p)+'>'+slot(p)+teamAvatar(p.owner)+who(p)+'<span class="pvMove">'+p.move+'</span>'+bar(p)+arrow(p)+'</button>'+more(p)+'</div>';
+    const card=p=>'<div class="pvCard '+tier(p.k)+'"><button class="pvCardBtn"'+props(p)+'><span class="pvCardMain">'+slot(p)+'<span class="pvWho"><strong>'+(p.owner===p.id?'Own first':'Via '+pickName(p.id))+'</strong><small>Projected slot · '+pc(p.d[p.k])+' chance</small></span>'+p.move+arrow(p)+'</span><span class="pvCardStats">'+[['Most likely',liveSlot(p.favorite)],['Top 6',pc(p.top6)],['Avg. slot',f2(p.avg)]].map(([k,v])=>'<span><small>'+k+'</small><b>'+v+'</b></span>').join('')+'</span></button>'+more(p)+'</div>';
+    const heat=()=>{
+      const columns=order.map((_,j)=>j+1);
+      const cells=(p,k)=>{
+        const count=p.d[k],ratio=count/n,shade=Math.round(12+82*Math.sqrt(ratio));
+        return '<span class="pvCell half'+Number(k>6)+(k===p.favorite?' hot':'')+'" style="'+(count?'background:color-mix(in srgb,var(--pvHeat) '+shade+'%,var(--surface));color:'+(shade>55?'var(--pvInk)':'var(--fg)'):'')+'" title="'+liveSlot(k)+' · '+pc(count)+'">'+(count?(ratio===1?'100':ratio<.01?'&lt;1':ratio>.99?'&gt;99':Math.round(ratio*100)):'')+'</span>';
+      };
+      return '<div class="pvHeatTop"><span>Slot odds (%) · Darker blue means more likely</span><div class="pvPages">'+['1.01–1.06','1.07–1.12'].map((x,i)=>'<button type="button" data-pv-page="'+i+'" aria-pressed="'+(i===pickPage)+'">'+x+'</button>').join('')+'</div></div><div class="pvHeat page'+pickPage+'"><div class="pvHeatRow pvHeatHead"><span>Original pick</span>'+columns.map(k=>'<span class="half'+Number(k>6)+' '+tier(k)+'">'+liveSlot(k)+'</span>').join('')+'</div>'+picks.map(p=>'<button class="pvHeatRow'+(p.mine?' isMine':'')+'"'+props(p)+'><span class="pvOrigin">'+pickName(p.id)+(p.owner!==p.id?'<small>→ '+pickName(p.owner)+'</small>':'')+'</span>'+columns.map(k=>cells(p,k)).join('')+'</button>'+more(p)).join('')+'</div><p class="pvSub">Blank cells had no outcomes in this run. Select a row for exact percentages.</p>';
+    };
+    const summary=focus?'<div class="pvOwned">'+teamAvatar(focus)+'<b>'+pickName(focus)+'</b><span>'+owned.length+' first'+(owned.length===1?'':'s')+'</span>'+owned.map(p=>'<button type="button" data-pv-jump="'+p.id+'" class="'+tier(p.k)+'">'+liveSlot(p.k)+'</button>').join('')+'</div>':'';
+    const orderBoard='<div class="pvHeader"><span>Pick</span><span>Current owner</span><span>Exact slot odds</span></div>'+picks.map(p=>(p.k===7?'<div class="pvDivider">Playoff picks</div>':'')+row(p)).join('');
+    const mine=!focus?'<p class="pvEmpty">Choose a franchise above to view its first-round picks.</p>':!owned.length?'<p class="pvEmpty">This franchise holds no first-round picks in '+r.year+'.</p>':'<div class="pvCards">'+owned.map(card).join('')+'</div>';
+    const active=document.activeElement?.dataset?.pickId;
+    view.innerHTML=summary+(pickView==='order'?orderBoard:pickView==='heat'?heat():mine);
+    if(active)view.querySelector('[data-pick-id="'+active+'"]')?.focus({preventScroll:true});
+    document.querySelectorAll('[data-pv-view]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.pvView===pickView)));
+    $('pvModeNote').textContent=r.at?'Live simulations include scores already earned and projected remaining production. Playoff picks use simulated final placements, including the fifth and third place games.':'Historical estimates use the remaining schedule and scoring history. Playoff slots use reverse seeding until live estimates load.';
+  }
+  $('pickProjectionContent').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const d=b.dataset;
+    if(d.pvView){
+      pickView=d.pvView;pickOpen=0;
+      if(pickView==='mine'&&!pickFocus){
+        const chosen=myTeam()||Number(store.get('pv-choice-'+LEAGUE_ID))||S.ids.find(i=>S.T[i].handle==='alexd33');
+        if(S.T[chosen]){pickFocus=chosen;$('pickTeam').value=String(chosen);pickSelected=true;renderPicks();}
+      }
+    }else if(d.pvPage!==undefined)pickPage=+d.pvPage;
+    else if(d.pickId)pickOpen=pickOpen===+d.pickId?0:+d.pickId;
+    else if(d.pvJump){pickView='mine';pickOpen=+d.pvJump;}
+    else return;
+    paintPicks();
+    if(d.pickId||d.pvJump){
+      const btn=$('pvBody').querySelector('[data-pick-id="'+(d.pickId||d.pvJump)+'"]');
+      btn?.focus({preventScroll:true});
+      if(pickOpen&&btn&&btn.getBoundingClientRect().top>window.innerHeight*.48)btn.scrollIntoView({block:'start',behavior:'smooth'});
+    }
+    if(pickView==='mine'&&!pickFocus&&!myTeam())$('pickTeam').focus();
+  });
+  function displayPickProjections(result){
+    const sorted=S.ids.slice().sort((a,b)=>result.models[a].slotSum-result.models[b].slotSum||tname(a).localeCompare(tname(b)));
+    UPCOMING_PROJECTED_ORDER={year:result.year,ids:sorted.slice()};
+    if(lastCapitalYears.length)renderCapital(lastCapitalYears,lastCapitalRounds);
+    pickSnapshot={result,sorted};
+    if(!pickSelected&&!pickFocus){const saved=myTeam()||Number(store.get('pv-choice-'+LEAGUE_ID));if(S.T[saved]){pickFocus=saved;$('pickTeam').value=String(saved);}}
+    $('pickProjectionContent').hidden=false;
+    $('pickProjectionYear').textContent=result.year+' rookie draft';
+    const stamp=$('pickProjectionStatus');
+    const current=!!result.at&&Date.now()-result.at<100000;stamp.classList.toggle('pvLive',current);
+    stamp.textContent=(result.at?(current?'Live · Week ':'Last reading · Week ')+result.w+' · '+new Date(result.at).toLocaleTimeString():'Historical forecast')+' · '+result.n.toLocaleString('en-US')+' simulations';
+    paintPicks();
   }
 
   /* ---------- rules ---------- */
@@ -7869,7 +8065,7 @@ function showHistoryPanel(id){
   /* ---------- events ---------- */
   $("weekSeg").addEventListener("click", function (e) { var b = e.target.closest("button[data-w]"); if (!b) return; curWeek = Number(b.dataset.w); renderScores(); });
   $("pickSeg").addEventListener("change", function (e) { if (e.target.id !== "futureDraftYear") return; curSeason = Number(e.target.value); renderPicks(); });
-  $("pickTeam").addEventListener("change", function () { pickFocus = Number($("pickTeam").value); renderPicks(); });
+  $("pickTeam").addEventListener("change", function () { pickSelected=true;pickOpen=0;pickFocus=Number($("pickTeam").value);store.set("pv-choice-"+LEAGUE_ID,String(pickFocus));renderPicks(); });
   $("moveSeg").addEventListener("click", function (e) { var b = e.target.closest("button[data-f]"); if (!b) return; moveFilter = b.dataset.f; moveLimit = 30; renderMoves(); });
   $("moreBtn").addEventListener("click", function () { moveLimit += 30; renderMoves(); });
   $("anSeg").addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; anSort = b.dataset.a; renderAnalytics(); });
@@ -8128,7 +8324,7 @@ document.querySelectorAll('#analytics .section-tabs, #history .section-tabs').fo
  var items=[['projections','Pick projections'],['board','Draft board'],['capital','Future picks'],['rankings','Draft rankings'],['history','Rookie drafts']];
  var views={};items.forEach(function(pair){var b=document.createElement('button');b.type='button';b.dataset.draftView=pair[0];b.textContent=pair[1];b.setAttribute('role','tab');b.setAttribute('aria-selected','false');nav.appendChild(b);var v=document.createElement('div');v.className='draft-center-view';v.id='draftView-'+pair[0];v.setAttribute('role','tabpanel');views[pair[0]]=v;});
  future.insertBefore(nav,stack);items.forEach(function(pair){future.insertBefore(views[pair[0]],stack);});
- if(controls)views.projections.appendChild(controls);
+ if(controls)views.capital.appendChild(controls);
  if(proj)views.projections.appendChild(proj);
  if(titles[0])views.capital.appendChild(titles[0]);if(tables[0])views.capital.appendChild(tables[0]);
  if(titles[1])views.capital.appendChild(titles[1]);if(tables[1])views.capital.appendChild(tables[1]);
