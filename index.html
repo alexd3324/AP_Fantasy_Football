@@ -3912,6 +3912,15 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
   }
 
   /* ---------- routing ---------- */
+function showHistoryPanel(id){
+  var section=document.getElementById('history');
+  if(!section) return;
+  var nav=section.querySelector('.section-tabs');
+  var target=section.querySelector('#'+id);
+  if(!target) return;
+  nav.querySelectorAll('button[data-panel]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.panel===id));});
+  section.querySelectorAll('.section-tab-panel').forEach(function(panel){panel.classList.toggle('is-active',panel===target);});
+}
   function route(scroll) {
     var h = (location.hash || "").replace("#", "");
     if (h === "scores") h = "matchups";
@@ -7952,15 +7961,7 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
 <script>
 
 /* Clean Analytics / History tab navigation; no data recalculation. */
-function showHistoryPanel(id){
-  var section=document.getElementById('history');
-  if(!section) return;
-  var nav=section.querySelector('.section-tabs');
-  var target=section.querySelector('#'+id);
-  if(!target) return;
-  nav.querySelectorAll('button[data-panel]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.panel===id));});
-  section.querySelectorAll('.section-tab-panel').forEach(function(panel){panel.classList.toggle('is-active',panel===target);});
-}
+
 
 document.querySelectorAll('#analytics .section-tabs, #history .section-tabs').forEach(function(nav){
   nav.addEventListener('click',function(event){
