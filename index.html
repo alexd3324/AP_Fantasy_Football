@@ -8,12 +8,12 @@
 <meta property="og:title" content="AP Fantasy Football">
 <meta property="og:description" content="Live standings, matchups, analytics and dynasty tools from Sleeper.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5fbf'/%3E%3Cellipse cx='32' cy='32' rx='20' ry='12' transform='rotate(-35 32 32)' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2048%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20fill%3D%22%233275ff%22%20d%3D%22M12%202h52L52%2046H0z%22/%3E%3Cg%20fill%3D%22white%22%20transform%3D%22translate%2811%2011%29%20skewX%28-14%29%20scale%28.94%201%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M0%2026%2010%200h10l5%2026h-8l-.6-5h-7L8%2026zm11-11h5l-1.4-9zM27%200h15q8%200%208%208v3q0%208-8%208h-7v7h-8zm8%206v7h5q2%200%202-2V8q0-2-2-2z%22/%3E%3C/g%3E%3C/svg%3E">
 <title>AP Fantasy Football</title>
 <script>var t="dark";try{var s=localStorage.getItem("apff_theme");if(s)t=s}catch(e){}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
 <style id="apff-consolidated-styles">
 /* Consolidated stylesheet: original cascade order retained; superseded theme variables removed. */
 
@@ -3842,12 +3842,224 @@ body[data-page=hall] #history #hist-hall.is-active{border:none!important;padding
  body[data-page=standings] #localNav,body[data-page=pf] #localNav{gap:13px}
  body[data-page=standings] #localNav a,body[data-page=pf] #localNav a{font-size:12px}
 }
+</style><style id="league-design">/* AP league visual system */
+:root,:root[data-theme=light],:root[data-theme=dark]{
+ --body:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--display:"Barlow Condensed","Arial Narrow",Impact,var(--body);--mono:var(--body);--score-number:var(--body);
+ --bg:#f5f6f8;--surface:#fff;--fg:#12161c;--muted:#576170;--line:#dce0e6;--tint:#e5eeff;--accent:#1959d9;--electric:#3479ff;--accent-ink:white;--flag:#946010;--positive:#06795a;--loss:#bc384b;--flag-tint:#fff2d4;
+ --panel:var(--surface);--text:var(--fg);--card:var(--surface);--success:var(--positive);--soft:color-mix(in srgb,var(--fg) 5%,var(--surface));--success-tint:color-mix(in srgb,var(--positive) 12%,var(--surface));--loss-tint:color-mix(in srgb,var(--loss) 12%,var(--surface));--ui-radius:8px;--ap-radius:8px;--apff-round:8px;--score-gold:var(--flag);--rail:0px
+}
+:root[data-theme=dark]{--bg:#101114;--surface:#191b20;--fg:#f6f7fa;--muted:#a6adba;--line:#30333b;--tint:#1c2c48;--accent:#80aeff;--accent-ink:#0a1529;--flag:#ebc271;--flag-tint:#382f1c;--positive:#59dab0;--loss:#ff8692}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#101114;--surface:#191b20;--fg:#f6f7fa;--muted:#a6adba;--line:#30333b;--tint:#1c2c48;--accent:#80aeff;--accent-ink:#0a1529;--flag:#ebc271;--flag-tint:#382f1c;--positive:#59dab0;--loss:#ff8692}}
+body.league{padding:0!important;background:var(--bg)!important;color:var(--fg);font:400 15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+body.league .wrap{max-width:1416px!important;padding:0 32px 42px!important;gap:0!important}
+body.league .wrap header.mast{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px!important;margin:0!important;padding:0!important;min-height:78px;isolation:isolate;z-index:120;overflow:visible!important;background:#101217!important;box-shadow:0 0 0 100vmax #101217!important;clip-path:inset(0 -100vmax)}
+body.league .wrap header.mast:has(#leagueMenuBtn[aria-expanded=true]),body.league .wrap header.mast:has(.ap-open){clip-path:none;box-shadow:none!important}
+body.league .wrap header.mast{position:relative!important;clip-path:none!important;box-shadow:none!important}
+body.league .wrap header.mast:before{display:block!important;content:'';position:absolute;inset:0;z-index:-1;box-shadow:0 0 0 100vmax #101217;clip-path:inset(0 -100vmax);background:#101217;pointer-events:none}
+body.league .mast .mast-brandrow{display:contents!important}
+body.league .mast .mast-identity{grid-column:1;grid-row:1;display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:0 10px}
+.shield{display:flex;width:54px;grid-row:1/3}
+.shield svg{width:100%;height:auto}
+body.league .mast h1#title{font:800 italic 23px/1.08 var(--display)!important;letter-spacing:-.015em!important;color:white!important;text-transform:uppercase!important;white-space:nowrap}
+body.league .mast #eyebrow{font:500 10px/1.5 var(--body)!important;letter-spacing:.02em!important;color:#b6becb!important;white-space:nowrap}
+body.league .mast .mast-actions{grid-column:3;grid-row:1;align-items:center;flex-wrap:nowrap!important;gap:10px!important;display:flex!important;width:auto!important}
+body.league .mast #seasonPill,body.league .mast #themeBtn{font:600 12px var(--body)!important;color:#e1e6ef!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;white-space:nowrap}
+body.league .mast #themeBtn{width:34px;height:34px;min-height:34px!important;font-size:0!important;border-radius:50%!important;background:#272b34!important}
+body.league .mast #themeBtn:after{content:'◐';font:20px/1 var(--body)}
+body.league .mast .site-nav-shell{grid-row:1;grid-column:2;min-width:0;margin:0!important;width:auto!important}
+body.league .mast .site-nav-shell #nav>a.ap-brand{display:none!important}
+@media(min-width:1101px){
+body.league .mast .site-nav-shell #nav{position:static!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;gap:clamp(12px,1.7vw,28px)!important;height:78px!important;width:auto!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}
+body.league .mast .site-nav-shell #nav>a:not(.ap-brand),body.league .mast .site-nav-shell #nav #leagueMenuBtn{width:auto!important;height:78px!important;margin:0!important;padding:3px 0 0!important;border-radius:0!important;border-bottom:3px solid transparent!important;background:none!important;font:650 14px var(--body)!important;white-space:nowrap!important;color:#b9bfca!important;gap:4px}
+body.league .mast .site-nav-shell #nav>a:not(.ap-brand):is(:hover,[aria-current]),body.league .mast .site-nav-shell #nav #leagueMenuBtn:is([aria-current],[aria-expanded=true],:hover){color:white!important;border-color:var(--electric)!important}
+body.league #nav svg{display:none}
+body.league #nav #leagueMenu{position:relative!important;margin:0;padding:0;border:0;flex:none}
+body.league #nav #leagueMenuItems:not([hidden]){position:absolute!important;inset:100% 0 auto auto!important;width:260px;max-height:70vh;overflow:auto;padding:10px;background:var(--surface);border:1px solid var(--line);z-index:150;box-shadow:0 10px 28px #0003}
+}
+.league #localNav{padding:0;margin:0 0 22px;gap:26px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.league #localNav a{padding:15px 0 12px;font:600 13px/1.35 var(--body);border-width:2px;letter-spacing:-.01em}
+.league #localNav a[aria-current]{color:var(--fg);border-color:var(--electric)}
+.league .wrap>section:not([hidden]){margin-top:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;gap:16px!important}
+.league .wrap>section :is(h2,.shead h2,.section-page-head h2,.players-heading h2,.matchups-page-head h2),.league #standings #h-standings,.league #pfTitle,.league #picks #h-picks,.league #analytics #h-analytics,.league #teamhub #h-teamhub,.league #history .section-page-head h2,.league #standings .standIntro h2{font:700 clamp(32px,3vw,42px)/1.07 var(--display)!important;letter-spacing:-.015em!important;text-transform:uppercase!important;color:var(--fg)!important;padding:0!important;margin:0!important;border:0!important}
+.league .wrap>section h2:before{display:none!important}
+.league .wrap>section :is(.shead,.matchups-page-head,.section-page-head,.players-heading){background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important;margin:0 0 14px!important}
+.league .wrap>section :is(h3.sub,.section-panel-heading,.draft-tab-title,.hub-section-heading,.ap-panel h3,.bracket-round h3,.score-chart h3){font:750 19px/1.25 var(--body)!important;letter-spacing:-.035em!important;color:var(--fg)}
+.league .wrap>section :is(.note,.legend,.softnote,.scenario-note,.stand-view-note,.bracket-desc,.players-heading p,.section-page-head p){font:450 13px/1.55 var(--body)!important;color:var(--muted)!important}
+.league .wrap :is(button,input,select,textarea,table){font-family:var(--body)}
+.league .wrap>section :is(select,input:not([type=checkbox],[type=radio])){background-color:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;border-radius:6px!important;font-size:14px;box-shadow:none!important}
+.league .wrap>section :is(.scroll,.section-tab-panel,.matchups-board-shell,.players-workspace,.analytics-topic-panel,.hub-panel,.bracket-shell,.scenario-shell,.draft-tab-panel,.profile-section,.age-panel,.h2h-panel,.ap-panel,.score-chart,.story-card,.season-settings-card,.dynasty-trade-card,.matchup-analysis-shell,.impact-panel,.draft-eval-card,.hub-story,.command-stat-grid,.command-depth,.ap-season,.profile-hero,.bracket-game,.game,#pickProjectionModule,#loBox,.bkGroup,.pvCard,.pvDetails,.bracket-title-odds){border-radius:8px!important;box-shadow:none!important;border-color:var(--line)!important;background:var(--surface)!important}
+.league .wrap>section :is(.section-tab-panel,.draft-tab-panel,.matchups-board-shell,.players-workspace,.analytics-topic-panel,.profile-section,.hub-panel,.matchup-analysis-shell,#pickProjectionModule,#loBox,.h2h-panel){border:0!important;background:none!important;padding:0!important}
+.league .wrap .scroll table:not(.h2h-matrix){font:500 14px/1.4 var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
+.league .wrap .scroll thead th,.league #loTable thead th,.league #pvBody .pvHeader{background:var(--soft)!important;color:var(--muted)!important;font:650 12px/1.35 var(--body)!important;letter-spacing:.015em!important}
+.league .wrap .scroll thead th button{font:inherit!important;letter-spacing:inherit!important;color:inherit!important}
+.league .wrap .scroll tbody td{border-color:var(--line)!important}
+.league .wrap .scroll tbody tr:nth-child(even):not(.cut,.win,.loss){background:transparent}
+.league .wrap .scroll,.league .wrap .ap-panel{border:0!important}
+.league .wrap>section :is(.seg,.hub-tabs,.pvTabs,#hofViews,#pfModes,.pvPages,.draft-year-picker){border-radius:7px!important;box-shadow:none!important}
+.league .wrap>section :is(.seg,.hub-tabs,.pvTabs,#hofViews,#pfModes,.pvPages) button{border-radius:5px!important;box-shadow:none!important;font-weight:650!important}
+.league .wrap>section :is(.seg,.hub-tabs,.pvTabs,#hofViews,#pfModes,.pvPages) button:is([aria-selected=true],[aria-pressed=true]){background:#225fe2!important;color:#fff!important}
+.league .wrap :is(.score-avatar,.score-avatar img){border-radius:50%}
+.league .score-avatar{box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 12%,transparent)}
+.league .wrap .foot{padding-top:16px;margin-top:30px;border-top:1px solid var(--line)}
+/* Scoreboard and standings */
+.league #standings #apGames{border:1px solid var(--line);border-radius:8px;margin:0;scrollbar-width:thin}
+.league #standings #apGames .ap-week{background:var(--soft);padding-inline:16px}
+.league #standings #apGames #tickSelect{background:none!important;border:0!important;padding:0;font:700 14px var(--body)}
+.league #standings #apGames #tickSelect option{background:var(--surface)}
+.league #standings #apGames button{padding:8px 14px;flex:1 0 141px}
+.league #standings #apGames button>span{grid-template-columns:22px 1fr auto;font:650 12px/2.3 var(--body);gap:7px}
+.league #apGames button>span b{font-size:13px;font-weight:750}
+.league #apGames .score-avatar{width:21px;height:21px}
+.league #standings .standIntro{display:none}
+.league[data-page=standings] #standings .standIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 16px}
+.league #standings .standIntro h2:before,.league .mobile-columns:before{display:none!important}
+.league #standings #pulse{background:none;border:0;border-radius:0;gap:15px;align-items:center;flex:1;margin:0;padding:0}
+.league #standings #pulse a:first-child{gap:14px;justify-content:flex-end}
+.league #pulse a>span{display:flex;align-items:center;gap:10px}
+.league #pulse small{letter-spacing:.07em;color:var(--muted);font-size:10px}
+.league #pulse small:before{content:'';display:inline-block;vertical-align:1px;width:6px;height:6px;border-radius:50%;background:var(--positive);margin-right:6px}
+.league #pulse strong{margin:0;font:650 14px/1.3 var(--body);letter-spacing:-.015em}
+.league #pulse a,.league #pulse a b{font:600 12px var(--body);white-space:nowrap}
+.league #pulse a+a{border-left:1px solid var(--line);padding-left:15px}
+.league #standings .ap-grid{gap:22px}
+.league #standings .stand-table-wrap{background:var(--surface)!important}
+body.league #standings .ap-grid .stand-table-wrap #standTable thead th{background:var(--soft)!important;font-size:12px!important;color:var(--muted)!important;border-color:var(--line)!important}
+body.league #standings #standTable tbody tr:not(.cut,.ap-mine,.ap-detail){background:none!important}
+body.league #standings #standTable tbody tr:not(.cut,.ap-mine,.ap-detail):not(:hover) td{background:var(--surface)!important}
+body.league #standings #standTable tbody tr.cut td{height:22px!important;background:var(--tint)!important}
+body.league #standings #standTable .score-franchise{gap:11px}
+body.league #standings #standTable .score-avatar{width:37px;height:37px}
+body.league #standings #standTable .tn .team-jump{font:700 15px/1.28 var(--body)!important;letter-spacing:-.025em!important}
+.league #standings #standTable .th{color:var(--muted);font-size:12px}
+body.league #standings #standTable .tag{font:600 10px var(--body)!important;padding:3px 5px;border-radius:4px}
+.league #standings #standTable .ap-expand{font-weight:700}
+.league #standings #standTable .chance{font-size:14px;max-width:88px}
+.league #standings #standTable .form b{border-radius:4px!important}
+.league #standings #standTable .form .w{background:var(--success-tint)!important;color:var(--positive)!important}
+.league #standings #standTable .form .l{background:var(--loss-tint)!important;color:var(--loss)!important}
+.league #standings #leaderBox{background:none;padding:0;display:grid;gap:18px;border-radius:0}
+.league #leaderBox #pfMini,.league #leaderBox .leaderList{border:0;border-radius:8px;background:var(--surface);margin:0;padding:16px 18px}
+.league #leaderBox #pfMini{border-top:3px solid var(--electric)}
+.league #leaderBox #pfMini>a span:first-child,.league #leaderBox .leaderList h3,.league #hallContent .legacyHint b{font:700 23px/1.1 var(--display);letter-spacing:0;text-transform:uppercase}
+.league #leaderBox #pfMini>div{font-size:13px;line-height:1.3;padding-top:12px;margin-top:10px;border-top:1px solid var(--line)}
+.league #leaderBox #pfMini>div .score-avatar{display:inline-grid;width:23px;height:23px}
+.league #leaderBox #pfMini>div small{padding-left:29px;font-size:12px}
+.league #leaderBox #pfMini>div a{gap:6px}
+.league #standings #leaderBox .ap-stat{padding:12px 0;gap:4px}
+.league #standings #leaderBox .ap-stat strong{font:700 14px/1.3 var(--body)}
+.league #standings #leaderBox .ap-stat small{font-size:10px}
+.league #standings #leaderBox .ap-stat>span{font-size:12px;margin-left:29px}
+.league #leagueWatch{border-block:1px solid var(--line);padding:12px 0;font-size:12px}
+.league #raceKeys{font-size:12px}
+@media(min-width:1000px){
+body.league[data-page=standings] #standings .ap-grid:has(#leaderBox){grid-template-columns:minmax(0,1fr) clamp(242px,22vw,300px)!important}
+body.league #standings #leaderBox #standSummary{grid-template-columns:minmax(0,1fr)!important}
+.league #standings #leaderBox .ap-stat{border-top:1px solid var(--line)}
+}
+@media(min-width:701px) and (max-width:999px){
+.league #standings #leaderBox{grid-template-columns:1fr 1.25fr}
+.league #standings #leaderBox #standSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.league #standings #leaderBox .ap-stat>span{margin:0}
+}
+/* Section treatments */
+.league .wrap #pfBoard .pfCards>div,.league #standings .loGrid>div,.league #teamProfiles .profile-hero{border:0;border-radius:7px;background:var(--surface)!important;box-shadow:inset 3px 0 var(--electric)!important}
+.league #pfBoard .pfBand,.league #picks .pvDivider,.league #history .bkGroup>summary{background:var(--soft);color:var(--fg);border-radius:5px}
+.league #pfBoard .pfRow:hover,.league #hallContent .legacyItem summary:hover{background:var(--soft)}
+.league #pfBoard .pfRow a,.league #picks #pvBody .pvRow{font-size:14px}
+.league #matchups .matchup-page-card{border:1px solid var(--line)!important;transition:border-color .16s}
+.league #matchups .matchup-page-card:is(:hover,.is-selected){border-color:var(--electric)!important}
+.league #matchups .matchup-team .score-avatar{width:34px;height:34px}
+.league #matchups .matchup-score{font:700 26px/1.1 var(--display)!important;letter-spacing:.01em}
+.league #matchups .matchup-score-row.is-leading .matchup-score{color:var(--positive)!important}
+.league #matchups .matchup-card-week,.league #picks .pvHeader,.league #players .players-kicker{font:700 11px var(--body)!important;letter-spacing:.08em}
+.league #teamhub .command-hero{background:linear-gradient(104deg,#121720 0%,#182843 66%,#1c55be 100%)!important;border-radius:9px;border:0!important;box-shadow:none!important}
+.league #teamhub .command-hero .command-rank{background:none!important}
+.league #teamhub .command-hero-copy h3{font:700 clamp(32px,4vw,50px)/1.1 var(--display)!important;text-transform:uppercase;letter-spacing:0!important}
+.league #teamhub .command-rank strong{font-family:var(--display)!important}
+.league #teamhub .command-hero-copy>.score-avatar{width:72px;height:72px}
+.league #teamhub .command-stat,.league #teamhub .command-depth-item,.league #teamhub .hub-metric,.league #analytics .score-chart,.league #players .players-toolbar,.league .dynasty-trade-filters{background:var(--surface)!important;box-shadow:none!important;border-color:var(--line)!important;border-radius:7px!important}
+.league #picks #pvBody .pvSlot,.league #picks #pvBody .pvCell,.league #picks .pvOwned{border-radius:4px}
+.league #picks #pickProjectionModule .pvTabs,.league #hofViews,.league #pfModes{background:var(--soft);border:none}
+.league #history #hallContent .legacyTop{background:linear-gradient(115deg,#18191e 55%,#30291e);border-radius:8px;position:relative;justify-content:flex-start;padding:22px 26px;gap:18px;margin:12px 0 20px;color:#fff}
+.league #hallContent .legacyTop .leagueCup{width:70px;height:auto;color:#f0c372}
+.league #history #hallContent .legacyTop h2{color:white!important;font:800 italic 42px/1.05 var(--display)!important;text-transform:uppercase;letter-spacing:-.01em!important}
+.league #history #hallContent .legacyTop small{color:#f0c372}
+.league #history #hallContent .legacyTop>span{margin-left:auto;color:#e9d8b6}
+.league #history #hallContent .medal{border-radius:8px;background:linear-gradient(165deg,color-mix(in srgb,var(--tone) 10%,var(--surface)),var(--surface) 75%)}
+.league #history #hallContent .medal b{font:700 34px var(--display);letter-spacing:0}
+.league #history #hallContent .medal2{--tone:#c8875d}
+.league .wrap :is(.draft-eval-card,.bkRecord,.bracket-game,.season-settings-card,.hub-story,.dynasty-trade-card,.legacyMore,.pfHead,.pfRow){box-shadow:none!important}
+.league .wrap .score-chart-track i,.league .ap-bars i{background:var(--electric)}
+.league .wrap .story-card h3{letter-spacing:-.025em}
+@media(max-width:1100px){
+ body.league .wrap{padding:0 18px calc(86px + env(safe-area-inset-bottom))!important}
+ body.league .wrap header.mast{grid-template-columns:minmax(0,1fr) auto;min-height:64px;gap:0!important}
+ body.league .mast .mast-actions{grid-column:2}
+ body.league .mast .site-nav-shell{width:0!important;grid-column:1}
+ body.league .mast .mast-identity{justify-self:start}
+ body.league .mast .site-nav-shell #nav.ap-open{box-shadow:0 12px 36px #0004!important;border:1px solid var(--line)!important;border-radius:12px!important}
+ .league #apDock{background:var(--surface);box-shadow:0 -5px 18px #0001;padding-top:4px}
+ .league #apDock :is(a,button){padding:4px 0;gap:4px;font-size:11px;border-radius:6px}
+ .league #apDock :is([aria-current],.current,[aria-expanded=true]){background:none;color:var(--accent);box-shadow:inset 0 2px var(--electric);border-radius:0}
+ .league #standings #pulse a>span{display:block}
+ .league #pulse a:first-child{min-width:0}
+ .league #pulse small{display:block;margin-bottom:2px}
+ .league #standings #pulse strong{white-space:normal}
+ .league #standings #apGames button{padding:6px 10px}
+}
+@media(max-width:760px){
+ body.league .wrap{padding-inline:12px!important}
+ body.league .wrap header.mast{min-height:55px}
+ body.league .mast .mast-identity{gap:6px}
+ .shield{width:39px}
+ body.league .mast h1#title{font-size:clamp(15px,4.7vw,20px)!important}
+ body.league .mast #seasonPill{font-size:11px!important}
+ body.league .mast #themeBtn{height:30px;width:30px;min-height:30px!important;min-width:30px!important}
+ body.league .mast .mast-actions{gap:7px!important}
+ .league #localNav{gap:18px;margin-bottom:14px}
+ .league #localNav a{padding:13px 0 11px;font-size:13px}
+ .league .wrap>section:not([hidden]){gap:12px!important}
+ .league #standings #apGames .ap-week{padding-inline:7px}
+ .league #standings #apGames button{flex-basis:129px;padding:5px 7px}
+ .league #standings #apGames button>span{font-size:11px;gap:4px;line-height:2.25}
+ .league #standings #apGames button>span b{font-size:12px}
+ .league[data-page=standings] #standings .standIntro{margin:9px 0 4px}
+ .league #standings .standIntro h2{display:none}
+ .league #standings #pulse{background:var(--surface);padding:9px 11px;border-radius:6px;gap:9px}
+ .league #standings #pulse a:first-child{justify-content:space-between}
+ .league #standings #pulse a+a{padding-left:10px}
+ .league #standings #pulse strong{font-size:13px}
+ body.league #standings .mobile-columns:before{display:block!important;content:'Standings';font:700 26px/1 var(--display);letter-spacing:0;text-transform:uppercase}
+ .league #standings .ap-grid{gap:16px}
+ body.league #standings #standTable .score-franchise{gap:6px}
+ body.league #standings #standTable .score-avatar{width:27px;height:27px}
+ body.league #standings #standTable .tn .team-jump{font-size:12px!important}
+ body.league #standings #standTable .ap-expand{font-size:13px}
+ body.league #standings #standTable .th{font-size:10px}
+ body.league #standings .ap-grid .stand-table-wrap #standTable thead th{font-size:11px!important}
+ body.league #standings:not(:has(#fullColumns:checked)) #standTable[data-view=standings] tr:not(.cut)>td:not([colspan]){padding:6px 3px!important}
+ body.league #standings #standTable[data-view=standings] .phoneOdds{font-weight:600}
+ body.league #standings #standTable .movement{font-size:9px}
+ .league #teamhub .command-hero-copy>.score-avatar{width:50px;height:50px}
+ .league #history #hallContent .legacyTop{gap:10px;padding:14px 12px;flex-wrap:nowrap;margin:0 0 12px}
+ .league #history #hallContent .legacyTop h2{font-size:28px!important;white-space:nowrap}
+ .league #history #hallContent .legacyTop small{font-size:9px}
+ .league #history #hallContent .legacyTop>span{font-size:11px;max-width:85px;text-align:right}
+ .league #history #hallContent .legacyTop .leagueCup{width:43px}
+ .league #history #hallContent .medal b{font-size:24px}
+ .league .wrap>section :is(.shead,.matchups-page-head,.section-page-head,.players-heading){margin-bottom:9px!important}
+ .league #matchups .matchup-team .score-avatar{width:29px;height:29px}
+ .league #matchups .matchup-score{font-size:23px!important}
+ .league #leaderBox #pfMini,.league #leaderBox .leaderList{padding:14px}
+ body.league #standings #standTable[data-view=standings] .tag{font-size:9px!important}
+}
+@media(max-width:359px){.league .shield{width:30px}body.league .mast #seasonPill{font-size:10px!important}.league #history #hallContent .legacyTop .leagueCup{width:32px}}
 </style></head>
-<body>
+<body class="league">
 <div class="wrap">
   <header class="mast">
     <div class="mast-brandrow">
-      <div class="mast-identity"><h1 id="title">Loading league</h1><div class="eyebrow" id="eyebrow">Fantasy football league</div></div>
+      <div class="mast-identity"><a href="#standings" class="shield" aria-label="League home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path fill="#3275ff" d="M12 2h52L52 46H0z"/><g fill="white" transform="translate(11 11) skewX(-14) scale(.94 1)"><path fill-rule="evenodd" d="M0 26 10 0h10l5 26h-8l-.6-5h-7L8 26zm11-11h5l-1.4-9zM27 0h15q8 0 8 8v3q0 8-8 8h-7v7h-8zm8 6v7h5q2 0 2-2V8q0-2-2-2z"/></g></svg></a><h1 id="title">Loading league</h1><div class="eyebrow" id="eyebrow">Fantasy football league</div></div>
       <div class="mast-actions"><span class="season-pill" id="seasonPill">Season loading</span><button type="button" class="themebtn" id="themeBtn" aria-label="Change color theme" title="Change color theme">Theme: Auto</button></div>
     </div>
     <div class="site-nav-shell">
@@ -3889,7 +4101,7 @@ body[data-page=hall] #history #hist-hall.is-active{border:none!important;padding
       <p class="note" id="standNote"></p>
     </div>
     <div id="apGames" aria-label="Weekly scoreboard"></div>
-    <div id="pulse"></div><p id="simNotice" hidden></p>
+    <div class="standIntro"><h2>Standings</h2><div id="pulse"></div></div><p id="simNotice" hidden></p>
     <div class="stand-viewbar">
       <div class="stand-viewtabs" role="group" aria-label="Standings view">
         <button type="button" data-stand-view="standings" aria-pressed="true">Standings</button><button type="button" id="liveOddsTab" data-stand-view="live" aria-controls="loBox" aria-pressed="false">Live Odds</button><button type="button" data-stand-view="playoffs" aria-pressed="false">Playoff Center</button><button type="button" data-stand-view="power" aria-pressed="false">Power rankings</button>
@@ -3920,7 +4132,7 @@ body[data-page=hall] #history #hist-hall.is-active{border:none!important;padding
       </table>
     </div>
 
-    <aside id="leaderBox"><h3>League leaders</h3><div id="standSummary"></div><div id="pfMini" hidden></div></aside><aside id="apOdds" class="ap-panel" hidden></aside></div>
+    <aside id="leaderBox"><div id="pfMini" hidden></div><div class="leaderList"><h3>League leaders</h3><div id="standSummary"></div></div></aside><aside id="apOdds" class="ap-panel" hidden></aside></div>
     <div id="raceKeys"></div><p class="legend" id="standLegend">Rankings follow your league's playoff rules. Click a column heading to sort, or a franchise to open Team Hub.</p>
 
     <details id="wildcardDetails" class="wildcard-details" open><summary>Points wildcard race <span>Sixth playoff berth</span></summary><div id="wildcardRace" class="wildcard-race"></div></details>
@@ -5310,8 +5522,8 @@ function showHistoryPanel(id){
       (final?'':'<span data-k="Est. PF">'+(r.projected==null?'—':f2(r.projected))+'</span>')+
       '<span class="pfChance" data-k="'+(wild?'Wildcard':'Most PF')+'" style="--pct:'+(r[key]||0)+'%">'+pfPercent(r[key])+'</span><span data-k="By record">'+pfPercent(r.viaRecord)+'</span><span data-k="Playoffs">'+pfPercent(r.playoffs)+'</span></div>';
     root.classList.toggle('pfFinal',final);
-    root.innerHTML='<div class="pfStatus">'+stamp+'</div><div class="pfCards">'+card(wild?'Current wildcard pool · PF leader':'League scoring leader',first,f2(first.now)+leaderGap)+
-      card(final?(wild?'PF wildcard':'Most points'):wild?'Best wildcard odds':'Best odds to lead the league',favorite,pfPercent(favorite[key]))+'</div>'+
+    root.innerHTML='<div class="pfStatus">'+stamp+'</div><div class="pfCards">'+card(wild?'Current wildcard pool · PF leader':'League scoring leader',first,f2(first.now)+leaderGap+' · '+pfPercent(first[key]))+
+      (second&&first.id===favorite.id?card('Closest challenger',second,pfPercent(second[key])+(wild?' wildcard odds':' to finish first')):card(final?(wild?'PF wildcard':'Most points'):wild?'Best wildcard odds':'Best odds to lead the league',favorite,pfPercent(favorite[key])))+'</div>'+
       '<p>'+(wild?'The top five qualify by record. The highest-scoring remaining team gets seed 6. Each simulation recalculates the top five before awarding the wildcard.':'Most PF is the chance of finishing first in regular-season points across all teams, including ties. It is separate from playoff seeding.')+'</p>'+
       '<div class="pfHead"><span>Franchise</span><span>'+(live?'Live PF':'PF')+'</span><span>Gap</span>'+(final?'':'<span>Est. final PF</span>')+'<span>'+(wild?'PF wildcard':'Most PF')+'</span><span>By record</span><span>Playoffs</span></div>'+
       '<div class="pfBand">'+(wild?'Outside the top five by record':'All franchises')+' · '+count+'</div>'+list.map(row).join('')+
@@ -8331,7 +8543,7 @@ function showHistoryPanel(id){
       return '<details class="legacyItem" data-key="'+esc(x.id)+'" '+(previous.has(String(x.id))?'open':'')+'><summary class="legacyGrid"><span>'+(i+1)+'</span><span class="legacyName">'+logo(x)+'<span>'+esc(x.name)+'</span></span><span>'+x.champ+'</span><span>'+x.runner+'</span><span>'+x.third+'</span><span>'+x.playoffs+'</span><span>'+x.last+'</span><strong>'+x.score+'</strong><i aria-hidden="true"></i></summary>'+
         '<div class="legacyMore"><div>'+teamLabel(x)+seasons+'</div><div>'+ (breakdown||'No points earned')+'</div></div></details>';
     }).join('');
-    $('hallContent').innerHTML='<div class="legacyTop"><div><small>'+esc(label)+' &nbsp; / &nbsp; '+esc(range)+'</small><h2>Hall of Fame</h2></div><span>'+verifiedFinals+' championships</span></div><div class="medals">'+podium+'</div>'+
+    $('hallContent').innerHTML='<div class="legacyTop"><svg viewBox="0 0 112 100" class="leagueCup" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M30 16H9c0 26 14 37 32 39M82 16h21c0 26-14 37-32 39M54 61l-2 12-12 8h32l-12-8-2-12M35 87h42v7H35z"/><path d="M27 8h58c-2 29-11 52-29 52S29 37 27 8Z" fill="currentColor" fill-opacity=".12"/><path d="m56 18 3.8 8.5 9.2 1-6.7 6.5 1.9 9L56 38.6 47.8 43l1.9-9-6.7-6.5 9.2-1Z" fill="currentColor" stroke="none"/></svg><div><small>'+esc(label)+' &nbsp; / &nbsp; '+esc(range)+'</small><h2>Hall of Fame</h2></div><span>'+verifiedFinals+' championships</span></div><div class="medals">'+podium+'</div>'+
       '<div class="legacyHint"><b>Franchise rankings</b><span>Tap a row for seasons and points</span></div><div class="legacyGrid legacyHead"><span>#</span><span>Franchise</span><span>Titles</span><span>2nd</span><span>3rd</span><span>Playoffs</span><span>Last</span><span>Points</span><span></span></div>'+rows+
       '<details class="hof-note"><summary>How points are awarded</summary><p>First through fifth earn 100, 55, 30, 15 and 8 points respectively. Each team earns one placement award per season, plus 10 points for reaching the playoffs. Last place costs 12 points.</p>'+
       (hofMode==='dynasty'?'':'<p>Redraft uses <a href="https://leaguelegacy.io/leagues/ap-fantasy-football/playoffs" target="_blank" rel="noopener">League Legacy</a> playoff participation and final ranks, including last place. Smaller names show historical aliases.</p>')+
@@ -8543,7 +8755,7 @@ function showHistoryPanel(id){
 
   var themeBtn = $("themeBtn");
   function themeNow() { var t = document.documentElement.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; }
-  function themeLabel() { var t = themeNow(); themeBtn.textContent = "Theme: " + (t === "auto" ? "Auto" : t === "light" ? "Light" : "Dark"); }
+  function themeLabel() { var t = themeNow(); themeBtn.title='Theme · '+t; themeBtn.textContent = "Theme: " + (t === "auto" ? "Auto" : t === "light" ? "Light" : "Dark"); }
   themeBtn.addEventListener("click", function () {
     var next = { auto: "light", light: "dark", dark: "auto" }[themeNow()];
     if (next === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", next);
