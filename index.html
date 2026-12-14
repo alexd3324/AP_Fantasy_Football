@@ -3418,7 +3418,56 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
 #hist-hall .hof-note p{margin:6px 0}
 #hist-hall .hof-note a{color:var(--accent)}
 #hist-hall .hof-badge{white-space:nowrap}
-</style></head>
+</style><style>
+#history .section-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0}
+#history .section-tab{padding:12px 4px;min-width:0;white-space:normal}
+#history summary{cursor:pointer}
+#history #archiveStatus:not([hidden]){margin:8px 0 14px;color:var(--muted)}
+#history .bkGroup{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden;background:var(--surface)}
+#history .bkGroup>summary{padding:15px;font-weight:750;background:var(--tint);color:var(--accent)}
+.bkGroup>summary small{float:right;font-weight:500;color:var(--muted)}
+#history .bkGroup>p{margin:12px 15px}
+.bkRecord{border-top:1px solid var(--line)}
+.bkRecord>summary{display:grid;grid-template-columns:14px 1.1fr 1fr 100px;align-items:center;gap:8px;padding:13px 15px;font-size:14px}
+.bkRecord>summary::-webkit-details-marker{display:none}
+.bkRecord>summary:before{content:'＋';color:var(--accent)}
+.bkRecord[open]>summary:before{content:'−'}
+.bkRecord>summary span:first-of-type{font-weight:650}
+.bkRecord b{color:var(--accent);text-align:right;font-variant-numeric:tabular-nums}
+.bkRecord ol{padding:0 15px 8px 40px;margin:0;counter-reset:places}
+.bkRecord li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:13px;padding:10px 0}
+.bkRecord li:before{counter-increment:places;content:counter(places);color:var(--muted)}
+.bkRecord li div{flex:1}
+.bkRecord li small{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+#hist-hall .honorsTable{width:100%;min-width:0;table-layout:auto;font-variant-numeric:tabular-nums}
+#hist-hall .honorsTable :is(th,td){text-align:center;padding:12px 8px}
+#hist-hall .honorsTable :is(th,td):nth-child(2){text-align:left}
+#hist-hall .honorsTable td:nth-child(3){font-weight:800;color:var(--accent)}
+#history .hofOpen{padding:5px 0;border:0;background:none;color:var(--fg);font-weight:700;text-align:left;cursor:pointer}
+.hofOpen:before{content:'＋ ';color:var(--accent)}.hofOpen[aria-expanded=true]:before{content:'− '}
+#history .honorRow[hidden]{display:none!important}
+.honorDetail{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;text-align:left;background:var(--tint);padding:16px;border-radius:10px;line-height:1.75;white-space:normal}
+.honorDetail ul{margin:0;padding-left:19px}
+@media(max-width:750px){
+ #history .section-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #history .section-tab{grid-column:span 2;font-size:12px!important;line-height:1.25;min-height:44px}
+ #history .section-tab:nth-child(n+4){grid-column:span 3}
+ .bkRecord>summary{grid-template-columns:12px 1fr auto;padding:12px 9px;gap:3px 8px;font-size:13px}
+ .bkRecord>summary span:nth-of-type(2){grid-column:2;grid-row:2;color:var(--muted);font-size:12px}
+ .bkRecord>summary b{grid-column:3;grid-row:1/3}
+ .bkRecord ol{padding:0 9px 5px 14px}
+ #hist-hall .honorsTable,#hist-hall .honorsTable tbody{display:block;width:100%;min-width:0!important}
+ #hist-hall .honorsTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #hist-hall .honorsTable tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+ #hist-hall .honorsTable td{display:block;position:static!important;white-space:normal;padding:0;border:0;font-size:13px}
+ #hist-hall .honorsTable td:first-child{grid-column:1;grid-row:1;text-align:left;color:var(--muted)}
+ #hist-hall .honorsTable td:nth-child(2){grid-column:1/5;grid-row:1;margin-left:25px}
+ #hist-hall .honorsTable td:nth-child(3){grid-column:5;grid-row:1}
+ #hist-hall .honorsTable td[data-label]:before{display:block;content:attr(data-label);color:var(--muted);font-size:10px;font-weight:500}
+ #hist-hall .honorsTable .honorRow td{grid-column:1/-1}
+}
+</style>
+</head>
 <body>
 <div class="wrap">
   <header class="mast">
@@ -3441,14 +3490,13 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
         <a href="#picks"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L10 11L14 15L21 6M14 6H21V13"/></svg><span>Dynasty Center</span></a>
         <button class="railLink" data-go="future">Future Picks</button>
         <small class="navGroup">Archive</small>
-        <a href="#history"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H9M12 7V12L16 14"/></svg><span>History</span></a>
-        <button class="railLink" data-go="records">Record Book</button>
-        <a class="navExtra" href="#hall">Hall of Fame</a><a class="navExtra" href="#moves">Transactions</a><a class="navExtra" href="#rules">Rules</a>
+        <a href="#history"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H9M12 7V12L16 14"/></svg><span>League History</span></a>
+        <a class="navExtra" href="#moves">Transactions</a><a class="navExtra" href="#rules">Rules</a>
         <div class="nav-more" id="leagueMenu">
           <button type="button" id="leagueMenuBtn" class="nav-more-button" aria-haspopup="true" aria-expanded="false" aria-controls="leagueMenuItems"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4H19V8Q19 15 12 16Q5 15 5 8ZM5 6H2Q2 12 6 12M19 6H22Q22 12 18 12M12 16V21M8 21H16"/></svg>League <span aria-hidden="true">▾</span></button>
           <div class="nav-more-items" id="leagueMenuItems" hidden>
             <a href="#dispatch">Dynasty Dispatch</a>
-            <a href="#hall">Hall of Fame</a>
+
             <a href="#moves">Moves</a>
             <a href="#rules">Rules</a>
             <div class="league-info" id="leagueInfo" aria-label="League information"></div>
@@ -3769,34 +3817,29 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     <div class="players-table-meta"><strong>Player leaderboard</strong><details class="players-method-details"><summary>About these stats ⓘ</summary><div class="players-method-content"><p>Fantasy points come from Sleeper, including the live week when available. Games counted are inferred fantasy appearances, not verified NFL games played. Current-week games count after the NFL game finishes; zero-stat appearances may be missed. Sleeper does not provide dynasty market values.</p><p id="playerMethod"></p><p id="playerStatus" role="status">Checking NFL game results…</p></div></details></div>
     <div id="ktcRankings" hidden class="profile-section" style="margin:18px 0;padding:26px"><h3 style="margin:0 0 12px">Dynasty player values · KeepTradeCut</h3><p class="note" style="margin:0 0 18px">For dynasty trade values and long-term player rankings, visit KeepTradeCut. Choose Superflex for a closer match to this league. KTC rankings are maintained by KeepTradeCut and open on their website; they are not reproduced or automatically imported here. KTC does not cover this league’s IDP values.</p><a href="https://keeptradecut.com/dynasty-rankings" target="_blank" rel="noopener noreferrer" class="ktc-link">View live dynasty rankings on KeepTradeCut ↗</a></div><div id="playerLeaderboard" class="scroll"><table><thead id="playerTableHead"><tr><th>#</th><th>Player</th><th>Pos</th><th>NFL</th><th>Fantasy franchise</th><th class="num">Points</th><th class="num">Games counted</th><th class="num">Pts / game</th></tr></thead><tbody id="playerRows"></tbody></table></div></section>
   <section id="history" hidden>
-    <div class="section-page-head"><h2>League History</h2><p>Compare redraft and dynasty records. The Hall of Fame covers both eras. Matchup archives and Best Seasons cover the Sleeper era.</p></div>
+    <div class="section-page-head"><h2>League History</h2></div>
+      <div id="hofViews" role="group" aria-label="History era">
+        <button type="button" data-hof="overall" aria-pressed="true">Overall</button>
+        <button type="button" data-hof="redraft" aria-pressed="false">Redraft</button>
+        <button type="button" data-hof="dynasty" aria-pressed="false">Dynasty</button>
+      </div>
     <div class="section-tabs" role="tablist" aria-label="League history sections">
-<button type="button" class="section-tab" data-panel="hist-overall" aria-selected="true">Overall Stats</button>
-<button type="button" class="section-tab" data-panel="hist-redraft" aria-selected="false">Redraft Stats</button>
-<button type="button" class="section-tab" data-panel="hist-dynasty" aria-selected="false">Dynasty Stats</button>
-      <button type="button" class="section-tab" data-panel="hist-seasons" aria-selected="false">📚 Season archive</button>
-      <button type="button" class="section-tab" data-panel="hist-records" aria-selected="false">🏆 League records</button>
-      <button type="button" class="section-tab" data-panel="hist-rivalries" aria-selected="false">⚔️ Head-to-head</button>
-      <button type="button" class="section-tab" data-panel="hist-best" aria-selected="false">Best Seasons</button>
-      <button type="button" class="section-tab" data-panel="hist-hall" aria-selected="false">🏅 Hall of Fame</button>
-    </div>
-    <div class="section-tab-panel eraPanel is-active" id="hist-overall" role="tabpanel">Loading franchise records…</div>
-<div class="section-tab-panel eraPanel" id="hist-redraft" role="tabpanel">Loading franchise records…</div>
-<div class="section-tab-panel eraPanel" id="hist-dynasty" role="tabpanel">Loading franchise records…</div>
-<div class="section-tab-panel" id="hist-seasons" role="tabpanel">
-      <h3 class="section-panel-heading">Season archive</h3><p class="note" id="historyNote">Retrieving linked Sleeper seasons…</p>
-      <div id="seasonArchive" class="archive"></div>
-    </div>
+<button type="button" role="tab" class="section-tab" data-panel="hist-overall" aria-controls="hist-overall" aria-selected="true">Standings</button>
+<button type="button" role="tab" class="section-tab" data-panel="hist-records" aria-controls="hist-records" aria-selected="false">Record Book</button>
+<button type="button" role="tab" class="section-tab" data-panel="hist-rivalries" aria-controls="hist-rivalries" aria-selected="false">Head-to-Head</button>
+<button type="button" role="tab" class="section-tab" data-panel="hist-best" aria-controls="hist-best" aria-selected="false">Best Seasons</button>
+<button type="button" role="tab" class="section-tab" data-panel="hist-hall" aria-controls="hist-hall" aria-selected="false">Hall of Fame</button>
+</div>
+    <p id="archiveStatus" role="status" class="note">Loading results…</p>
+    <div class="section-tab-panel eraPanel is-active" id="hist-overall" role="tabpanel">Loading standings…</div>
     <div class="section-tab-panel" id="hist-records" role="tabpanel">
-      <h3 class="section-panel-heading">Dynasty franchise standings</h3>
-      <div class="scroll"><table id="historyTotals"><thead><tr><th>Franchise</th><th class="num">W–L–T</th><th class="num">Win %</th><th class="num">All-play</th><th class="num">All-play %</th><th class="num">PF</th><th class="num">Seasons</th></tr></thead><tbody id="historicStandings"></tbody></table></div>
-      <p class="note" id="historyAllPlayNote"></p>
-      <h3 class="section-panel-heading section-gap">Dynasty record book</h3>
-      <div class="scroll"><table><thead><tr><th>Record</th><th>Holder</th><th class="num">Value</th><th>When</th></tr></thead><tbody id="recordRows"></tbody></table></div>
+      <h3 class="section-panel-heading">Record Book</h3>
+      <p class="note">Open a record to see the top five. Ties share the lead.</p>
+      <div id="bookGroups"></div>
     </div>
     <div class="section-tab-panel" id="hist-rivalries" role="tabpanel">
       <h3 class="section-panel-heading">Head-to-head history</h3>
-      <p class="note">All recorded meetings, including the postseason. Select a record to open the series below.</p>
+      <p class="note">Select a matchup for scores and series history. Includes playoff placement games. ESPN consolation games are excluded.</p>
       <div class="h2h-wide"><table class="h2h-matrix" id="historyH2HMatrix" aria-label="All-time head-to-head records. Records are from the row team’s perspective."></table></div>
       <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><div id="historyH2HOpponents"></div></div>
       <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
@@ -3809,11 +3852,6 @@ body .mast .site-nav-shell #nav>a.navExtra{padding-left:41px!important;font-size
     </div>
     <div class="section-tab-panel" id="hist-hall" role="tabpanel">
       <h3 class="section-panel-heading">Hall of Fame</h3>
-      <div id="hofViews" role="group" aria-label="Hall of Fame era">
-        <button type="button" data-hof="overall" aria-pressed="true">Overall</button>
-        <button type="button" data-hof="redraft" aria-pressed="false">Redraft</button>
-        <button type="button" data-hof="dynasty" aria-pressed="false">Dynasty</button>
-      </div>
       <div class="stack" id="hallContent"><p>Loading history…</p></div>
     </div>
   </section>
@@ -3924,7 +3962,8 @@ function showHistoryPanel(id){
   function route(scroll) {
     var h = (location.hash || "").replace("#", "");
     if (h === "scores") h = "matchups";
-    if (h === "hall") { h = "history"; showHistoryPanel("hist-hall"); }
+    const panels=new Map([['history','overall'],['hall','hall'],['records','records'],['recordbook','records'],['record-book','records'],['rivalries','rivalries'],['best','best']]);
+    if(panels.has(h)){showHistoryPanel('hist-'+panels.get(h));h='history';}
     if (h === "rosters") h = "teamhub";
     if (VIEWS.indexOf(h) < 0) h = "standings";
     VIEWS.forEach(function (v) { $(v).hidden = v !== h; });
@@ -7235,9 +7274,20 @@ function showHistoryPanel(id){
     });
     return {franchise:franchise,games:games,seasons:seasons,missing:missing,allPlaySkipped:allPlaySkipped};
   }
-  function renderBestSeasons(F){
+  function renderBestSeasons(F,scope){
     const rows=[], skipped=[];
+    const owners=anchorOwners();
+    if(hofMode!=='dynasty'&&scope.games.some(g=>+g.year<2023)){
+      for(const r of eraData(hofData).filter(x=>x.year<2023)){
+        const id=owners.get(r.id),year=r.year,champ=r.rank===1;
+        const playoff=scope.games.filter(g=>+g.year===year&&g.titleGame&&(g.a>g.b?g.fa:g.fb)===id).length;
+        const rate=(r.aw+r.at/2)/(r.aw+r.al+r.at),pct=r.w/(r.w+r.l);
+        const score=+(55*rate+20*pct+5*playoff+(champ?10:0)).toFixed(2);
+        rows.push({year,id,champ,playoff,score,ap:r.aw+'–'+r.al+(r.at?'–'+r.at:''),record:r.w+'–'+r.l+'–0',pct,rate,pf:r.pf,avg:r.pf/(r.w+r.l)});
+      }
+    }
     HISTORY.forEach(H=>{
+      if(!inEra(H.league.season)||+H.league.season<2023)return;
       const year=H.league.season, n=Number(H.league.total_rosters)||H.rosters.length;
       const end=Number((H.league.settings||{}).playoff_week_start||15)-1;
       const weeks=H.weeks.slice(0,end);
@@ -7277,7 +7327,7 @@ function showHistoryPanel(id){
         cell('Season',esc(String(r.year)))+cell('W–L–T',r.record)+cell('Score',f2(r.score))+cell('Playoff wins',r.playoff)+
         cell('All-play',r.ap)+cell('All-play %',f1(r.rate*100)+'%')+cell('PF / game',f2(r.avg))+cell('PF',f2(r.pf))+'</tr>';
     }).join('');
-    $('bestNote').textContent=rows.length+' team seasons ranked. Only finished seasons with complete regular-season scores and a confirmed champion count. Ties break by all-play %, regular-season win %, then PF per game.'+
+    $('bestNote').textContent=rows.length+' team seasons ranked. Only completed seasons with verified scores and a champion count. Ties break by all-play %, regular-season win %, then PF per game.'+
       (skipped.length?' In progress or missing results: '+skipped.join(', ')+'.':'');
   }
   // League Legacy ESPN summaries, in final placement order. Keys are 2026 roster numbers.
@@ -7290,7 +7340,7 @@ function showHistoryPanel(id){
     2022:[[12,9,96,1569.90,1402.20],[8,11,109,1644.90,1405.02,1],[7,10,88,1469.74,1382.90,1],[6,9,91,1529.84,1436.04],[11,7,95,1491.24,1563.94],[5,6,80,1432.04,1408.64,1],[9,8,74,1397.38,1366.26],[4,6,64,1344.08,1461.54],[3,4,47,1262.02,1419.50],[10,4,43,1247.96,1437.50,1],[2,4,60,1388.68,1468.42],[1,6,75,1403.46,1429.28]]
   };
   const eraAlias={2:'Defend the JayDEN',3:'We Live In A Society',7:'Ayahuasca',11:'Warren Peace'};
-  const eraViews={overall:'Overall Stats',redraft:'Redraft Stats',dynasty:'Dynasty Stats'};
+  
   const eraState={};
   function eraData(D){
     const anchor=HISTORY.find(h=>String(h.league.league_id)==='1314307626137321472');
@@ -7337,8 +7387,8 @@ function showHistoryPanel(id){
   }
   function renderEras(D){
     const data=eraData(D);
-    for(const [mode,title] of Object.entries(eraViews)){
-      const root=$('hist-'+mode),state=eraState[mode]??={year:0,key:'w',dir:-1};
+    {const mode=hofMode,title=eraLabel()+' standings';
+      const root=$('hist-overall'),state=eraState[mode]??={year:0,key:'w',dir:-1};
       const pool=data.filter(r=>mode==='overall'||(mode==='redraft')===(r.year<2023));
       const years=[...new Set(pool.map(r=>r.year))].sort((a,b)=>b-a);
       const pct=x=>f1(100*x)+'%',fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -7364,76 +7414,146 @@ function showHistoryPanel(id){
         root.querySelector('select').onchange=e=>{state.year=+e.target.value;draw();root.querySelector('select').focus({preventScroll:true})};
         root.querySelectorAll('[data-era-sort]').forEach(b=>b.onclick=()=>{const key=b.dataset.eraSort;state.dir=k===key?-state.dir:key==='name'?1:-1;state.key=key;draw();root.querySelector('[data-era-sort="'+key+'"]').focus({preventScroll:true})});
       }
-      if(pool.length)draw();
+      if(pool.length)draw();else root.textContent='Loading seasons…';
     }
   }
 
+  let hofMode='overall',hofData=null,oldWeeks=null,oldUnavailable=false,seriesData=null;
+  const inEra=y=>hofMode==='overall'||(hofMode==='redraft'?+y<2023:+y>=2023);
+  const eraLabel=()=>({overall:'Overall',redraft:'Redraft',dynasty:'Dynasty'})[hofMode];
+  const anchorOwners=()=>new Map((HISTORY.find(h=>String(h.league.league_id)==='1314307626137321472')?.rosters||[]).map(r=>[r.roster_id,r.owner_id]));
+  function oldSchedule(D){
+    if(!oldWeeks)return [];
+    const owners=anchorOwners(),games=[];
+    for(const [y,order] of Object.entries(espnArchive)){
+      const end=+y<2021?13:14;
+      const ids=order.map(r=>owners.get(r[0]));
+      if(ids.some(i=>!D.franchise[i]))return [];
+      const alive=new Set(ids);
+      oldWeeks[y].forEach((week,k)=>{
+        for(const [i,a,j,b] of week){
+          const fa=ids[i-1],fb=ids[j-1],reg=k<end;
+          const titleGame=!reg&&alive.has(fa)&&alive.has(fb);
+          if(titleGame)alive.delete(a>b?fb:fa);
+          games.push({year:y,week:k+1,fa,fb,a,b,reg,titleGame});
+        }
+      });
+    }
+    return games;
+  }
+  function historyScope(D){
+    const red=hofMode==='dynasty'?[]:oldSchedule(D);
+    const games=red.concat(D.games.filter(g=>+g.year>=2023&&inEra(g.year)));
+    const partial=hofMode!=='dynasty'&&red.length!==399;
+    const warning=partial?(oldUnavailable?'ESPN games unavailable. Weekly records, series and Best Seasons have incomplete coverage.':'Loading ESPN games…'):'';
+    const dynWarning=hofMode!=='redraft'&&(D.missing||HISTORY.length<+S.league.season-2022)?'Sleeper history is incomplete.':'';
+    $('archiveStatus').textContent=[warning,dynWarning].filter(Boolean).join(' ');
+    $('archiveStatus').hidden=!$('archiveStatus').textContent;
+    return {...D,games,partial:partial||!!dynWarning};
+  }
+  function recordBook(D,scope,awards){
+    const root=$('bookGroups'),owners=anchorOwners(),F=D.franchise;
+    const seasons=eraData(D).filter(r=>inEra(r.year)).map(r=>{
+      const key=owners.get(r.id)||r.id, n=r.w+r.l+r.t,ap=r.aw+r.al+r.at;
+      return {...r,key,name:F[key]?.name||r.name||S.T[r.id]?.name||'Unknown',n,avg:r.pf/(n||1),luck:r.w+r.t/2-n*(r.aw+r.at/2)/(ap||1)};
+    });
+    const completed=new Set(awards.years.map(Number));
+    const finished=seasons.filter(r=>completed.has(r.year)&&r.n);
+    const careers=eraTotals(seasons).map(r=>({...r,...{po:awards.totals[owners.get(r.id)||r.id]?.playoffs||0}}));
+    const games=scope.games.filter(g=>g.reg).sort((a,b)=>+a.year- +b.year||a.week-b.week);
+    const scores=games.flatMap(g=>[[g.fa,g.fb,g.a,g.b],[g.fb,g.fa,g.b,g.a]].map(([a,b,p,q])=>({key:a,name:F[a].name,opp:F[b].name,p,q,d:Math.round((p-q)*100)/100,year:+g.year,week:g.week})));
+    const lists=[[],[],[],[]];
+    const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+    function add(group,label,items,val,format=String,ascending=false){
+      const rows=items.map(r=>({name:r.name,value:val(r),detail:r.week?r.year+' W'+r.week+' · vs '+r.opp:r.span||r.year||r.years+' seasons'}))
+        .filter(x=>Number.isFinite(x.value)).sort((a,b)=>(ascending?1:-1)*(a.value-b.value)||a.name.localeCompare(b.name)).slice(0,5);
+      if(!rows.length)return;
+      const first=rows[0],tied=rows.filter(x=>x.value===first.value).length;
+      lists[group].push('<details class="bkRecord"><summary><span>'+esc(label)+'</span><span>'+esc(first.name)+(tied>1?' <small>· tied</small>':'')+'</span><b>'+esc(format(first.value))+'</b></summary><ol>'+rows.map(x=>'<li><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.detail)+'</small></div><b>'+esc(format(x.value))+'</b></li>').join('')+'</ol></details>');
+    }
+    const won=scores.filter(r=>r.d>0),lost=scores.filter(r=>r.d<0);
+    add(0,'Highest score',scores,r=>r.p,fmt);
+    add(0,'Lowest score',scores,r=>r.p,fmt,true);
+    add(0,'Largest blowout',won,r=>r.d,fmt);
+    add(0,'Closest finish',won,r=>r.d,fmt,true);
+    add(0,'Most points in a loss',lost,r=>r.p,fmt);
+    add(0,'Fewest points in a win',won,r=>r.p,fmt,true);
+    add(1,'Most wins',finished,r=>r.w);
+    add(1,'Most points',finished,r=>r.pf,fmt);
+    const percent=v=>f1(v*100)+'%';
+    add(1,'Best all-play rate',finished,r=>(r.aw+r.at/2)/(r.aw+r.al+r.at),percent);
+    add(1,'Highest scoring average',finished,r=>r.avg,fmt);
+    add(1,'Toughest schedule · PA/game',finished,r=>r.pa/r.n,fmt);
+    const delta=v=>(v>0?'+':'')+f2(v);
+    add(1,'Luckiest season',finished,r=>r.luck,delta);
+    add(1,'Unluckiest season',finished,r=>r.luck,delta,true);
+    add(2,'Most wins',careers,r=>r.w);
+    add(2,'Best win rate',careers,r=>r.pct,percent);
+    add(2,'Most points',careers,r=>r.pf,fmt);
+    add(2,'Most playoff trips',careers.filter(r=>r.po),r=>r.po);
+    add(2,'Most championships',careers.filter(r=>r.titles),r=>r.titles);
+    function streak(source,qualifies,weekly){
+      const results=[],byTeam=new Map(),date=r=>String(r.year)+(weekly?' W'+r.week:'');
+      for(const r of source.slice().sort((a,b)=>a.year-b.year||(a.week||0)-(b.week||0))){
+        const prev=byTeam.get(r.key);
+        if(!qualifies(r)){byTeam.delete(r.key);continue;}
+        const next=prev&&(weekly?(r.year===prev.end.year?r.week===prev.end.week+1:r.year===prev.end.year+1&&prev.end.week===(prev.end.year<2021?13:14)&&r.week===1):r.year===prev.end.year+1);
+        const x=next?prev:{name:r.name,start:r,n:0};
+        if(!next)results.push(x);
+        x.n++;x.end=r;x.span=date(x.start)+(x.n>1?' – '+date(r):'');byTeam.set(r.key,x);
+      }
+      return results;
+    }
+    add(3,'Winning streak',streak(scores,r=>r.d>0,true),r=>r.n);
+    add(3,'Losing streak',streak(scores,r=>r.d<0,true),r=>r.n);
+    add(3,'Consecutive playoff trips',streak(finished,r=>awards.totals[r.key]?.years.includes(String(r.year))),r=>r.n);
+    add(3,'Consecutive winning seasons',streak(finished,r=>r.w>r.l),r=>r.n);
+    const titles=['Single game','Single season','Career','Streaks'];
+    const notes=['Regular season only. Closest finish excludes ties.','Completed seasons only. Schedule difficulty uses points allowed per game. Luck measures wins above or below the total expected from all-play rate.','Regular-season totals include completed weeks. Postseason honors use completed seasons.','Game streaks skip the postseason and carry across consecutive years. Season streaks include completed seasons only.'];
+    const expanded=[...root.querySelectorAll('.bkGroup[open]')].map(x=>+x.dataset.group);
+    const initial=!root.querySelector('.bkGroup');
+    root.innerHTML=lists.map((list,i)=>'<details class="bkGroup" data-group="'+i+'" '+((initial?i===0:expanded.includes(i))?'open':'')+'><summary>'+titles[i]+' <small>'+list.length+' records</small></summary><p class="note">'+notes[i]+'</p>'+(list.join('')||'<p>Waiting for complete results.</p>')+'</details>').join('');
+  }
   function renderHistory(){
     if(!HISTORY.length)return;
-    var D=histData(),F=D.franchise,keys=Object.keys(F);
-    $('historyNote').textContent=HISTORY.length+' linked season(s) loaded; '+D.games.length+' completed matchups.'+(D.missing?' WARNING: '+D.missing+' completed-week API requests failed; records may be incomplete.':'')+' Dynasty standings use Sleeper’s official season totals. Head-to-head uses weekly matchup scores and lists playoffs separately. Historical continuity currently follows Sleeper owner IDs; franchise ownership transfers need an explicit mapping before records can be certified.';
-    $('seasonArchive').innerHTML=Object.keys(espnArchive).reverse().map(y=>'<a class="chip" href="https://leaguelegacy.io/leagues/ap-fantasy-football/seasons/'+y+'" target="_blank" rel="noopener">'+y+' · ESPN · '+espnArchive[y].length+' teams ↗</a>').join(' ')+D.seasons.sort(function(a,b){return b.year-a.year;}).map(function(x){return '<span class="chip">'+esc(x.year)+' · '+x.teams+' teams · '+x.completed+' completed weeks</span>';}).join(' ');
-    keys.sort(function(a,b){return F[b].w-F[a].w||F[b].pf-F[a].pf;});
-    $('historicStandings').innerHTML=keys.map(function(id){
-      var f=F[id], games=f.w+f.l+f.t, comparisons=f.awW+f.awL;
-      function cell(label,value){return '<td class="num" data-label="'+label+'">'+value+'</td>';}
-      return '<tr><td class="tn">'+historicalLink(id,f.name)+'</td>'+
-        cell('W–L–T',f.w+'–'+f.l+'–'+f.t)+cell('Win %',games?f1((f.w+f.t*0.5)/games*100)+'%':'—')+
-        cell('All-play',allPlayRecord(f))+cell('All-play %',comparisons?f1(f.awW/comparisons*100)+'%':'—')+
-        cell('PF',f2(f.pf))+cell('Seasons',Object.keys(f.seasons).length)+'</tr>';
-    }).join('');
-    $('historyAllPlayNote').textContent='All-play compares each team with every other team each completed regular-season week. Ties count as half a win and half a loss.'+
-      (D.allPlaySkipped?' Incomplete weeks excluded: '+D.allPlaySkipped+'.':'');
+    const D=histData(),scope=historyScope(D);
+    $('hist-rivalries').querySelector('h3').textContent=eraLabel()+' · Head-to-Head · '+scope.games.length+' games';
+    hofData=D;historyH2HData=D;
     renderEras(D);
-    renderBestSeasons(F);
-    renderHistoryH2H(D);
-    var regs=D.games.filter(function(g){return g.reg;});
-    // Rank individual completed regular-season performances; the same team can appear more than once.
-    var scores=[];regs.forEach(function(g){scores.push({year:g.year,week:g.week,team:g.fa,pts:g.a,opp:g.b});scores.push({year:g.year,week:g.week,team:g.fb,pts:g.b,opp:g.a});});
-    function topRecords(kind,arr,metric,holder,ascending){
-      return {kind:kind,items:arr.slice().sort(function(a,b){
-        var diff=metric(a)-metric(b);
-        return (ascending?diff:-diff)||Number(b.year)-Number(a.year)||b.week-a.week;
-      }).slice(0,5).map(function(x){return {who:holder(x),value:f2(metric(x)),when:x.year+' W'+x.week};})};
-    }
-    var recs=[
-      topRecords('Highest team score',scores,function(x){return x.pts;},function(x){return F[x.team].name;},false),
-      topRecords('Lowest team score',scores,function(x){return x.pts;},function(x){return F[x.team].name;},true),
-      topRecords('Biggest blowout',regs,function(x){return Math.abs(x.a-x.b);},function(x){return F[x.a>x.b?x.fa:x.fb].name+' over '+F[x.a>x.b?x.fb:x.fa].name;},false),
-      topRecords('Closest matchup',regs,function(x){return Math.abs(x.a-x.b);},function(x){return F[x.fa].name+' vs '+F[x.fb].name;},true),
-      topRecords('Most points in a loss',scores.filter(function(x){return x.pts<x.opp;}),function(x){return x.pts;},function(x){return F[x.team].name;},false),
-      topRecords('Fewest points in a win',scores.filter(function(x){return x.pts>x.opp;}),function(x){return x.pts;},function(x){return F[x.team].name;},true)
-    ].filter(function(r){return r.items.length;});
-    $('recordRows').innerHTML=recs.map(function(r,i){
-      var first=r.items[0],id='record-top-'+i;
-      var main='<tr class="record-main" data-record-index="'+i+'"><td><button type="button" class="record-toggle" aria-expanded="false" aria-controls="'+id+'"><span class="record-chevron" aria-hidden="true">▶</span>'+esc(r.kind)+'</button></td><td>'+esc(first.who)+'</td><td class="num">'+first.value+'</td><td>'+esc(first.when)+'</td></tr>';
-      var rows=r.items.map(function(x,j){return '<tr><td class="record-rank">'+(j+1)+'</td><td>'+esc(x.who)+'</td><td class="num">'+x.value+'</td><td>'+esc(x.when)+'</td></tr>';}).join('');
-      return main+'<tr class="record-detail" id="'+id+'" hidden><td colspan="4"><div class="record-detail-inner"><div class="record-detail-title">All-time top '+r.items.length+' · '+esc(r.kind)+'</div><div class="scroll"><table class="record-top-table"><thead><tr><th>Rank</th><th>Franchise / matchup</th><th class="num">Value</th><th>When</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></td></tr>';
-    }).join('');
     renderHallOfFame(D);
-    var hubSeason=$('apTeamSeason');
-    if(hubSeason&&S.T[$('hubTeam').value])hubSeason.outerHTML=teamSeasonPanel(Number($('hubTeam').value));
-
+    renderBestSeasons(D.franchise,scope);
+    renderHistoryH2H(scope);
+    recordBook(D,scope,tallyHonors(D,hofMode));
+    const hub=$('apTeamSeason');
+    if(hub&&S.T[$('hubTeam').value])hub.outerHTML=teamSeasonPanel(Number($('hubTeam').value));
   }
-
-  document.addEventListener('click',function(event){
-    var row=event.target.closest('#recordRows tr.record-main');
-    if(!row)return;
-    var btn=row.querySelector('.record-toggle'),detail=row.nextElementSibling;
-    if(!btn||!detail)return;
-    var open=btn.getAttribute('aria-expanded')==='true';
-    document.querySelectorAll('#recordRows .record-toggle[aria-expanded="true"]').forEach(function(b){b.setAttribute('aria-expanded','false');});
-    document.querySelectorAll('#recordRows .record-detail').forEach(function(d){d.hidden=true;});
-    if(!open){btn.setAttribute('aria-expanded','true');detail.hidden=false;}
+  $('hofViews').addEventListener('click',e=>{
+    const button=e.target.closest('button[data-hof]');
+    if(!button||button.dataset.hof===hofMode)return;
+    hofMode=button.dataset.hof;
+    $('hofViews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    renderHistory();
   });
-  let hofMode='overall',hofData=null;
-  $('hofViews').addEventListener('click',function(e){
-    const btn=e.target.closest('button[data-hof]');
-    if(!btn)return;
-    hofMode=btn.dataset.hof;
-    $('hofViews').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    if(hofData)renderHallOfFame(hofData);
-  });
+  fetch('data/redraft-games.json').then(r=>{if(!r.ok)throw Error('Archive unavailable');return r.json()}).then(data=>{
+    for(const [y,teams] of Object.entries(espnArchive)){
+      const weeks=data.seasons[y],end=+y<2021?13:14;
+      if(weeks.length!==end+3)throw Error('Season length mismatch');
+      const totals=teams.map(()=>[0,0,0]);
+      weeks.forEach((w,k)=>{
+        const seen=new Set();
+        for(const [i,p,j,q] of w){
+          if(!totals[i-1]||!totals[j-1]||i===j||seen.has(i)||seen.has(j)||!Number.isFinite(p+q))throw Error('Invalid matchup');
+          seen.add(i);seen.add(j);
+          if(k<end)for(const [slot,a,b] of [[i,p,q],[j,q,p]]){
+            const t=totals[slot-1];t[0]+=+(a>b);t[1]+=a;t[2]+=b;
+          }
+        }
+        if(k<end&&seen.size!==teams.length)throw Error('Missing game');
+      });
+      if(totals.some(([w,p,a],i)=>w!==teams[i][1]||Math.abs(p-teams[i][3])>.005||Math.abs(a-teams[i][4])>.005))throw Error('Score mismatch');
+    }
+    oldWeeks=data.seasons;
+  }).catch(()=>{oldUnavailable=true}).finally(()=>{if(HISTORY.length)renderHistory()});
   function tallyHonors(D,mode){
     const years=[],aliases={};
     const anchor=HISTORY.find(h=>String(h.league.league_id)==='1314307626137321472');
@@ -7449,7 +7569,7 @@ function showHistoryPanel(id){
       keys.forEach((key,i)=>{
         const x=totals[key],slot=finish[i][0];
         if(eraAlias[slot])aliases[key]=eraAlias[slot];
-        if(i<berths[year])x.playoffs++;
+        if(i<berths[year]){x.playoffs++;x.years.push(year);}
         if(i<5){x[['champ','runner','third','fourth','fifth'][i]]++;x.top5++;x.fifths.push(year);}
         if(i<3){x.top3++;x.podiums.push(year);}
         if(!i)x.titles.push(year);
@@ -7483,7 +7603,7 @@ function showHistoryPanel(id){
       });
       playoffRosterIds.forEach(function(rid){
         var owner=owners[rid];
-        if(totals[owner])totals[owner].playoffs++;
+        if(totals[owner]){totals[owner].playoffs++;totals[owner].years.push(year);}
       });
       var title=finals[1];
       if(title&&totals[title.winner]&&totals[title.loser]){
@@ -7532,7 +7652,6 @@ function showHistoryPanel(id){
     const label={overall:'Overall',redraft:'Redraft',dynasty:'Dynasty'}[hofMode];
     const range=years.length?[...new Set([years[0],years.at(-1)])].join('–'):'Loading seasons…';
     const teamLabel=x=>historicalLink(x.id,x.name)+(aliases[x.id]?'<small class="hof-alias">'+esc(aliases[x.id])+'</small>':'');
-    const basis={redraft:'ESPN final standings and playoff appearances from League Legacy. Last place follows the final standings.',dynasty:'Sleeper playoff brackets determine placements. Last place goes to the non-playoff team with the lowest Max PF.',overall:'ESPN redraft results through 2022 and Sleeper dynasty results from 2023. Only completed seasons count.'}[hofMode];
     var arr=Object.keys(totals).map(function(id){
       var x=totals[id];
       // Exclusive finish points: a championship counts once, not again as top 3/top 5.
@@ -7541,22 +7660,29 @@ function showHistoryPanel(id){
     });
     arr.sort(function(a,b){return b.score-a.score||b.champ-a.champ||b.runner-a.runner||b.top3-a.top3||a.name.localeCompare(b.name);});
     var champions=arr.filter(function(x){return x.champ>0;});
-    function metric(icon,value,label,detail){return '<div class="hof-metric"><div class="icon" aria-hidden="true">'+icon+'</div><div class="value">'+value+'</div><div class="label">'+label+'</div><div class="detail">'+esc(detail)+'</div></div>';}
-    var mostTitles=champions.length?champions[0].name:'Not yet verified';
-    var metrics='<div class="hof-metrics">'+metric('🏆',verifiedFinals,'Verified championships','Across '+seasonsChecked+' completed seasons')+metric('🥈',arr.reduce(function(s,x){return s+x.runner;},0),'Runner-up finishes','Verified championship-game losses')+metric('🥉',arr.reduce(function(s,x){return s+x.top3;},0),'Top-three finishes','Confirmed playoff placements')+metric('🎟️',arr.reduce(function(s,x){return s+x.playoffs;},0),'Playoff appearances','Across completed seasons')+'</div>';
-    var rows=arr.map(function(x,i){return '<tr><td class="rank">'+(i+1)+'</td><td class="tn">'+teamLabel(x)+'</td><td class="num hof-score">'+x.score+'</td><td data-label="Titles" class="num champ-col">'+x.champ+'</td><td data-label="Runner-up" class="num">'+x.runner+'</td><td data-label="Top 3" class="num">'+x.top3+'</td><td data-label="Top 5" class="num">'+x.top5+'</td><td data-label="Playoffs" class="num">'+x.playoffs+'</td><td data-label="Last place" class="num">'+x.last+'</td></tr>';}).join('');
+    const rows=arr.map((x,i)=>{
+      const info=[['Titles',x.champ,100],['Runner-up',x.runner,55],['Third',x.third,30],['Fourth',x.fourth,15],['Fifth',x.fifth,8],['Playoffs',x.playoffs,10],['Last place',x.last,-12]];
+      const list=info.filter(v=>v[1]).map(([label,n,p])=>'<li>'+label+' · '+n+' × '+p+' = <b>'+n*p+'</b></li>').join('');
+      const item=(label,ys)=>ys.length?'<div><strong>'+label+'</strong> · '+ys.slice().sort().join(', ')+'</div>':'';
+      return '<tr><td>'+(i+1)+'</td><td><button class="hofOpen" type="button" aria-expanded="false" aria-controls="honor-'+i+'">'+esc(x.name)+'</button></td>'+[x.score,x.champ,x.runner,x.third,x.playoffs,x.last].map((v,j)=>'<td data-label="'+['Points','Titles','2nd','3rd','Playoffs','Last'][j]+'">'+v+'</td>').join('')+'</tr>'+
+        '<tr class="honorRow" id="honor-'+i+'" hidden><td colspan="8"><div class="honorDetail"><div>'+teamLabel(x)+item('Titles',x.titles)+item('Top 3',x.podiums)+item('Top 5',x.fifths)+item('Playoffs',x.years)+item('Last place',x.lastYears)+'</div><ul>'+(list||'<li>No points earned yet</li>')+'</ul></div></td></tr>';
+    }).join('');
     var titleRows=champions.map(function(x){return '<tr><td class="tn">'+teamLabel(x)+'</td><td class="num champ-col">'+x.champ+'</td><td>'+x.titles.slice().sort().reverse().map(function(y){return '<span class="hof-badge">'+esc(y)+'</span>';}).join('')+'</td></tr>';}).join('');
-    $('hallContent').innerHTML='<div class="hof-hero"><h3>'+label+' · '+range+'</h3><p>'+basis+'</p></div>'+metrics+
-      '<h3 class="hof-section-title">'+label+' franchise honors</h3><div class="scroll"><table class="hof-table" style="min-width:870px"><thead><tr><th>#</th><th>Franchise</th><th class="num">HOF points</th><th class="num">🏆 Titles</th><th class="num">🥈 Runner-up</th><th class="num">Top 3</th><th class="num">Top 5</th><th class="num">Playoffs</th><th class="num">Last place</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<h3 class="hof-section-title">Championship banner wall</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No completed championships loaded yet.</div>')+
-      '<div class="hof-note"><strong>Hall of Fame scoring</strong><p>First through fifth earn 100, 55, 30, 15 and 8 points respectively. Each team earns one placement award per season, plus 10 points for reaching the playoffs. Last place costs 12 points.</p>'+
+    $('hallContent').innerHTML='<p class="note">'+label+' · '+range+' · '+verifiedFinals+' championships. Select a franchise for years and scoring.</p>'+
+      '<div class="scroll"><table class="honorsTable"><thead><tr><th>#</th><th>Franchise</th><th>Points</th><th>Titles</th><th>2nd</th><th>3rd</th><th>Playoffs</th><th>Last</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<h3 class="hof-section-title">Championship seasons</h3>'+(titleRows?'<div class="scroll"><table><thead><tr><th>Franchise</th><th class="num">Titles</th><th>Championship seasons</th></tr></thead><tbody>'+titleRows+'</tbody></table></div>':'<div class="hof-note">No completed championships loaded yet.</div>')+
+      '<details class="hof-note"><summary>How points are awarded</summary><p>First through fifth earn 100, 55, 30, 15 and 8 points respectively. Each team earns one placement award per season, plus 10 points for reaching the playoffs. Last place costs 12 points.</p>'+
       (hofMode==='dynasty'?'':'<p>Redraft uses <a href="https://leaguelegacy.io/leagues/ap-fantasy-football/playoffs" target="_blank" rel="noopener">League Legacy</a> playoff participation and final ranks, including last place. Smaller names show historical aliases.</p>')+
       (hofMode==='redraft'?'':'<p>Dynasty uses completed Sleeper winners brackets and the lowest Max PF among non-playoff teams for last place.</p>')+
-      (skipped.length?'<p>Incomplete results · '+esc(skipped.join(', '))+'</p>':'')+'</div>';
+      (skipped.length?'<p>Incomplete results · '+esc(skipped.join(', '))+'</p>':'')+'</details>';
   }
+  $('hallContent').addEventListener('click',e=>{
+    const btn=e.target.closest('.hofOpen');if(!btn)return;
+    const row=$(btn.getAttribute('aria-controls'));row.hidden=!row.hidden;btn.setAttribute('aria-expanded',String(!row.hidden));
+  });
   var historySeries=[], historyH2HData=null;
   function renderHistoryH2H(D){
-    historyH2HData=D;honors();drawTicker();
+    seriesData=D;honors();drawTicker();
     var F=D.franchise, ids=Object.keys(F).sort(function(a,b){return F[a].name.localeCompare(F[b].name);});
     var records={};
     ids.forEach(function(id){records[id]={};});
@@ -7595,7 +7721,7 @@ function showHistoryPanel(id){
 
   $('hist-rivalries').addEventListener('click',function(event){
     var button=event.target.closest('.h2h-matchup');
-    if(!button||!historyH2HData)return;
+    if(!button||!seriesData)return;
     var a=button.dataset.seriesTeam,b=button.dataset.seriesOpponent;
     historySeries=[a,b];
     var select=$('historyH2HTeam');
@@ -7603,7 +7729,7 @@ function showHistoryPanel(id){
     this.querySelectorAll('.h2h-matchup').forEach(function(cell){
       cell.setAttribute('aria-pressed',String(cell.dataset.seriesTeam===a&&cell.dataset.seriesOpponent===b));
     });
-    renderH2H(historyH2HData,a,b);
+    renderH2H(seriesData,a,b);
     $('h2hSeriesHeading').focus({preventScroll:true});
     $('h2hResult').scrollIntoView({block:'start'});
   });
@@ -7629,9 +7755,9 @@ function showHistoryPanel(id){
     var result=$('h2hResult');
     result.hidden=false;
     result.innerHTML='<div class="h2h-panel"><h4 id="h2hSeriesHeading" tabindex="-1">'+esc(nameA)+' vs '+esc(nameB)+'</h4>'+
-      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('All-time record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
+      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('Series record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
       '<div><h4 style="font-size:19px;margin:0 0 12px">Every recorded meeting</h4><div class="scroll h2h-list"><table><thead><tr><th>Season</th><th>Week</th><th>Stage</th><th class="num">'+esc(nameA)+' – '+esc(nameB)+'</th><th>Result</th><th class="num">Margin</th></tr></thead><tbody>'+ (rows||'<tr><td colspan="6">No completed meetings found.</td></tr>')+'</tbody></table></div></div>'+
-      '<p class="h2h-warning">Results are from available completed Sleeper matchups and counted once per matchup. '+(D.missing?'Warning: '+D.missing+' historical week requests failed; totals may be incomplete. ':'')+'Historical teams are matched by Sleeper owner ID; ownership transfers require a manual franchise mapping for complete accuracy.</p></div>';
+      '<p class="h2h-warning">'+eraLabel()+' · '+(hofMode==='redraft'?'ESPN via League Legacy':hofMode==='dynasty'?'Sleeper':'ESPN via League Legacy and Sleeper')+'. Includes playoff placement games. '+(D.partial?'Some results are missing.':'')+'</p></div>';
   }
   ['playerMode','playerPos','playerSort'].forEach(function(id){$(id).addEventListener('change',renderPlayers);});
   $('playerQuery').addEventListener('input',renderPlayers);
@@ -7968,6 +8094,10 @@ document.querySelectorAll('#analytics .section-tabs, #history .section-tabs').fo
     var btn=event.target.closest('button[data-panel]');
     if(!btn || !nav.contains(btn)) return;
     var section=nav.closest('section');
+    if(section.id==='history'){
+      const hash=btn.dataset.panel.slice(5);
+      window.history.replaceState(null,'','#'+(hash==='overall'?'history':hash));
+    }
     var target=section.querySelector('#'+btn.dataset.panel);
     if(!target) return;
     nav.querySelectorAll('button[data-panel]').forEach(function(b){b.setAttribute('aria-selected',String(b===btn));});
