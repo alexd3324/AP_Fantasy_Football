@@ -4644,8 +4644,9 @@ body.league #health .fhTeam[aria-pressed=true]{background:var(--tint);box-shadow
     <div id="apForecast">Loading weekly projections…</div>
     <template id="apMethod">
       <h3>What drives AP?</h3>
-      <p>Separate ridge regression models for QB, RB, WR, TE, kicker and individual defense learn from AP league starters in Weeks 5–14 of 2025 and earlier completed weeks of 2026 starting in Week 5. Each season starts with four weeks of observations. AP uses Sleeper game stats, lineup and player metadata plus the nflverse schedule. Sleeper’s projected numbers never enter the model.</p>
+      <p>AP v2 trains separate position models on league starters. Running backs, wide receivers and tight ends use Weeks 5–14 of 2023–25 plus completed 2026 weeks starting in Week 5. Older games use current league scoring. Quarterbacks, kickers and individual defenders retain v1, trained from 2025 onward. Each prediction uses only earlier games for performance data. AP uses Sleeper game stats, lineup and player metadata plus the nflverse schedule. Sleeper’s projected numbers never enter the model.</p>
       <p>Inputs include scoring average, last three appearances, four-game workload and snaps, opponent points allowed by position, offensive pace, pass rate and home field. Expected margin uses 45% of the difference in team scoring margins with 1.5 points for home field. New players get position baselines. Known inactive designations can zero a live forecast. Late injuries and role changes may be missed.</p>
+      <p>For RBs, WRs and TEs with game history, 60% of the estimate comes from ridge regression and 40% from season scoring with three games of weight on a prior-year estimate. The regression also considers target and snap shares, air yards, production excluding selected volatile events like touchdowns, and short-term changes in usage. The prior-year estimate blends last season’s first 14 weeks with three games at the position baseline.</p>
       <h3>Weather and uncertainty</h3>
       <p>For upcoming outdoor games with Open-Meteo coverage, passing, receiving (WR and TE) and kicker estimates drop 0.6% per mph over 12 and 1.5% per mm of hourly precipitation over 0.5, capped at 12%. This rule is experimental. Historical tests omit weather and injury status.</p>
       <p>Each matchup uses 10,000 simulations with independent draws from past training errors by position. The ranges and win odds are estimates. They can understate uncertainty because teammates share game conditions.</p>
@@ -7721,7 +7722,7 @@ function showHistoryPanel(id){
     if(fromList)$('healthContent').scrollIntoView({block:'start'});
   };
 
-  let apData,apWeek,apTab='Matchups',apBusy=false,apMode='Backtest',apTeam=0;
+  let apData,apWeek,apTab='Matchups',apBusy=false,apMode='Model versions',apTeam=0;
   const apFmt=v=>v==null?'—':v.toFixed(1);
   function apTotal(t,k){
     return t.players.length===13&&t.players.every(p=>p[k]!=null)?Math.round(100*t.players.reduce((n,p)=>n+p[k],0))/100:null;
@@ -7748,35 +7749,49 @@ function showHistoryPanel(id){
     return {players,teams,games,hits,error};
   }
   function apAccuracy(){
+    const versions=apMode==='Model versions';
     const done=Object.entries(apData).filter(([w,d])=>d.done&&!!d.stamp===(apMode==='Pre-kickoff'));
-    const filter='<div class="apControls">'+['Backtest','Pre-kickoff'].map(m=>'<button data-mode="'+m+'" aria-pressed="'+(apMode===m)+'">'+m+'</button>').join('')+'</div>';
+    const filter='<div class="apControls">'+['Model versions','Sleeper feed','Pre-kickoff'].map(m=>'<button data-mode="'+m+'" aria-pressed="'+(apMode===m)+'">'+m+'</button>').join('')+'</div>';
     if(!done.length)return filter+'<p>Waiting for the first completed week with a pre-kickoff snapshot. Both forecasts and the starting lineups are saved together.</p>';
-    const {players,teams,games,hits,error}=apStats(done.map(x=>x[1]));
+    const ds=done.map(x=>x[1]);
+    const {players,teams,games,hits,error}=apStats(ds);
+    if(versions){
+      const dual=ds.map(d=>({...d,teams:d.teams.map(t=>({...t,players:t.players.map(p=>({...p,sl:p.v1??null}))}))}));
+      const v=apStats(dual);
+      if(!v.teams.length)return filter+'<p>Version comparison is loading. Refresh in a few minutes.</p>';
+      const high=v.players.filter(p=>['RB','WR','TE'].includes(p.pos)&&p.detail[0]>=17&&p.detail[5]>=4);
+      const bias=k=>v.teams.reduce((n,t)=>n+t[k]-t.actual,0)/v.teams.length;
+      const metric=(name,r)=>row(name,r.length,v.error(r,'ap'),v.error(r,'sl'));
+      return filter+'<div class="apLead"><small>2026 · Weeks 5–14 · Backtest</small><h3>How much did AP change?</h3><p>Both versions use the same starters. Lower average absolute error is better. The model was tuned using these weeks, so the pre-kickoff results are the independent test.</p></div>'+
+        '<div class="apBox"><div class="apRow apHead"><span>Metric</span><span>Count</span><span>AP v2</span><span>AP v1</span></div>'+
+        metric('Lineup error',v.teams)+metric('Player error',v.players)+metric('17+ PPG group',high)+row('Correct winners',v.games.length,v.hits('ap'),v.hits('sl'),true)+'</div>'+
+        '<p>Average lineup bias was '+signed(bias('ap'),2)+' points for v2 and '+signed(bias('sl'),2)+' for v1. Negative means too low. The 17+ group includes RBs, WRs and TEs averaging at least 17 points over four or more earlier games. All complete pairs count, even when the Sleeper feed is missing.</p>';
+    }
     function row(label,n,a,b,high=false){
       const val=x=>!n?'—':high?x:x.toFixed(2);
       return '<div class="apRow"><strong>'+label+'</strong><span>'+n+'</span><b class="'+((high?a>b:a<b)?'apBest':'')+'">'+val(a)+'</b><b class="'+((high?b>a:b<a)?'apBest':'')+'">'+val(b)+'</b></div>';
     }
     const line=(name,r)=>row(name,r.length,error(r,'ap'),error(r,'sl'));
-    const head=name=>'<div class="apRow apHead"><span>'+name+'</span><span>Count</span><span>AP</span><span>Sleeper</span></div>';
-    const gap=error(teams,'sl')-error(teams,'ap');
-    return filter+'<div class="apLead"><small>Weeks '+done.map(x=>x[0]).join(' · ')+'</small><h3>'+(teams.length?(gap===0?'Equal lineup error':(gap>0?'AP':'Sleeper')+' was closer by '+Math.abs(gap).toFixed(2)+' points per lineup'):'Waiting for complete lineups')+'</h3><p>Average absolute error measures how far each forecast missed. Lower is better. Winner picks count correct calls.</p></div>'+
+    const head=name=>'<div class="apRow apHead"><span>'+name+'</span><span>Count</span><span>AP</span><span>Feed</span></div>';
+    const flagged=players.filter(p=>p.fdFlag).length;
+    return filter+'<div class="apLead"><small>Weeks '+done.map(x=>x[0]).join(' · ')+'</small><h3>AP v2 vs. reconstructed Sleeper scores</h3><p>In '+flagged+' starter forecasts, the feed projects more passing first downs than completions. The totals below use the original feed and may differ from the app. Lower average absolute error is better.</p></div>'+
     '<div class="apBox">'+head('Metric')+line('Lineup error',teams)+line('Player error',players)+row('Correct winners',games.length,hits('ap'),hits('sl'),true)+'</div>'+
-    '<p>'+(apMode==='Backtest'?'Retrospective only. Sleeper’s archived projections have postgame timestamps. First-down estimates in the feed can inflate totals.':'Scored against the players in each saved lineup, even after substitutions.')+' Only paired forecasts count. Missing values exclude that starter, its lineup and the corresponding matchup from their respective comparisons.</p>'+
+    '<p>'+(apMode==='Sleeper feed'?'Retrospective only. Sleeper’s archived projections have postgame timestamps. First-down estimates in the feed can inflate totals.':'Scored against the players in each saved lineup, even after substitutions.')+' Only paired forecasts count. Missing values exclude that starter, its lineup and the corresponding matchup from their respective comparisons.</p>'+
     '<div class="apGrid"><div class="apBox">'+head('Player error')+['QB','RB','WR','TE','IDP','K'].map(pos=>line(pos,players.filter(p=>p.pos===pos))).join('')+'</div><div class="apBox">'+head('Lineup error')+done.map(([w,d])=>line('Week '+w,apStats([d]).teams)).join('')+'</div></div>';
   }
   function apPlayer(p){
-    const [avg,recent,allowed,rate,margin,count,rush,tgt]=p.detail||[];
+    const [avg,recent,allowed,rate,margin,count,rush,tgt,share,snaps]=p.detail||[];
     return '<details><summary class="apRow"><strong>'+esc(p.name)+'<small>'+esc([p.pos,p.team,p.opp?'vs '+p.opp:''].filter(Boolean).join(' · '))+'</small></strong><b class="apBest">'+apFmt(p.ap)+'</b><span>'+apFmt(p.sl)+'</span><span>'+apFmt(p.actual)+'</span></summary><p>'+(p.detail?
-      'AP range '+apFmt(p.lo)+' to '+apFmt(p.hi)+' pts (10th–90th percentile). '+(count?'Season '+avg+' PPG · Last three '+recent+' PPG. '+(['WR','RB','TE'].includes(p.pos)?'Recent workload of '+rush+' carries and '+tgt+' targets per game. ':''):'No earlier appearances. Position baseline used. ')+
+      (p.fdFlag?'Sleeper feed warning — projected passing first downs exceed completions. ':'')+'AP range '+apFmt(p.lo)+' to '+apFmt(p.hi)+' pts (10th–90th percentile). '+(count?'Season '+avg+' PPG · Last three '+recent+' PPG. '+(['WR','RB','TE'].includes(p.pos)?'Recent workload of '+rush+' carries and '+tgt+' targets per game. '+(share!=null?'Over the last four appearances, '+share+'% of team pass attempts went his way and he played '+snaps+'% of offensive snaps on average. ':''):''):'No earlier appearances. Position baseline used. ')+
       'Opponent allows '+Math.abs(allowed)+' points '+(allowed<0?'below':'above')+' league average to this position group. Team passes on '+rate+'% of attempts. Expected NFL margin '+signed(margin,1)+'. '+
       (p.wx?p.wx[2]+'°F · '+p.wx[0]+' mph wind · '+p.wx[1]+' mm/hr precipitation. '+(p.cut?'Weather reduction of '+p.cut+'%.':'No weather adjustment.'):'No weather adjustment.'):'No forecast available.')+'</p></details>';
   }
   function apPlayers(d){
     const rows=d.teams.filter(t=>!apTeam||apTeam===t.id).flatMap(t=>t.players);
-    return '<div class="apControls"><input id="apFind" type="search" placeholder="Find a starter" aria-label="Find a starter"><select id="apClub" aria-label="Filter by team"><option value="0">All franchises</option>'+d.teams.map(t=>'<option value="'+t.id+'" '+(t.id===apTeam?'selected':'')+'>'+esc(tname(t.id))+'</option>').join('')+'</select><select id="apSort" aria-label="Sort by"><option value="ap">AP projection</option><option value="sl">Sleeper projection</option><option value="actual">Actual points</option></select></div><div class="apBox"><div class="apRow apHead"><span>Starter</span><span>AP</span><span>Sleeper</span><span>Actual</span></div><div id="apRows">'+rows.sort((a,b)=>(b.ap??-100)-(a.ap??-100)).map(apPlayer).join('')+'</div></div>';
+    return '<div class="apControls"><input id="apFind" type="search" placeholder="Find a starter" aria-label="Find a starter"><select id="apClub" aria-label="Filter by team"><option value="0">All franchises</option>'+d.teams.map(t=>'<option value="'+t.id+'" '+(t.id===apTeam?'selected':'')+'>'+esc(tname(t.id))+'</option>').join('')+'</select><select id="apSort" aria-label="Sort by"><option value="ap">AP projection</option><option value="sl">Sleeper projection</option><option value="actual">Actual points</option></select></div><div class="apBox"><div class="apRow apHead"><span>Starter</span><span>AP</span><span>Feed</span><span>Actual</span></div><div id="apRows">'+rows.sort((a,b)=>(b.ap??-100)-(a.ap??-100)).map(apPlayer).join('')+'</div></div>';
   }
   function apMatch(d){
-    return '<div class="apGrid">'+apPairs(d).map(pair=>'<div class="apBox"><div class="apRow apHead"><span>'+(pair.length===1?'Unpaired':String(pair[0].pair).startsWith('losers')?'Consolation':d.stamp?'Playoffs':'Matchup')+'</span><span>AP</span><span>Sleeper</span><span>Actual</span></div>'+pair.map(t=>'<button class="apRow" data-club="'+t.id+'"><strong>'+esc(tname(t.id))+'<small>'+(t.win!=null?apFmt(t.win)+'% AP win · ':'')+'View starters ›</small></strong><b class="apBest">'+apFmt(apTotal(t,'ap'))+'</b><span>'+apFmt(apTotal(t,'sl'))+'</span><span>'+apFmt(apTotal(t,'actual'))+'</span></button>').join('')+'</div>').join('')+'</div><p>A dash indicates an incomplete projection or pending result. Playoff matchups follow Sleeper’s brackets. Unpaired teams have no winner pick.</p>';
+    return '<div class="apGrid">'+apPairs(d).map(pair=>'<div class="apBox"><div class="apRow apHead"><span>'+(pair.length===1?'Unpaired':String(pair[0].pair).startsWith('losers')?'Consolation':d.stamp?'Playoffs':'Matchup')+'</span><span>AP</span><span>Feed</span><span>Actual</span></div>'+pair.map(t=>'<button class="apRow" data-club="'+t.id+'"><strong>'+esc(tname(t.id))+'<small>'+(t.win!=null?apFmt(t.win)+'% AP win · ':'')+'View starters ›</small></strong><b class="apBest">'+apFmt(apTotal(t,'ap'))+'</b><span>'+apFmt(apTotal(t,'sl'))+'</span><span>'+apFmt(apTotal(t,'actual'))+'</span></button>').join('')+'</div>').join('')+'</div><p>A dash indicates an incomplete projection or pending result. Playoff matchups follow Sleeper’s brackets. Unpaired teams have no winner pick.</p>';
   }
   async function renderAP(){
     const root=$('apForecast');
@@ -7784,7 +7799,7 @@ function showHistoryPanel(id){
     if(!apData){
       apBusy=true;
       try{
-        let r=await fetch('https://raw.githubusercontent.com/alexd3324/AP_Fantasy_Football/main/predictions.json',{cache:'no-cache',signal:AbortSignal.timeout(8500)}).catch(()=>null);
+        let r=await fetch('https://raw.githubusercontent.com/alexd3324/AP_Fantasy_Football/main/predictions.json?v=2',{cache:'no-cache',signal:AbortSignal.timeout(8500)}).catch(()=>null);
         if(!r?.ok)r=await fetch('predictions.json',{cache:'no-cache'});
         if(!r.ok)throw Error();
         apData=await r.json();apWeek=Object.keys(apData).pop();
@@ -7793,7 +7808,7 @@ function showHistoryPanel(id){
     }
     const d=apData[apWeek],weekly=apTab==='Matchups'||apTab==='Players';
     root.innerHTML='<div class="apControls">'+['Matchups','Players','Accuracy','Method'].map(k=>'<button data-ap="'+k+'" aria-pressed="'+(k===apTab)+'">'+k+'</button>').join('')+(weekly?'<select aria-label="Forecast week" id="apW">'+Object.keys(apData).reverse().map(w=>'<option value="'+w+'" '+(w===apWeek?'selected':'')+'>Week '+w+'</option>').join('')+'</select>':'')+'</div>'+
-    (weekly?'<p>'+(d.stamp?'Lineups saved '+new Date(d.stamp).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET · '+(d.done?'Final results':Date.now()<Date.parse(d.kick)?'Pre-kickoff preview':'Awaiting final scores'):'Historical backtest · Final starters')+' · Sleeper totals use league scoring on raw projections.</p>':'')+
+    (weekly?'<p>'+(d.stamp?'Lineups saved '+new Date(d.stamp).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET · '+(d.done?'Final results':Date.now()<Date.parse(d.kick)?'Pre-kickoff preview':'Awaiting final scores'):'Historical backtest · Final starters')+' · Feed = Sleeper projections rescored for this league. First-down estimates may inflate totals.</p>':'')+
     (apTab==='Accuracy'?apAccuracy():apTab==='Players'?apPlayers(d):apTab==='Matchups'?apMatch(d):$('apMethod').innerHTML);
     if($('apFind')){
       const update=()=>{
