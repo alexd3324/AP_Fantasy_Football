@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT=Path.cwd()
-output=ROOT/'predictions.json'
+output=ROOT/('v3/predictions.json' if os.getenv('AP_LOCAL') else 'predictions.json')
 if not os.getenv('AP_LOCAL'):
     tmp=tempfile.TemporaryDirectory()
     os.chdir(tmp.name)
@@ -17,7 +17,8 @@ query='?season_type=regular'+''.join('&position[]='+p for p in 'QB RB WR TE K DE
 def fetch(pair):
     name,url=pair
     if not Path(name).exists():
-        subprocess.run(['curl','--fail','--retry','2','--max-time','45','-gsSL',url,'-o',name],check=True)
+        wx='open-meteo.com' in url
+        subprocess.run(['curl','--fail','--retry','0' if wx else '2','--max-time','8' if wx else '45','-gsSL',url,'-o',name],check=True)
 def run(tasks):
     with cf.ThreadPoolExecutor(5) as pool:list(pool.map(fetch,tasks))
 def read(name):return json.loads(Path(name).read_text())
@@ -39,7 +40,7 @@ def final(w):return now>max(v[0] for v in games[2026,w].values())+timedelta(hour
 last=next((w for w in range(15,18) if not final(w)),17)
 db=read(output) if output.exists() else {}
 # Never regenerate a saved pre-kickoff forecast after kickoff.
-db={w:d for w,d in db.items() if d.get('stamp') or d.get('version')==2}
+db={w:d for w,d in db.items() if d.get('version')==3}
 roots={2026:league,2025:old}
 prev=read('oldleague')
 for y in [2024,2023]:
@@ -53,12 +54,12 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
             tasks.append((f's{year}-{w}',base+f'stats/nfl/{year}/{w}'+query))
         if w<5:continue
         tasks.append((('m' if year==2026 else 'old' if year==2025 else f'm{year}-')+str(w),roots[year]+'/matchups/'+str(w)))
-        if year==2026 and (w<=14 and str(w) not in db or now<start(w)):
+        if year==2026 and (w<=14 and str(w) not in db or w>=15 and not final(w)):
             tasks.append((f'p2026-{w}',base+f'projections/nfl/2026/{w}'+query))
 run(tasks)
 coords=dict(BAL=(39.28,-76.62),NE=(42.09,-71.26),BUF=(42.77,-78.79),CAR=(35.23,-80.85),CHI=(41.86,-87.62),CIN=(39.10,-84.52),CLE=(41.51,-81.7),DEN=(39.74,-105.02),GB=(44.50,-88.06),JAX=(30.32,-81.64),KC=(39.05,-94.48),MIA=(25.96,-80.24),TEN=(36.17,-86.77),NYG=(40.81,-74.07),NYJ=(40.81,-74.07),PHI=(39.90,-75.17),PIT=(40.45,-80.02),SEA=(47.60,-122.33),SF=(37.40,-121.97),TB=(27.98,-82.50),WAS=(38.91,-76.86))
 weather={}
-if now<start(last):
+if not final(last):
     for team,(t,opp,home,g) in games[2026,last].items():
         if not home or team not in coords or g['roof']!='outdoors':continue
         lat,lon=coords[team]
@@ -68,7 +69,8 @@ if now<start(last):
             i=h['time'].index(t.strftime('%Y-%m-%dT%H:00'))
             weather[team]=weather[opp]=[round(float(np.mean(h[k][i:i+3])),1) for k in ['wind_speed_10m','precipitation','temperature_2m']]
         except Exception as exc: print('Weather unavailable',team,exc)
-run([(b,league+'/'+b) for b in ['winners_bracket','losers_bracket']])
+run([(b,league+'/'+b) for b in ['winners_bracket','losers_bracket','rosters']])
+rosters={r['roster_id']:r for r in read('rosters')}
 def pts(stats):
     return round(sum(sc.get(k,0)*v for k,v in stats.items() if k in sc),2)
 def position(x):
@@ -114,7 +116,121 @@ priors=dict(QB=19,RB=10,WR=10,TE=8,K=8,IDP=8)
 training=defaultdict(list)
 legacy=defaultdict(list)
 skill={"WR","TE","RB"}
+from collections import Counter
+import hashlib
+rates=defaultdict(Counter)
+components=defaultdict(list)
+categories={
+    'QB':'pass_att pass_cmp pass_yd pass_td pass_int pass_fd rush_att rush_yd rush_td rush_fd',
+    'RB':'rush_att rush_yd rush_fd rush_td rec_tgt rec rec_yd rec_fd rec_td',
+    'WR':'rec_tgt rec rec_yd rec_fd rec_td rush_att rush_yd rush_td rush_fd',
+    'TE':'rec_tgt rec rec_yd rec_fd rec_td',
+    'K':'fgm fgm_yds_over_30 fgmiss xpm xpmiss',
+    'IDP':'idp_tkl idp_tkl_loss idp_sack idp_qb_hit idp_int idp_pass_def idp_ff idp_fum_rec'}
+keys={p:v.split() for p,v in categories.items()}
+slots=[k for k in read('league')['roster_positions'] if k!='BN']
+assert len(slots)==13
+unavailable={'Out','IR','PUP','Suspended','NFI','Inactive'}
+def status(x):return (x.get('player') or {}).get('injury_status')
+def features(v,team,schedule,pos):
+    # Opponent quality adjusted for prior opponents' typical output.
+    g=schedule[team][3]
+    rest=float(g.get('home_rest' if schedule[team][2] else 'away_rest') or 7)
+    margin=v[11]
+    passes=np.clip(v[10]-.004*margin,.35,.8)*v[13]
+    return v+[float(passes),float(v[13]-passes),min(14,rest),mean(quality[schedule[team][1],pos],0)]
+def train_stats(rows):
+    x,y=map(np.asarray,zip(*rows))
+    m=x.mean(0);sd=np.maximum(x.std(0),.1)
+    z=(x-m)/sd
+    b=np.linalg.solve(np.dot(z.T,z)+150*np.eye(z.shape[1]),np.dot(z.T,y-y.mean(0)))
+    return lambda v:y.mean(0)+np.dot((v-m)/sd,b)
+def adjust(raw,j):
+    patched=raw.copy()
+    for stat,basekey in [('pass_fd','pass_cmp'),('rush_fd','rush_att'),('rec_fd','rec')]:
+        ratio=min(1,rates[j][stat]/max(1,rates[j][basekey]))
+        patched[stat]=raw.get(basekey,0)*ratio
+    return pts(patched)
+def workloads(projections):
+    lost=Counter();active=Counter()
+    for pid,x in projections.items():
+        if not history.get(pid) or not x.get('team'):continue
+        for k in (1,2):
+            vol=mean([a[k] for a in history[pid][-4:]])
+            key=x['team'],k
+            if status(x) in unavailable:
+                if pid in last_active[x['team']]:lost[key]+=vol
+            else:active[key]+=vol
+    return {key:min(.25,.55*vol/max(1,active[key])) for key,vol in lost.items()}
+def statline(j,v,team,model,bonus):
+    out=model(features(v,team,schedule,j))
+    vals={k:max(0,float(x)) for k,x in zip(keys[j],out)}
+    for k in vals:
+        if j in skill:
+            vals[k]*=1+bonus.get((team,1 if k.startswith('rush') else 2),0)
+    for a,b in [('pass_cmp','pass_att'),('pass_fd','pass_cmp'),('rec','rec_tgt'),('rec_fd','rec'),('rush_fd','rush_att')]:
+        if a in vals:vals[a]=min(vals[a],vals[b])
+    return {k:rnd(v) for k,v in vals.items()},rnd(pts(vals)+float(out[-1]))
+def allowed(slot,p):
+    return p in {'FLEX':skill,'SUPER_FLEX':skill|{'QB'},'IDP_FLEX':{'IDP'}}.get(slot,{slot})
+def lineup(starters,roster,mode):
+    # Fixed slots first, then FLEX and SUPER_FLEX (nested eligible sets).
+    chosen=[None]*len(slots)
+    for n,p in enumerate(starters):
+        if p.get('locked') or (mode=='expected' and p['ap']!=None and not p.get('out')):
+            chosen[n]=p
+    used={p['id'] for p in chosen if p}
+    options=sorted((p for p in roster if not p.get('locked') and not p.get('out') and p['ap']!=None and p.get('eligible')),key=lambda p:-p['ap'])
+    for i in sorted(range(len(slots)),key=lambda i:{'FLEX':1,'SUPER_FLEX':2}.get(slots[i],0)):
+        if chosen[i]:continue
+        q=next((p for p in options if p['id'] not in used and allowed(slots[i],p['pos'])),None)
+        if q:chosen[i]=q;used.add(q['id'])
+    return [p or (starters[i] if starters[i]['id'] not in used else empty()) for i,p in enumerate(chosen)]
+def empty():return dict(id='0',name='Open slot',pos=None,ap=None,sl=None,actual=None,reason='No starter')
+def simulate(rows):
+    import random
+    factors={}
+    def normal(label):
+        if label not in factors:
+            seed=int(hashlib.sha256(f'{year}-{w}-{label}'.encode()).hexdigest()[:12],16)
+            factors[label]=np.random.default_rng(seed).standard_normal(10000)
+        return factors[label]
+    def sample(p):
+        if not p.get('ap'):return np.zeros(10000)
+        j=p['pos'];t=p['team']
+        passing={'QB':.60,'WR':.47,'TE':.4,'RB':-.12}.get(j,0)
+        offense=-.22 if j=='IDP' else .24
+        game=.19
+        z=game*normal(':'.join(sorted([t,p['opp']])))+offense*normal('off'+(p['opp'] if j=='IDP' else t))+passing*normal('pass'+t)
+        z+=np.sqrt(1-game**2-offense**2-passing**2)*normal('player'+p['id'])
+        residual=baseline[j][1] if j not in skill else models[j][1]
+        # Preserve empirical marginal errors while coupling ranks within NFL games.
+        idx=np.argsort(z)
+        y=np.empty(len(z))
+        y[idx]=p['ap']+np.quantile(residual,(np.arange(len(z))+.5)/len(z))
+        return y
+    draws={}
+    for u in rows:
+        for mode in ('current','expected','optimal'):
+            players=u['players'] if mode=='current' else [u['pool'][i] for i in u[mode]]
+            if len(players)!=13 or any(p['ap']==None for p in players):continue
+            for p in players:
+                if p['id'] not in draws:draws[p['id']]=sample(p)
+            u[mode+'Sim']=sum(draws[p['id']] for p in players)
+    for u in rows:
+        other=next((b for b in rows if u['pair'] and b['pair']==u['pair'] and b is not u),None)
+        for mode in ('current','expected','optimal'):
+            k=mode+'Sim'
+            if other and k in u and k in other:
+                a=u[k];b=other[k]
+                u[mode+'Win']=rnd(100*(np.mean(a>b)+.5*np.mean(a==b)))
+    for u in rows:
+        for mode in ('current','expected','optimal'):u.pop(mode+'Sim',None)
 for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
+    offensive=defaultdict(list)
+    quality=defaultdict(list)
+    last_active=defaultdict(set)
+    rates=defaultdict(Counter)
     prior=history if year>2023 else defaultdict(list)
     scores_for=defaultdict(list)
     history,defense,pool,diff,style,pace=[defaultdict(list) for _ in range(6)]
@@ -123,69 +239,126 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
         done=year<2026 or final(w)
         schedule=games[year,w]
         matches=read(('m' if year==2026 else 'old' if year==2025 else f'm{year}-')+str(w)) if w>=5 else []
-        if w>=5 and year==2026 and (w<=14 and str(w) not in db or now<start(w)):
+        if w>=5 and year==2026 and (w<=14 and str(w) not in db or w>=15 and not done):
             projections={x['player_id']:x for x in read(f'p2026-{w}')}
             assert len(projections)>500
-            baseline={pos:fit(legacy[pos],80) for pos in priors}
-            models={pos:fit(training[pos]) for pos in skill}
-            rng=np.random.default_rng(year*100+w)
+            baseline={p:fit(legacy[p],80) for p in priors}
+            models={p:fit(training[p]) for p in skill}
+            stat_models={p:train_stats(components[p]) for p in priors}
+            bonus=workloads(projections) if not done else {}
+            stamp=datetime.now(timezone.utc)
+            priorweek=db.get(str(w),{})
+            saved={p['id']:p for u in priorweek.get('teams',[]) for p in u.get('pool',{}).values() if p['id']!='0'}
+            saved={**priorweek.get("archive",{}),**saved}
             teams=[]
-            sims={}
             for r in matches:
                 rid=r['roster_id']
                 pair=r['matchup_id'] if w<=14 else next((b+str(m['m']) for b in ['winners_bracket','losers_bracket'] for m in read(b) if m['r']==w-14 and m.get('t1') and m.get('t2') and rid in (m['t1'],m['t2'])),None)
-                players=[]
-                sim=np.zeros(10000)
-                for pid in r['starters']:
+                bye=not pair and w==15 and any(m['r']==2 and rid in (m.get('t1'),m.get('t2')) for b in ['winners_bracket','losers_bracket'] for m in read(b))
+                poolrows={'0':empty()}
+                roster=rosters.get(rid,{})
+                excluded=set((roster.get('taxi') or [])+(roster.get('reserve') or []))
+                starterids=r['starters']
+                assert len(starterids)==13
+                ids=list(dict.fromkeys(starterids+([] if done else (r['players'] or []))))
+                for pid in ids:
+                    if pid=='0':continue
                     x=projections.get(pid,{})
                     info=x.get('player') or meta.get(pid,{}).get('player') or {}
-                    name=(info.get('first_name','')+' '+info.get('last_name','')).strip() or ('Empty slot' if pid=='0' else pid)
+                    name=(info.get('first_name','')+' '+info.get('last_name','')).strip() or pid
                     pos=position(x) or position(meta.get(pid,{}))
                     team=x.get('team') or meta.get(pid,{}).get('team')
-                    opp=schedule.get(team,[None,None])[1]
-                    row=dict(id=pid,name=name,pos=pos,team=team,opp=opp,ap=None,sl=None,actual=None)
-                    players.append(row)
-                    if not pos in priors or not opp or pid=='0':continue
+                    kick,opp=schedule.get(team,[None,None])[:2]
+                    row=dict(id=pid,name=name,pos=pos,team=team,opp=opp,ap=None,sl=None,actual=None,eligible=pid not in excluded)
+                    poolrows[pid]=row
+                    if not done:
+                        prev=saved.get(pid)
+                        locked=prev and prev.get('kick') and datetime.fromisoformat(prev['kick'])<=stamp
+                        if locked or (kick and kick<=stamp):
+                            if prev and prev.get('asof') and prev.get('kick') and prev['asof']<prev['kick'] and (not kick or prev['asof']<kick.isoformat()):
+                                poolrows[pid]=dict(prev,locked=True)
+                            else:row.update(locked=True,reason='No pregame snapshot')
+                            continue
+                        row.update(asof=stamp.isoformat(),kick=kick.isoformat() if kick else None,status=status(x))
+                    if pos not in priors or not opp:
+                        row['reason']='No scheduled game or missing player data'
+                        continue
                     v,detail=vector(pid,pos,team,schedule)
                     old_predict,residual=baseline[pos]
                     v1=old_predict(v[:15]) if history[pid] else priors[pos]
-                    ap=v1
+                    v2=v1
                     if pos in skill and history[pid]:
                         predict,residual=models[pos]
-                        ap=predict(v)
-                    if history[pid] and pos in ('RB','WR','TE'):
                         anchor=(detail[0]*detail[5]+3*detail[10])/(detail[5]+3)
-                        ap=.6*ap+.4*anchor
+                        v2=.6*predict(v)+.4*anchor
+                    line,statpts=statline(pos,v,team,stat_models[pos],bonus)
+                    ap=.5*v2+.5*statpts if history[pid] else v2
+                    if not done and pid not in starterids and status(x) not in unavailable:
+                        # Avoid projecting typical fantasy starter volume for deep reserves.
+                        if not history[pid]:row['reason']='No prior appearances';continue
+                        if pos=='QB' and (v[5]<10 or history[pid][-1][3]<8):row['reason']='No recent starting role';continue
+                        if pos=='K' and pid not in last_active[team]:row['reason']='No recent kicking role';continue
+                        if pos in skill|{'IDP'}:
+                            ap=min(ap,max(0,1.3*max(v[0],v[1])+1.5))
                     wx=weather.get(team) if not done else None
-                    adjustment=0
-                    if wx and pos in ('QB','WR','TE','K'):
-                        adjustment=min(.12,max(0,wx[0]-12)*.006+max(0,wx[1]-.5)*.015)
-                    if not done and info.get('injury_status') in ('Out','IR','PUP','Suspended'):ap=0
-                    if w<=14:row['v1']=rnd(max(0,v1))
-                    ap=rnd(max(0,ap*(1-adjustment)))
+                    cut=0
+                    if wx and pos in ('QB','WR','TE','K'):cut=min(.12,max(0,wx[0]-12)*.006+max(0,wx[1]-.5)*.015)
+                    out=not done and status(x) in unavailable
+                    ap=0 if out else rnd(max(0,ap*(1-cut)))
                     raw=x.get('stats') or {}
-                    bench=pts(raw)
-                    if raw.get('pass_fd',0)>raw.get('pass_cmp',0):
-                        row['fdFlag']=True
-                    samples=rng.choice(residual,10000)+ap if ap else np.zeros(10000)
-                    sim+=samples
-                    row.update(ap=ap,sl=bench if bench or (x.get('stats') or {}).get('gp') else None,detail=detail,wx=wx,cut=rnd(100*adjustment),lo=rnd(np.percentile(samples,10)),hi=rnd(np.percentile(samples,90)))
-                full=len(players)==13 and all(p['ap']!=None for p in players)
-                if full:sims[rid]=sim
-                teams.append(dict(id=rid,pair=pair,players=players))
-            for team in teams:
-                a=team['id']
-                b=next((u['id'] for u in teams if team['pair'] and u['pair']==team['pair'] and u['id']!=a),None)
-                if a in sims and b in sims:team['win']=rnd(100*np.mean(sims[a]>sims[b]))
-            stamp=datetime.now(timezone.utc)
-            if not done:assert stamp<start(w) and len(teams)==12 and sum(p["ap"] is not None for t in teams for p in t["players"])>60
-            db[str(w)]=dict(version=2,stamp=None if done else stamp.isoformat(),kick=start(w).isoformat(),teams=teams,done=False)
+                    feed=pts(raw) if any(k in sc and sc[k] for k in raw) or raw.get('gp') else None
+                    adjusted=adjust(raw,pos) if feed!=None else None
+                    if out:adjusted=0
+                    lo,hi=np.percentile(residual,[10,90]) if ap else (0,0)
+                    row.update(ap=ap,sl=feed,adj=adjusted,mix=rnd((ap+adjusted)/2) if adjusted!=None else None,
+                               detail=detail,wx=wx,cut=rnd(100*cut),lo=rnd(ap+lo),hi=rnd(ap+hi),out=out,
+                               v1=rnd(max(0,v1)),v2=rnd(max(0,v2)),line=line,stat=statpts)
+                    if not done and pos in skill:row['boost']=[rnd(100*bonus.get((team,k),0)) for k in [1,2]]
+                starters=[poolrows[pid] for pid in starterids]
+                u=dict(id=rid,pair=pair,bye=bye,players=starters,pool=poolrows)
+                for mode in ('expected','optimal'):
+                    u[mode]=starterids if done else [p['id'] for p in lineup(starters,poolrows.values(),mode)]
+                teams.append(u)
+            if not done:
+                # Keep earlier projections even when a player is cut between games.
+                archive={pid:p for pid,p in saved.items() if not any(pid in u['pool'] for u in teams)}
+                for pid,p in priorweek.get('archive',{}).items():
+                    if not any(pid in u['pool'] for u in teams):archive[pid]=p
+            simulate(teams)
+            for u in teams:
+                if done:
+                    for k in ['pool','expected','optimal','expectedWin','optimalWin']:u.pop(k,None)
+            if not done:
+                assert len(teams)==12 and sum(p['ap']!=None for t in teams for p in t['players'])>60
+                assert all(datetime.now(timezone.utc)<t for t,_,_,_ in schedule.values() if t>stamp)
+            entry=dict(version=3,stamp=None if done else stamp.isoformat(),kick=start(w).isoformat(),teams=teams,done=False)
+            if not done:
+                entry['archive']=archive
+                entry['initial']=priorweek.get('initial') or dict(stamp=entry['stamp'],teams=[dict(id=u['id'],pair=u['pair'],players=[{k:p.get(k) for k in ['id','ap','adj','mix','actual','pos']} for p in u['players']]) for u in teams])
+            db[str(w)]=entry
         if not done:continue
         stats={x['player_id']:x for x in read(f's{year}-{w}')}
         assert len(stats)>500
         if year==2026 and str(w) in db:
             entry=db[str(w)]
-            for u in entry['teams']:
+            if w>=15 and not entry.get('done'):
+                frozen={pid:p for u in entry['teams'] for pid,p in u['pool'].items() if pid!='0'}
+                frozen={**entry.pop('archive',{}),**frozen}
+                for u in entry['teams']:
+                    r=next(m for m in matches if m['roster_id']==u['id'])
+                    u['players']=[frozen.get(pid,dict(empty(),id=pid,reason='No saved projection')) for pid in r['starters']]
+                    for p in u['players']:
+                        p['locked']=True
+                        if p['ap']!=None:assert p['asof']<p['kick']
+                baseline={j:fit(legacy[j],80) for j in priors}
+                models={j:fit(training[j]) for j in skill}
+                for u in entry['teams']:
+                    u['expected']=u['optimal']=[p['id'] for p in u['players']]
+                    u['pool']={p['id']:p for p in u['players']}
+                simulate(entry['teams'])
+                for u in entry['teams']:
+                    for k in ['pool','expected','optimal','expectedWin','optimalWin']:u.pop(k,None)
+            for u in entry['teams']+entry.get('initial',{}).get('teams',[]):
                 r=next(m for m in matches if m['roster_id']==u['id'])
                 scores=dict(zip(r['starters'],r['starters_points']))
                 u['changed']=sorted(scores)!=sorted(p['id'] for p in u['players'])
@@ -200,9 +373,14 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
                 pos=position(x)
                 if pos in priors and history[pid] and x.get('team') in schedule:
                     target=a if year>=2025 else pts(stats.get(pid,{}).get('stats') or {})
-                    features=vector(pid,pos,x['team'],schedule)[0]
-                    if year>=2025:legacy[pos].append(features[:15]+[a])
-                    if pos in skill:training[pos].append(features+[target])
+                    inputs=vector(pid,pos,x['team'],schedule)[0]
+                    raw=stats.get(pid,{}).get('stats') or {}
+                    y=[raw.get(k,0) for k in keys[pos]]
+                    components[pos].append((features(inputs,x['team'],schedule,pos),y+[target-pts(dict(zip(keys[pos],y)))]))
+                    if year>=2025:legacy[pos].append(inputs[:15]+[a])
+                    if pos in skill:training[pos].append(inputs+[target])
+        for team in schedule:last_active[team]=set()
+        for x in stats.values():rates[position(x)].update(x.get('stats') or {})
         totals=defaultdict(float)
         attempts=defaultdict(float)
         runs=defaultdict(float)
@@ -212,6 +390,7 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
             s=x['stats'] or {}
             if team not in schedule or pos not in priors:continue
             if not (s.get('gp') or s.get('off_snp') or s.get('def_snp') or pts(s)):continue
+            last_active[team].add(pid)
             meta[pid]=x
             p=pts(s)
             totals[team,pos]+=p
@@ -225,6 +404,7 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
             if meta.get(pid) is x:
                 history[pid][-1][7]=min(1,history[pid][-1][2]/max(1,attempts[x['team']]))
         for team,(_,opp,home,g) in schedule.items():
+            if not g['home_score'] or not g['away_score']:continue
             margin=int(g['home_score'])-int(g['away_score'])
             scores_for[team].append(int(g["home_score" if home else "away_score"]))
             diff[team].append(margin if home else -margin)
@@ -233,6 +413,9 @@ for year,end in [(2023,14),(2024,14),(2025,14),(2026,last)]:
                 pace[team].append(plays)
                 style[team].append(attempts[team]/plays)
             for pos in priors:
+                past=offensive[team,pos]
+                if past:quality[opp,pos].append(totals[team,pos]-mean(past))
+                past.append(totals[team,pos])
                 defense[opp,pos].append(totals[team,pos])
                 pool[pos].append(totals[team,pos])
-output.write_text(json.dumps(db,allow_nan=False,separators=(',',':')))
+output.write_text(json.dumps(dict(sorted(db.items(),key=lambda v:int(v[0]))),allow_nan=False,separators=(',',':')))
