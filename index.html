@@ -4199,6 +4199,13 @@ body.league .wrap tfoot td{background:var(--soft);color:var(--fg);font-weight:70
 @media(min-width:380px) and (max-width:520px){body.league .mast #seasonPill{display:inline!important;font-size:0!important}body.league .mast #seasonPill:after{content:attr(data-wk);font-size:11px}}
 body.league #history #rbBoard li button.ap-franchise{white-space:normal;overflow-wrap:anywhere;text-align:left;font:inherit;padding:0}
 @media(prefers-reduced-motion:no-preference){body.league #localNav a,body.league .clubLink{transition:color .14s,border-color .14s}}
+body.league .wrap #standings .ap-grid .stand-table-wrap:has(#standBody>tr:nth-child(8)){max-height:74dvh!important;overflow:auto!important;align-self:start}
+body.league #history #bookGroups #rbBoard li button.ap-franchise{padding:0!important;color:var(--fg)!important;font:inherit!important;border:none!important;min-height:0!important;display:inline!important;text-align:left!important;background:transparent!important}
+body.league #history #bookGroups #rbBoard li button.ap-franchise:is(:hover,:focus-visible,.myClub){color:var(--accent)!important}
+@media(max-width:800px){
+ body.league .wrap #history #hist-best .scroll:has(#bestTotals){max-height:none!important;overflow:visible!important}
+ body.league .wrap #history #hist-best #bestTotals td.num{text-align:left!important}
+}
 </style></head>
 <body class="league">
 <div class="wrap">
@@ -4600,7 +4607,7 @@ body.league #history #rbBoard li button.ap-franchise{white-space:normal;overflow
     </div>
     <div class="section-tab-panel" id="hist-best" role="tabpanel">
       <h3 class="section-panel-heading">Best team seasons</h3>
-      <p class="note">All-play win percentage is worth up to 55 points and regular-season win percentage up to 20. Each playoff win earns 5 points, including the final. Champions earn another 10 🏆. Byes and placement games earn zero. All-play ties count as half a win and half a loss.</p>
+      <p class="note">All-play win percentage is worth up to 55 points and regular-season win percentage up to 20. Each playoff win earns 5 points, including the final. Champions earn another 10 points. Byes and placement games earn zero. All-play ties count as half a win and half a loss.</p>
       <div class="scroll"><table id="bestTotals"><thead><tr><th>Rank · Franchise</th><th class="num">Season</th><th class="num">W–L–T</th><th class="num">Score</th><th class="num">Playoff wins</th><th class="num">All-play</th><th class="num">All-play %</th><th class="num">PF / game</th><th class="num">PF</th></tr></thead><tbody id="bestRows"></tbody></table></div>
       <p class="note" id="bestNote">Loading seasons…</p>
     </div>
