@@ -4252,6 +4252,26 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
  #dpBody .dpLead .dpMeta{font-size:10px;letter-spacing:.04em}
 }
 @media(max-width:580px){#dpBody .dpScores,#dpBody .dpLeaders{grid-template-columns:minmax(0,1fr)}}
+</style><style>
+#history #hist-best .bestIntro{display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:10px;margin:0 0 12px}
+#history #hist-best .bestIntro h3{grid-area:1/1;margin:0!important;align-self:start;padding-block:8px}
+#history #bestGuide{display:contents}
+#history #bestGuide button{grid-area:1/2;display:flex;justify-self:end;align-items:center;gap:9px;min-height:40px;cursor:pointer;border:0;background:none;padding:0 3px;color:var(--accent);font:600 13px var(--body)}
+#bestGuide button::-webkit-details-marker{display:none}
+#history #bestGuide button:before{display:none}
+#history #bestGuide button:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
+#history #bestGuide button[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
+#bestGuide button:hover{text-decoration:underline;text-underline-offset:3px}
+#bestGuide [hidden]{display:none!important}
+#bestGuide .bestFormula{grid-column:1/-1;background:var(--soft);border:1px solid var(--line);border-radius:8px;margin:6px 0 3px;padding:16px}
+#bestGuide dl{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px;gap:14px}
+#bestGuide dl div{border-left:2px solid var(--accent);padding-left:11px}
+#bestGuide dt{font:550 13px/1.4 var(--body);color:var(--muted)}
+#bestGuide dd{margin:4px 0 0;font:750 18px/1.3 var(--body);color:var(--fg)}
+#bestGuide .bestFormula p{font:450 13px/1.55 var(--body);color:var(--muted);margin:5px 0 0;max-width:none}
+#bestGuide .bestFormula b{color:var(--fg)}
+@media(max-width:760px){#bestGuide dl{grid-template-columns:repeat(2,1fr)}#bestGuide .bestFormula{padding:12px}#bestGuide dt{font-size:12px}#bestGuide dd{font-size:16px}}
+@media(max-width:420px){#history #hist-best .bestIntro{display:block;margin-bottom:6px}#history #hist-best .bestIntro h3{padding:0}#history #bestGuide button{justify-self:start;width:fit-content;padding:0;min-height:36px}}
 </style></head>
 <body class="league">
 <div class="wrap">
@@ -4645,8 +4665,22 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
       <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
     </div>
     <div class="section-tab-panel" id="hist-best" role="tabpanel">
-      <h3 class="section-panel-heading">Best team seasons</h3>
-      <p class="note">All-play win percentage is worth up to 55 points and regular-season win percentage up to 20. Each playoff win earns 5 points, including the final. Champions earn another 10 points. Byes and placement games earn zero. All-play ties count as half a win and half a loss.</p>
+      <div class="bestIntro">
+        <h3 class="section-panel-heading">Best team seasons</h3>
+        <div id="bestGuide">
+          <button type="button" aria-expanded="false" aria-controls="bestFormula">How scoring works</button>
+          <div class="bestFormula" id="bestFormula" hidden>
+            <dl>
+              <div><dt>All-play win rate</dt><dd>Up to 55 pts</dd></div>
+              <div><dt>Regular-season win rate</dt><dd>Up to 20 pts</dd></div>
+              <div><dt>Each playoff win</dt><dd>+5 pts</dd></div>
+              <div><dt>Championship bonus</dt><dd>+10 pts</dd></div>
+            </dl>
+            <p>Winning the final earns 15 points in total. Byes and placement games earn zero. An all-play tie counts as half a win and half a loss.</p>
+            <p><b>Tiebreakers</b> &nbsp; All-play win rate, then regular-season win rate, then points per game.</p>
+          </div>
+        </div>
+      </div>
       <div class="scroll"><table id="bestTotals"><thead><tr><th>Rank · Franchise</th><th class="num">Season</th><th class="num">W–L–T</th><th class="num">Score</th><th class="num">Playoff wins</th><th class="num">All-play</th><th class="num">All-play %</th><th class="num">PF / game</th><th class="num">PF</th></tr></thead><tbody id="bestRows"></tbody></table></div>
       <p class="note" id="bestNote">Loading seasons…</p>
     </div>
@@ -8426,6 +8460,11 @@ function showHistoryPanel(id){
     });
     return {franchise:franchise,games:games,seasons:seasons,missing:missing,allPlaySkipped:allPlaySkipped};
   }
+  $('bestGuide').querySelector('button').onclick=function(){
+    const panel=$('bestFormula');
+    panel.hidden=!panel.hidden;
+    this.setAttribute('aria-expanded',String(!panel.hidden));
+  };
   function renderBestSeasons(F,scope){
     const rows=[], skipped=[];
     const owners=anchorOwners();
@@ -8479,7 +8518,7 @@ function showHistoryPanel(id){
         cell('Season',esc(String(r.year)))+cell('W–L–T',r.record)+cell('Score',f2(r.score))+cell('Playoff wins',r.playoff)+
         cell('All-play',r.ap)+cell('All-play %',f1(r.rate*100)+'%')+cell('PF / game',f2(r.avg))+cell('PF',f2(r.pf))+'</tr>';
     }).join('');
-    $('bestNote').textContent=rows.length+' team seasons ranked. Only completed seasons with verified scores and a champion count. Ties break by all-play %, regular-season win %, then PF per game.'+
+    $('bestNote').textContent=rows.length+' team seasons ranked. Only completed seasons with verified scores and a champion count.'+
       (skipped.length?' In progress or missing results: '+skipped.join(', ')+'.':'');
   }
   // League Legacy ESPN summaries, in final placement order. Keys are 2026 roster numbers.
