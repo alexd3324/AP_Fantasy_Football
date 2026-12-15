@@ -4272,6 +4272,63 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
 #bestGuide .bestFormula b{color:var(--fg)}
 @media(max-width:760px){#bestGuide dl{grid-template-columns:repeat(2,1fr)}#bestGuide .bestFormula{padding:12px}#bestGuide dt{font-size:12px}#bestGuide dd{font-size:16px}}
 @media(max-width:420px){#history #hist-best .bestIntro{display:block;margin-bottom:6px}#history #hist-best .bestIntro h3{padding:0}#history #bestGuide button{justify-self:start;width:fit-content;padding:0;min-height:36px}}
+</style><style>#health{min-width:0}
+#healthContent{width:100%;min-width:0;scroll-margin-top:85px}
+#health .fhHead,#health .fhName{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#health .fhHead h2{margin:0!important}
+#health select{background:var(--surface);border:1px solid var(--line);color:var(--fg);padding:10px;border-radius:7px;max-width:100%;font:600 14px var(--body)}
+#health .fhNote,#health details p{margin:8px 0 16px;font:450 13px/1.55 var(--body);color:var(--muted)}
+#health .fhSplit{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}
+#health .fhMap{display:grid;grid-template-rows:auto 1fr auto;min-width:0;gap:9px}
+#health .fhAxis,#health .fhPlot span,#health .fhName small{font:700 11px/1.3 var(--body);letter-spacing:.075em;text-transform:uppercase;color:var(--muted)}
+#health .fhAxis:last-child{text-align:right}
+#health .fhPlot{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:var(--line);gap:1px;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:408px}
+#health .fhPlot span{background:var(--surface);padding:12px;display:flex}
+#health .fhPlot span:nth-child(even){justify-content:flex-end}
+#health .fhPlot span:nth-child(2){background:var(--tint);color:var(--accent)}
+#health .fhPlot span:nth-child(n+3){align-items:flex-end}
+#health .fhPlot span:nth-child(3){background:var(--soft)}
+body.league #health .fhPlot button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%!important;padding:0!important;width:32px;height:32px;min-height:0!important;min-width:0!important;background:var(--surface);border:1px solid var(--muted);font:750 13px var(--body);color:var(--fg);cursor:pointer}
+body.league #health .fhPlot button:is([aria-pressed=true],:hover,:focus-visible){background:#225fe2;color:white;border-color:white;box-shadow:0 0 0 4px #3479ff40;z-index:1}
+#health .fhProfile{background:var(--surface);border-radius:10px;border:1px solid var(--line);padding:18px;min-width:0}
+#health .fhName{justify-content:flex-start;flex-wrap:nowrap}
+#health .fhName small{display:block;color:var(--accent);margin-bottom:5px}
+#health .fhName button{font:750 20px/1.2 var(--body);white-space:normal;overflow-wrap:anywhere}
+#health .fhName .score-avatar{height:44px;width:44px}
+#health .fhProfile p{font:450 14px/1.5 var(--body);color:var(--muted);margin:12px 0}
+#health .fhLine{display:grid;grid-template-columns:1fr auto 32px;align-items:center;gap:9px;border-top:1px solid var(--line);padding:9px 0;font:500 14px var(--body)}
+#health .fhLine small{text-align:right;color:var(--accent);font-weight:700}
+#health .fhYears{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:10px;border-top:1px solid var(--line);font:650 14px var(--body)}
+#health .fhYears span{display:block;font:450 12px/1.5 var(--body);color:var(--muted);margin-top:3px}
+#health .fhList{margin-top:22px;overflow:hidden;border:1px solid var(--line);border-radius:8px}
+body.league #health .fhTeam{display:grid;grid-template-columns:28px 32px minmax(0,1fr) 18% repeat(3,10%);align-items:center;gap:9px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:11px 16px;background:var(--surface);color:var(--fg);font:500 14px var(--body);font-variant-numeric:tabular-nums;white-space:normal}
+#health .fhTeam span,#health .fhTeam small{color:var(--muted);font-size:13px}
+#health .fhTeam strong{overflow-wrap:anywhere}
+#health .fhTeam b{text-align:right;font-weight:600}
+#health .fhTeam b:last-child{color:var(--accent);font-weight:750}
+#health .fhTeam .score-avatar{width:30px;height:30px}
+body.league #health .fhTeam.fhLabels,body.league #health button.fhTeam:hover{background:var(--soft)}
+#health .fhLabels strong{grid-column:2/4}
+body.league #health .fhTeam[aria-pressed=true]{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+#health summary{font:650 14px var(--body);color:var(--accent);cursor:pointer;padding:12px 0}
+@media(max-width:850px){#health .fhSplit{grid-template-columns:1fr;gap:14px}#health .fhPlot{min-height:400px}}
+@media(max-width:620px){
+ #health .fhHead select{width:100%}
+ #health .fhPlot span{font-size:10px;padding:10px 8px}
+ body.league #health .fhPlot button{width:28px;height:28px;font-size:12px}
+ #health .fhProfile{padding:13px}
+ body.league #health .fhTeam{grid-template-columns:18px minmax(0,1fr) 34px 44px 46px;font-size:13px;gap:3px 5px;padding:11px 8px}
+ #health .fhTeam .score-avatar,#health .fhLabels small{display:none!important}
+ #health .fhTeam small{grid-column:2;grid-row:2;font-size:11px}
+ #health .fhTeam strong{grid-column:2;grid-row:1}
+ #health .fhLabels b{font-size:11px}
+ #health .fhLine{font-size:13px}
+}
+#health .fhDetails .fhLine{grid-template-columns:28px 1fr 32px;font-size:13px}
+#health .fhDetails{border-top:1px solid var(--line)}
+#health .fhTeam{cursor:pointer}
+#health .fhTeam.fhLabels{cursor:default}
+#health button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 </style></head>
 <body class="league">
 <div class="wrap">
@@ -4562,6 +4619,15 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
     <div class="btnrow"><button type="button" id="moreBtn" hidden>Show more</button></div>
   </section>
 
+  <section id="health" hidden aria-label="Dynasty franchise health">
+    <div id="healthContent">Loading franchise data…</div>
+    <details><summary>How the rankings work</summary>
+      <p>Each metric uses a 0–100 scale based on how many league rivals a team beats. Ties count half. Health averages current strength and future value. The chart plots ranks, with the top half of each axis on the right or at the top. Numbers identify the rows below. Select a dot or team for details.</p>
+      <p><b>Now</b> combines all-play win rate (60%) and weekly scoring average (40%) across completed regular-season games, including defense.</p>
+      <p><b>Future</b> combines offensive core value (55%), three drafts of picks (30%) and position-adjusted youth (15%). Core value totals the best two QBs, three RBs, four WRs and one TE on each current roster, including IR and taxi. When fewer than eight offensive players on any team have positive market values, all teams use season points for their current players instead. Youth compares core ages against position benchmarks of 32 for QBs, 26 for RBs, 29 for WRs and 30 for TEs.</p>
+      <p>First through fourth rounds earn 100, 45, 20 and 8 points per pick. Later rounds earn 4. The second and third drafts count at 85% and 70%. Picks follow their current owner, with no projected slot bonus. These rankings estimate roster strength, not title odds.</p>
+    </details>
+  </section>
   <section id="picks" aria-labelledby="h-picks" hidden>
     <div class="shead">
       <h2 id="h-picks">Dynasty Center</h2>
@@ -4778,7 +4844,7 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
   var IDPPOS = { LB: 1, DB: 1, DL: 1, DE: 1, DT: 1 };
   var POSORD = ["QB", "RB", "WR", "TE", "K", "DL", "DE", "DT", "LB", "DB"];
   var SLOTLABEL = { QB: "QB", RB: "RB", WR: "WR", TE: "TE", FLEX: "Flex", REC_FLEX: "Flex", WRRB_FLEX: "Flex", SUPER_FLEX: "SFlx", K: "K", DEF: "DEF", DL: "DL", LB: "LB", DB: "DB", IDP_FLEX: "IDP" };
-  var VIEWS = ["pf","matchups", "standings", "analytics", "dispatch", "scores", "teamhub", "rosters", "moves", "picks", "players", "history", "rules", "settings"];
+  var VIEWS = ["health","pf","matchups", "standings", "analytics", "dispatch", "scores", "teamhub", "rosters", "moves", "picks", "players", "history", "rules", "settings"];
 
   function setStatus(msg, retry) {
     var el = $("status");
@@ -4808,7 +4874,7 @@ function showHistoryPanel(id){
     matchups:{matchups:'Matchups',live:'Live odds',playoffs:'Playoffs',simulations:'Simulations'},
     analytics:{analytics:'Forecast',power:'Power rankings',advanced:'Advanced',league:'All-play & luck',consistency:'Consistency',h2h:'Head-to-head',profiles:'Team trends',age:'Roster age'},
     teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players',rivalries:'Rivalries'},
-    picks:{picks:'Pick projections',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade tracker'},
+    picks:{picks:'Pick projections',health:'Franchise health',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade tracker'},
     history:{history:'All-time standings',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
     rules:{rules:'League rules',settings:'Season settings'}
   };
@@ -4835,6 +4901,7 @@ function showHistoryPanel(id){
     $('loBox').hidden=view!=='live';
     $('h-standings').textContent=destinations[group][key];
     $('scenarioExplorer').open=key==='simulations';
+    if(key==='health')return 'health';
     if(group==='picks'){
       const selectDraft=()=>{
         if(document.body.dataset.page!==key)return;
@@ -5035,6 +5102,7 @@ function showHistoryPanel(id){
     if (leagueActive) $("leagueMenuBtn").setAttribute("aria-current", "page"); else $("leagueMenuBtn").removeAttribute("aria-current");
     $("leagueMenuItems").hidden = true;
     $("leagueMenuBtn").setAttribute("aria-expanded", "false");
+    if(h==='health')renderHealth();
     if(h==='pf'&&S.T)displayPF();
     if (h === "matchups"&&S.T) renderMatchupsPage();
     if(h==='standings'&&S.T)renderStandings();
@@ -5323,7 +5391,7 @@ function showHistoryPanel(id){
       if(epoch!==liveEpoch)return;
       if(league.settings.last_scored_leg!==S.lastScored||league.settings.leg!==S.league.settings.leg){init();return;}
       if(bracket)S.bracket=bracket;
-      S.traded=traded;
+      S.traded=traded;if(Array.isArray(traded))S.healthTradesMissing=false;
       const inputs=JSON.stringify([rows,nfl.events?.map(e=>e.status),bracket,PROJ_STATE[w]?.at]);
       const result=liveResult?.inputs===inputs?{...liveResult,at:Date.now()}:liveSim(rows,liveClocks(nfl,w),w);
       result.inputs=inputs;
@@ -5370,10 +5438,10 @@ function showHistoryPanel(id){
     var base = "/league/" + LEAGUE_ID;
     return Promise.all([
       getJSON(base), getJSON(base + "/users"), getJSON(base + "/rosters"),
-      getJSON(base + "/traded_picks").catch(function () { return []; }),
+      getJSON(base + "/traded_picks").catch(function () { return null; }),
       getJSON("/state/nfl").catch(function () { return null; })
     ]).then(function (r) {
-      S.league = r[0]; $("seasonCurrent").textContent = "Season " + (S.league.season || "?") + " · League ID " + PUBLISHED_LEAGUE_ID; S.users = r[1] || []; S.rosters = r[2] || []; S.traded = r[3] || []; S.state = r[4];
+      S.league = r[0]; $("seasonCurrent").textContent = "Season " + (S.league.season || "?") + " · League ID " + PUBLISHED_LEAGUE_ID; S.users = r[1] || []; S.rosters = r[2] || []; S.traded = r[3] || []; S.healthTradesMissing=!Array.isArray(r[3]); S.state = r[4];
       var st = S.league.settings || {};
       S.lastScored = st.last_scored_leg || 0;
       S.leg = Math.min(Math.max(st.leg || (S.state && S.state.week) || 0, S.lastScored), 18);
@@ -7528,7 +7596,97 @@ function showHistoryPanel(id){
     }).join("");
     $("moreBtn").hidden = shown.length <= moveLimit;
   }
+  let healthSelected=0,healthMarketTried=false;
+  function healthModel(){
+    const ids=S.ids,market=draftRankMarket(),start=+S.league.season+(S.draftDone===false?0:1),weeks=Math.min(S.lastScored,regEnd());
+    const stats=computeAnalytics().rows,weekly={};
+    for(let w=1;w<=weeks;w++)for(const e of S.weeks[w]||[]){
+      if(e.matchup_id==null)continue;
+      Object.entries(e.players_points||{}).forEach(([id,p])=>weekly[id]=(weekly[id]||0)+Number(p||0));
+    }
+    const rows=ids.map(id=>{
+      const a=stats.find(x=>x.id===id),t=S.T[id],picks=[0,0,0],firsts=[0,0,0];
+      let cap=0;
+      picks.forEach((_,n)=>{for(let k=1;k<=(+S.league.settings.draft_rounds||4);k++)for(const slot of ids){
+        if(+holder(start+n,k,slot)!==id)continue;
+        picks[n]++;if(k===1)firsts[n]++;
+        cap+=([0,100,45,20,8][k]||4)*[1,.85,.7][n];
+      }});
+      const players=Array.from(new Set([...(t.r.players||[]),...(t.r.reserve||[]),...(t.r.taxi||[])].map(String))).map(String).map(pid=>({pid,pos:ppos(pid),age:+NAMES[pid]?.[3],pts:weekly[pid]||0,value:market?draftMarketNumber(market.byId[pid],market.fmt):null})).filter(p=>['QB','RB','WR','TE'].includes(p.pos));
+      return {id,players,picks,firsts,cap,ppg:a.ppg,ap:a.awW/(a.awW+a.awL||1),w:t.w,t:t.t};
+    });
+    const priced=rows.every(r=>r.players.filter(p=>p.value>0).length>=8);
+    const byPos={QB:2,RB:3,WR:4,TE:1};
+    for(const row of rows){
+      let value=p=>priced?p.value||0:p.pts;
+      row.core=Object.keys(byPos).flatMap(pos=>row.players.filter(p=>p.pos===pos&&value(p)>0).sort((a,b)=>value(b)-value(a)).slice(0,byPos[pos])).sort((a,b)=>value(b)-value(a));
+      row.position={};
+      for(const pos of Object.keys(byPos))row['group'+pos]=row.core.filter(p=>p.pos===pos).reduce((n,p)=>n+value(p),0);
+      row.talent=row.core.reduce((n,p)=>n+value(p),0);
+      const ages=row.core.filter(p=>p.age>15&&p.age<55);
+      row.age=ages.length?ages.reduce((n,p)=>n+p.age,0)/ages.length:0;
+      row.youth=ages.length?ages.reduce((n,p)=>n+({QB:32,RB:26,WR:29,TE:30}[p.pos]-p.age),0)/ages.length:0;
+    }
+    const pct=(r,key)=>100*rows.reduce((s,x)=>s+(x===r?0:x[key]<r[key]?1:x[key]===r[key]?.5:0),0)/(rows.length-1);
+    const rank=(r,key)=>1+rows.filter(x=>x[key]>r[key]).length;
+    rows.forEach(r=>{
+      r.now=.6*pct(r,'ap')+.4*pct(r,'ppg');
+      r.future=.55*pct(r,'talent')+.3*pct(r,'cap')+.15*pct(r,'youth');
+      r.total=(r.now+r.future)/2;
+    });
+    rows.sort((a,b)=>b.total-a.total||b.now-a.now||a.id-b.id);
+    rows.forEach((r,i)=>{
+      r.x=rows.slice().sort((a,b)=>b.now-a.now||b.total-a.total||a.id-b.id).indexOf(r)+1;r.y=rows.slice().sort((a,b)=>b.future-a.future||b.total-a.total||a.id-b.id).indexOf(r)+1;r.rank=rank(r,'total');
+      r.label=r.x<=rows.length/2?(r.y<=rows.length/2?'Powerhouse':'Win now'):(r.y<=rows.length/2?'On the rise':'Rebuild');
+      r.message=r.label==='Powerhouse'?'Top half on both axes. This roster can compete now and still has assets for later.':r.label==='Win now'?'Strong results today. Future assets rank in the bottom half, so another veteran trade carries a real cost.':r.label==='On the rise'?'Future assets rank ahead of current results. The roster has room to grow before spending picks on short-term help.':'Bottom half on both axes. Adding young starters and draft picks would improve the outlook.';
+    });
+    return {rows,priced,start,rank,weeks,market};
+  }
+  function renderHealth(){
+    const root=$('healthContent');
+    if($('health').hidden||!S.T||!S.ids)return;
+    if(S.healthTradesMissing){root.textContent='Pick ownership is unavailable. Refresh to try again.';return}
+    if(!S.lastScored||S.analyticsSafe===false){root.textContent='Waiting for complete regular-season scores.';return}
+    if(!Object.keys(NAMES).length){root.textContent='Waiting for player data from Sleeper.';return}
+    if(!healthMarketTried){
+      healthMarketTried=true;draftEnsureMarket();
+      if(DRAFT_RANK_MARKET_REQUEST)DRAFT_RANK_MARKET_REQUEST.then(renderHealth);
+    }
+    const {rows,priced,start,rank,weeks,market}=healthModel();
+    if(rows.some(r=>!r.age||!r.core.length)){root.textContent='Player ages or scoring totals are incomplete. Refresh to try again.';return}
+    const selected=rows.find(r=>r.id===(healthSelected||myTeam()))||rows[0],n=rows.length;
+    const position=(r,k)=>rows.slice().sort((a,b)=>b[k]-a[k]||b.total-a.total||a.id-b.id).indexOf(r);
+    const chart=rows.map((r,i)=>{
+      const x=position(r,'now'),y=position(r,'future');
+      return '<button type="button" data-health="'+r.id+'" aria-pressed="'+(selected===r)+'" title="'+esc(tname(r.id))+'" aria-label="'+esc(tname(r.id))+' · current rank '+r.x+' · future rank '+r.y+'" style="left:'+(95-x*90/(n-1))+'%;top:'+(12+y*76/(n-1))+'%">'+(i+1)+'</button>';
+    }).join('');
+    const units=['QB','RB','WR','TE'].map(pos=>({pos,rank:rank(selected,'group'+pos),names:selected.core.filter(p=>p.pos===pos).map(p=>pname(p.pid))})).sort((a,b)=>a.rank-b.rank);
+    const coreDetails='<details class="fhDetails"><summary>Offensive core by position</summary>'+units.map(u=>'<div class="fhLine"><b>'+u.pos+'</b><span>'+esc(u.names.join(', ')||'No rated players')+'</span><small>#'+u.rank+'</small></div>').join('')+'</details>';
+    const line=(title,val,key)=>'<div class="fhLine"><span>'+title+'</span><b>'+val+'</b><small>#'+rank(selected,key)+'</small></div>';
+    const list=rows.map((r,i)=>'<button type="button" class="fhTeam" data-health="'+r.id+'" aria-pressed="'+(selected===r)+'"><span>'+(i+1)+'</span>'+teamAvatar(r.id)+'<strong>'+esc(tname(r.id))+'</strong><small>'+r.label+'</small><b>'+Math.round(r.now)+'</b><b>'+Math.round(r.future)+'</b><b>'+f1(r.total)+'</b></button>').join('');
+    root.innerHTML='<div class="fhHead"><h2>Franchise health</h2><select aria-label="Inspect franchise" id="fhSelect">'+rows.map(r=>'<option value="'+r.id+'" '+(r===selected?'selected':'')+'>'+esc(tname(r.id))+'</option>').join('')+'</select></div>'+
+      '<p class="fhNote">'+S.league.season+' · Through Week '+weeks+' · '+(priced?'Stats Guy Fantasy dynasty values'+(market.asof?' · '+esc(String(market.asof).slice(0,10)):''):DRAFT_RANK_MARKET_REQUEST?'Loading market values…':'Market coverage incomplete. Using current roster production instead.')+'</p>'+
+      '<div class="fhSplit"><div class="fhMap"><div class="fhAxis">Future value ↑</div><div class="fhPlot"><span>On the rise</span><span>Powerhouse</span><span>Rebuild</span><span>Win now</span>'+chart+'</div><div class="fhAxis">Current strength →</div></div>'+
+      '<div class="fhProfile"><div class="fhName">'+teamAvatar(selected.id)+'<div><small>'+selected.label+' · #'+selected.rank+' overall</small>'+franchiseLink(selected.id)+'</div></div><p>'+selected.message+'</p>'+
+      line('All-play',f1(selected.ap*100)+'%','ap')+line('Points per game',f2(selected.ppg),'ppg')+line(priced?'Core market value':'Core season points',Math.round(selected.talent).toLocaleString('en-US'),'talent')+line('Draft capital',f1(selected.cap),'cap')+line('Position-adjusted youth',f1(selected.age)+' avg age','youth')+
+      coreDetails+'<div class="fhYears">'+selected.picks.map((v,i)=>'<div><b>'+(start+i)+'</b><span>'+v+(v===1?' pick':' picks')+' · '+selected.firsts[i]+(selected.firsts[i]===1?' first':' firsts')+'</span></div>').join('')+'</div></div></div>'+
+      '<div class="fhList"><div class="fhTeam fhLabels"><span>#</span><strong>Franchise</strong><small>Outlook</small><b>Now</b><b>Future</b><b>Health</b></div>'+list+'</div>';
+    $('fhSelect').onchange=e=>selectHealth(+e.target.value,true);
+  }
+  function selectHealth(id,fromSelect){
+    healthSelected=id;renderHealth();
+    const el=fromSelect?$('fhSelect'):$('healthContent').querySelector('.fhPlot [data-health="'+id+'"]');
+    el?.focus({preventScroll:true});
+  }
+  $('healthContent').onclick=e=>{
+    const btn=e.target.closest('[data-health]');if(!btn)return;
+    const fromList=btn.classList.contains('fhTeam');
+    selectHealth(+btn.dataset.health,false);
+    if(fromList)$('healthContent').scrollIntoView({block:'start'});
+  };
+
   function renderNamed() {
+    renderHealth();
     var sel = $("teamSel");
     var keep = sel.value;
     sel.innerHTML = S.ids.slice().sort(function (a, b) { return tname(a).localeCompare(tname(b)); }).map(function (i) { return '<option value="' + i + '">' + esc(tname(i)) + "</option>"; }).join("");
