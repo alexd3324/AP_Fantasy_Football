@@ -1,0 +1,27 @@
+name: AP weekly projections
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 14,21 * 12 *'
+    - cron: '25 14 1-6 1 *'
+permissions:
+  contents: write
+concurrency: ap-forecast
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update forecasts through the 2026 championship
+        run: |
+          if [[ $(date -u +%Y%m%d) > 20270106 ]]; then exit 0; fi
+          python3 -m pip install numpy==2.2.6
+          python3 forecast.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add predictions.json
+          git diff --cached --quiet || (git commit -m "Refresh AP forecasts and results" && git push)
