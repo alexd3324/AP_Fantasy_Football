@@ -4221,7 +4221,7 @@ body.league #dispatch #dpSeg select{font:700 14px var(--body);border-inline:1px 
 #dpSeg option{background:var(--surface)}
 #dpBody{color:var(--fg);min-width:0;width:100%;font-variant-numeric:tabular-nums}
 #dpBody .dpLead{margin:6px 0 24px;padding:clamp(20px,3vw,36px);background:linear-gradient(110deg,#101928 10%,#16315b);border-left:5px solid var(--electric);border-radius:8px}
-body.league #dispatch #dpBody .dpLead h3{font:800 italic clamp(32px,4.5vw,58px)/1.03 var(--display)!important;text-transform:uppercase!important;color:white!important;letter-spacing:-.01em!important;margin:11px 0!important;max-width:30ch;overflow-wrap:anywhere}
+body.league #dispatch #dpBody .dpLead h3{font:800 italic clamp(32px,4.5vw,58px)/1.03 var(--display)!important;text-transform:uppercase!important;color:white!important;letter-spacing:-.01em!important;margin:11px 0!important;max-width:40ch;text-wrap:balance;overflow-wrap:anywhere}
 #dpBody .dpMeta{display:flex;align-items:center;justify-content:space-between;letter-spacing:.1em;font:750 11px/1.5 var(--body);text-transform:uppercase;color:var(--muted)}
 #dpBody .dpLead .dpMeta{color:#a9caff}
 body.league #dispatch #dpBody .dpLead p{font:450 clamp(15px,1.4vw,18px)/1.5 var(--body)!important;color:#dce8fb!important;max-width:77ch;margin:0!important}
@@ -4712,6 +4712,16 @@ body.league #dispatch #dpBody .dpGame p{margin:6px 0 0!important;font:450 13px/1
 
   /* Hand-written Dynasty Dispatch features, keyed "season-week". Add one entry per week; any week without one gets an automatic recap. */
   var FEATURES = {
+    "2026-14": {
+      headline: "A 94-point loss and a playoff berth",
+      dek: "Next Man Up scored 209.82 and won by more than 100. McCaffuckers scored 113.53 and lost a fourth straight game. Only one of them made the playoffs.",
+      labels: ["The 18.55 points that mattered", "Six straight for the top seed", "Four teams, three spots"],
+      paras: [
+        "Chuba Hubbard put up a league-high 44.00 for Next Man Up, who outscored McCaffuckers by 96.29 in Week 14. It still left them short. McCaffuckers held on to the points wildcard, 2,410.61 to 2,392.06, and took the No. 6 seed at 6–8.",
+        "Dan Campburgers and Goffenheimer came into their head-to-head at 10–3 with first place on the line. Jaxon Smith-Njigba and Jameson Williams combined for 73.60 as Campburgers won 210.69–180.53. Both teams get a bye. Campburgers also edged Pulham Bluecocks for the regular-season scoring title by just 3.77 points.",
+        "Team pookies beat Green and Golden by 3.42 in the closest game of the week. Both finished 9–5, tied with Pulham Bluecocks and TLaw and Order Ft. Burden. Points for broke the tie. Pulham took third, Green and Golden fourth and Team pookies fifth. TLaw had three more wins than McCaffuckers and still missed the playoffs."
+      ]
+    },
     "2026-5": {
       headline: "Campburgers Smash the Season High as the Playoff Picture Shifts",
       dek: "Dan Campburgers drop 252.71, Goffenheimer stay perfect, and Pulham Bluecocks keep waiting for their record to catch up.",
@@ -6650,7 +6660,8 @@ function showHistoryPanel(id){
     const post=w>regEnd(),cut=Number(S.league.settings.playoff_teams||0);
     const history=scoredWeeks().filter(n=>n<=Math.min(w,regEnd()));
     const complete=history.length===Math.min(w,regEnd())&&history.every(n=>new Set(pairsOf(n).filter(g=>g.length===2&&g.every(e=>Number.isFinite(e.points)&&S.T[e.roster_id])).flat().map(e=>e.roster_id)).size===S.ids.length);
-    const after=cum(w),before=cum(w-1),now=seeding(after,S.ids,cut),prev=seeding(before,S.ids,cut);
+    const official=w===Math.min(S.lastScored,regEnd())&&S.ids.every(id=>S.T[id].w+S.T[id].l+S.T[id].t===w&&Number.isFinite(S.T[id].pf));
+    const after=official?S.T:cum(w),before=cum(w-1),now=seeding(after,S.ids,cut),prev=seeding(before,S.ids,cut);
     const players=topPerformers(w,1000).filter(p=>entries.some(e=>e.roster_id===p.team)&&Number.isFinite(p.pts));
     return {games,entries,avg,post,cut,complete,after,before,now,prev,players};
   }
@@ -6667,8 +6678,8 @@ function showHistoryPanel(id){
     let focus=games.find(g=>g.win===high)||close,headline,dek;
     if(race&&final){
       focus=games.find(g=>[g.win,g.lose].some(e=>e.roster_id===first))||focus;
-      headline=tname(first)+' takes the No. 1 seed';
-      dek=tname(now.order[1])+' earns the other first-round bye. '+tname(now.wild)+' claims the last playoff spot on points.';
+      headline=tname(first)+' finishes first at '+recStr(after[first]);
+      dek=tname(now.order[1])+' earned the other first-round bye. '+tname(now.wild)+' claimed the last playoff spot on points.';
     }else if(!close.m){
       focus=close;headline='Dead even at '+f2(close.win.points);
       dek=name(close.win)+' and '+name(close.lose)+' finish tied in Week '+w+'.';
@@ -6694,8 +6705,8 @@ function showHistoryPanel(id){
     const a=focus.win,b=focus.lose;
     const stars=players.filter(p=>p.team===a.roster_id&&p.pts>0).slice(0,2);
     let lead=focus.m?name(a)+' beat '+name(b)+' '+f2(a.points)+'–'+f2(b.points)+'.':'Both teams finished '+f2(Math.abs(a.points-avg))+' points '+(a.points>=avg?'above':'below')+' the scoring average.';
-    if(games.length>1&&focus===close&&focus.m>0&&focus.m<=3&&!final)lead='The other '+(games.length-1)+' games had an average margin of '+f2(games.slice(1).reduce((s,g)=>s+g.m,0)/Math.max(1,games.length-1))+'.';
-    if(stars.length===2)lead+=' '+pname(stars[0].id)+' ('+f2(stars[0].pts)+') and '+pname(stars[1].id)+' ('+f2(stars[1].pts)+') combined for '+f2(stars[0].pts+stars[1].pts)+' for '+name(a)+'.';
+    if(games.length>1&&focus===close&&focus.m>0&&focus.m<=3&&!final)lead='The average margin in the other '+(games.length-1)+' games was '+f2(games.slice(1).reduce((s,g)=>s+g.m,0)/Math.max(1,games.length-1))+'.';
+    if(stars.length===2)lead+=' '+pname(stars[0].id)+' ('+f2(stars[0].pts)+') and '+pname(stars[1].id)+' ('+f2(stars[1].pts)+') combined for '+f2(stars[0].pts+stars[1].pts)+' points.';
     if(race&&final)lead+=' '+tname(first)+' finished '+recStr(after[first])+' with '+f2(after[first].pf)+' points.';
     add(final&&race?'How the top seed was decided':'Game of the week',lead);
     if(race&&w>=2&&gap!==null){
@@ -6757,7 +6768,7 @@ function showHistoryPanel(id){
       else if(!post&&complete&&w>=3){
         let streak=0;
         for(let n=w;n>=1;n--){const pair=pairsOf(n).find(p=>p.some(e=>e.roster_id===a.roster_id));if(!pair||pair.length!==2||pair.find(e=>e.roster_id===a.roster_id).points<=pair.find(e=>e.roster_id!==a.roster_id).points)break;streak++}
-        if(streak>=3)note=name(a)+' has won '+streak+' straight.';
+        if(streak>=3)note=name(a)+' extended the winning streak to '+streak+' games.';
       }
       return '<div class="dpGame"><div class="dpMeta">'+(g.m?'Margin '+f2(g.m):'Tie')+'<button type="button" data-week="'+w+'" data-matchup="'+esc(a.matchup_id)+'" aria-label="View lineups for '+esc(name(a))+' and '+esc(name(b))+'">Lineups →</button></div>'+side(a)+side(b)+'<p>'+esc(note)+'</p></div>';
     }).join('');
