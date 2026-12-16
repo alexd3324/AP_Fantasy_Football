@@ -4639,7 +4639,22 @@ body[data-page=trades] #picks>.shead{display:none!important}
 .dxTable>div{font-size:12px;padding:9px 7px;gap:4px;overflow-wrap:anywhere}
 .dxDraft>div{grid-template-columns:35px minmax(0,1fr) 34px 44px}
 }
-</style><style>#picks .dxPace{display:flex;align-items:center;gap:8px;font:600 14px var(--body);color:var(--fg);margin-top:14px;cursor:pointer}#picks .dxPace input{width:17px;height:17px;accent-color:var(--accent)}#picks #dxPaceInfo[hidden]{display:none}</style></head>
+</style><style>#picks .dxPace{display:flex;align-items:center;gap:8px;font:600 14px var(--body);color:var(--fg);margin-top:14px;cursor:pointer}#picks .dxPace input{width:17px;height:17px;accent-color:var(--accent)}#picks #dxPaceInfo[hidden]{display:none}</style><style>
+#history .historyClub{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;max-width:100%;text-align:left}
+#history #hist-overall .eraScroll:first-of-type td:first-child,#history #hist-overall .eraScroll[tabindex] :is(td,th):first-child{min-width:168px;max-width:225px}
+#history .eraScroll td .historyClub{min-width:148px}
+#history .eraScroll td .historyClub>span:last-child{overflow-wrap:normal}
+#history #historyH2HMatrix th .historyClub{min-width:128px}
+#history .historyClub>span:last-child{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#history .historyClub .score-avatar{display:inline-grid;position:relative;place-items:center;width:26px;height:26px;flex:none;overflow:hidden;border-radius:50%;background:var(--tint);color:var(--accent);font:700 10px/1 var(--body)}
+#history .historyClub .score-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#history [data-stat] .historyClub .score-avatar{width:17px;height:17px;font-size:8px}
+@media(max-width:650px){
+ #history .historyClub{gap:5px}
+ #history .historyClub .score-avatar{width:20px;height:20px;font-size:8px}
+}
+</style>
+</head>
 <body class="league">
 <div class="wrap">
   <header class="mast">
@@ -5289,7 +5304,7 @@ function showHistoryPanel(id){
   }
   function drawChampions(D){
     const slots=anchorOwners(),rows=eraData(D).filter(r=>inEra(r.year));
-    const name=r=>r?historicalLink(slots.get(r.id)||r.id,r.name||eraAlias[r.id]||'Unknown'):'—';
+    const name=r=>r?historyClub(slots.get(r.id)||r.id,r.name||eraAlias[r.id]||'Unknown',true):'—';
     $('hist-champions').innerHTML='<h3 class="sub">Championship games</h3>'+([...new Set(rows.map(r=>r.year))].sort((a,b)=>b-a).map(y=>{
       const finish=n=>rows.find(r=>r.year===y&&r.rank===n);
       return finish(1)?'<div class="finalRow"><b>'+y+'</b><div><small>Champion</small>'+name(finish(1))+'</div><div><small>Runner-up</small>'+name(finish(2))+'</div></div>':'';
@@ -5655,7 +5670,9 @@ function showHistoryPanel(id){
     return {models,teams,year,w,n:liveN,nonPlayoff:6,games:Object.values(games),at:Date.now()};
   }
   function teamAvatar(id) {
-    var t=S.T[id], name=tname(id);
+    return avatarMarkup(S.T[id],tname(id));
+  }
+  function avatarMarkup(t,name){
     var initials=name.trim().split(/\s+/).slice(0,2).map(function(word){return Array.from(word)[0]||'';}).join('').toUpperCase();
     var sources=[];
     [t&&t.teamAvatar,t&&t.avatar].forEach(function(value){
@@ -6086,6 +6103,17 @@ function showHistoryPanel(id){
   window.addEventListener('resize',fitCutLine);
   function franchiseLink(id){
     return '<button type="button" class="ap-franchise" data-team-jump="'+Number(id)+'">'+esc(tname(id))+'</button>';
+  }
+  function historyClub(owner,name,link=false,detail=''){
+    const current=S.rosters.find(r=>r.owner_id===owner);
+    let avatar;
+    if(current)avatar=teamAvatar(current.roster_id);
+    else {
+      const user=HISTORY.map(h=>h.users.find(u=>u.user_id===owner)).find(u=>u?.metadata?.avatar||u?.avatar);
+      avatar=avatarMarkup({teamAvatar:user?.metadata?.avatar,avatar:user?.avatar},name);
+    }
+    const label=link&&current?franchiseLink(current.roster_id):esc(name);
+    return '<span class="historyClub">'+avatar+'<span>'+label+detail+'</span></span>';
   }
   function historicalLink(owner,name){
     var team=S.rosters.find(function(r){return r.owner_id===owner;});
@@ -6676,7 +6704,7 @@ function showHistoryPanel(id){
     return record ? record.slice(0, record[2] ? 3 : 2).join('–') : '—';
   }
 
-  function headToHeadMatrix(ids, records, teamName, matchupButton) {
+  function headToHeadMatrix(ids, records, teamName, matchupButton, rowLabel) {
     var headers = ids.map(function(id) {
       var name = teamName(id), words = name.trim().split(/\s+/);
       var label = words.length === 1 ? name.slice(0,5) : words.filter(function(word){return !/^(and|ft[.]?)$/i.test(word);}).map(function(word){return word[0];}).join('').slice(0,5);
@@ -6690,7 +6718,7 @@ function showHistoryPanel(id){
         return '<td class="'+tone+'" title="'+esc(teamName(id)+' vs '+teamName(other))+'">' +
           (id === other ? '' : matchupButton ? matchupButton(id, other, record) : label) + '</td>';
       });
-      return '<tr><th scope="row">'+esc(teamName(id))+'</th>'+cells.join('')+'</tr>';
+      return '<tr><th scope="row">'+(rowLabel?rowLabel(id):esc(teamName(id)))+'</th>'+cells.join('')+'</tr>';
     });
     return '<thead><tr><th scope="col">Team</th>' + headers.join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody>';
@@ -9257,7 +9285,7 @@ function showHistoryPanel(id){
     $('bestRows').innerHTML=rows.sort(compare).map((r,i)=>{
       if(!i||compare(rows[i-1],r))rank=i+1;
       const cell=(label,value)=>'<td class="num" data-label="'+label+'">'+value+'</td>';
-      return '<tr><td class="tn">#'+rank+' · '+historicalLink(r.id,F[r.id].name)+(r.champ?' <span class="finalist winner">Champion</span>':r.runner?' <span class="finalist">Runner-up</span>':'')+'</td>'+
+      return '<tr><td class="tn">#'+rank+' · '+historyClub(r.id,F[r.id].name,true)+(r.champ?' <span class="finalist winner">Champion</span>':r.runner?' <span class="finalist">Runner-up</span>':'')+'</td>'+
         cell('Season',esc(String(r.year)))+cell('W–L–T',r.record)+cell('Score',f2(r.score))+cell('Playoff wins',r.playoff)+
         cell('All-play',r.ap)+cell('All-play %',f1(r.rate*100)+'%')+cell('PF / game',f2(r.avg))+cell('PF',f2(r.pf))+'</tr>';
     }).join('');
@@ -9327,7 +9355,8 @@ function showHistoryPanel(id){
       const years=[...new Set(pool.map(r=>r.year))].sort((a,b)=>b-a);
       const pct=x=>f1(100*x)+'%',fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
       const rec=(w,l,t)=>w+'–'+l+(t?'–'+t:'');
-      const cols=[['name','Franchise',x=>esc(x.name)+(mode!=='dynasty'&&eraAlias[x.id]?'<small>'+esc(eraAlias[x.id])+'</small>':'')],['years','Seasons'],['w','W–L–T',x=>rec(x.w,x.l,x.t)],['pct','Win %',x=>pct(x.pct)],['titles','Titles'],['finals','Finals'],['podium','Top 3'],['aw','All-play',x=>rec(x.aw,x.al,x.at)],['ap','All-play %',x=>pct(x.ap)],['pf','PF',x=>fmt(x.pf)],['pa','PA',x=>fmt(x.pa)],['ppg','PF / game',x=>fmt(x.ppg)]];
+      const owners=anchorOwners(),club=(x,detail)=>historyClub(owners.get(x.id)||x.id,x.name,false,detail);
+      const cols=[['name','Franchise',x=>club(x,mode!=='dynasty'&&eraAlias[x.id]?'<small>'+esc(eraAlias[x.id])+'</small>':'')],['years','Seasons'],['w','W–L–T',x=>rec(x.w,x.l,x.t)],['pct','Win %',x=>pct(x.pct)],['titles','Titles'],['finals','Finals'],['podium','Top 3'],['aw','All-play',x=>rec(x.aw,x.al,x.at)],['ap','All-play %',x=>pct(x.ap)],['pf','PF',x=>fmt(x.pf)],['pa','PA',x=>fmt(x.pa)],['ppg','PF / game',x=>fmt(x.ppg)]];
       const preference='history-table-'+mode;
       const [yr,sort,dir]=(store.get(preference)||'').split(':');
       if(years.includes(+yr))state.year=+yr;
@@ -9338,7 +9367,7 @@ function showHistoryPanel(id){
         const teams=eraTotals(rows),k=state.key;
         teams.sort((a,b)=>state.dir*(k==='name'?a.name.localeCompare(b.name):a[k]-b[k])||b.pct-a.pct||b.pf-a.pf);
         const year=state.year||years.at(-1)+'–'+years[0];
-        const leader=(key,label,format)=>{const best=Math.max(...teams.map(t=>t[key]));return '<div><small>'+label+'</small><strong>'+teams.filter(x=>x[key]===best).map(x=>esc(x.name)).join(' / ')+'</strong>'+format(best)+'</div>'};
+        const leader=(key,label,format)=>{const best=Math.max(...teams.map(t=>t[key]));return '<div><small>'+label+'</small><strong>'+teams.filter(x=>x[key]===best).map(x=>club(x)).join(' / ')+'</strong>'+format(best)+'</div>'};
         const source='<a href="https://leaguelegacy.io/leagues/ap-fantasy-football/history" target="_blank" rel="noopener">League Legacy</a>';
         const h=mode==='redraft'?'ESPN via '+source:mode==='dynasty'?'Sleeper · completed regular-season weeks':'ESPN via '+source+' through 2022 · Sleeper from 2023';
         const scroll=root.querySelector('.eraScroll')?.scrollLeft||0;
@@ -9348,7 +9377,7 @@ function showHistoryPanel(id){
           '<div class="eraScroll" tabindex="0"><table><thead><tr>'+cols.map(([key,label])=>'<th aria-sort="'+(key===k?(state.dir>0?'ascending':'descending'):'none')+'"><button type="button" data-era-sort="'+key+'">'+label+(key===k?(state.dir>0?' ↑':' ↓'):' ↕')+'</button></th>').join('')+'</tr></thead><tbody>'+
           teams.map(x=>'<tr>'+cols.map(([key,,fn])=>'<td>'+(fn?fn(x):x[key])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
           '<p class="note">Regular-season records and scoring only. Ties count half toward percentages. Finals and top-three finishes include championships.'+(mode!=='dynasty'?' Smaller names show League Legacy aliases. Scoring rules changed between eras.':'')+'</p>'+
-          '<h3>Season podiums</h3><div class="eraScroll"><table><thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th>Third</th></tr></thead><tbody>'+years.filter(y=>!state.year||state.year===y).map(y=>'<tr><td>'+y+'</td>'+[1,2,3].map(p=>{const r=rows.find(v=>v.year===y&&v.rank===p);return '<td>'+(r?esc(teams.find(x=>x.id===r.id).name):'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
+          '<h3>Season podiums</h3><div class="eraScroll"><table><thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th>Third</th></tr></thead><tbody>'+years.filter(y=>!state.year||state.year===y).map(y=>'<tr><td>'+y+'</td>'+[1,2,3].map(p=>{const r=rows.find(v=>v.year===y&&v.rank===p);return '<td>'+(r?club(teams.find(x=>x.id===r.id)):'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>';
         root.querySelector('.eraScroll').scrollLeft=scroll;
         root.querySelector('select').onchange=e=>{state.year=+e.target.value;draw();root.querySelector('select').focus({preventScroll:true})};
         root.querySelectorAll('[data-era-sort]').forEach(b=>b.onclick=()=>{const key=b.dataset.eraSort;state.dir=k===key?-state.dir:key==='name'?1:-1;state.key=key;draw();root.querySelector('[data-era-sort="'+key+'"]').focus({preventScroll:true})});
@@ -9457,7 +9486,7 @@ function showHistoryPanel(id){
       let rank=1;
       const entries=rows.map((r,i)=>{
         if(i&&r.value!==rows[i-1].value)rank=i+1;
-        return '<li><span class="rbRank" data-rank="'+rank+'">'+rank+'</span><div>'+historicalLink(r.owner,r.name)+'<small>'+esc(String(r.detail))+'</small></div><b>'+esc(format(r.value))+'</b></li>';
+        return '<li><span class="rbRank" data-rank="'+rank+'">'+rank+'</span><div>'+historyClub(r.owner,r.name,true,'<small>'+esc(String(r.detail))+'</small>')+'</div><b>'+esc(format(r.value))+'</b></li>';
       }).join('');
       return '<div id="rbBoard" aria-live="polite"><div class="rbTitle">'+esc(label)+'<span>'+(Number.isFinite(since)?'Since '+since+' · ':'')+'Top 5</span></div><ol>'+entries+'</ol></div>';
     }
@@ -9472,7 +9501,7 @@ function showHistoryPanel(id){
         '<div class="rbGrid"><div class="rbList">'+(list.map((r,i)=>{
           const first=r.rows[0],on=i===selected;
           const tied=r.rows.filter(x=>x.value===first.value).length>1;
-          return '<button type="button" data-stat="'+i+'" aria-pressed="'+on+'"><span>'+esc(r.label)+'<small>'+esc(first.name)+(tied?' · Tied':'')+'</small></span><b>'+esc(r.format(first.value))+'</b></button>'+
+          return '<button type="button" data-stat="'+i+'" aria-pressed="'+on+'"><span>'+esc(r.label)+'<small>'+historyClub(first.owner,first.name)+(tied?' · Tied':'')+'</small></span><b>'+esc(r.format(first.value))+'</b></button>'+
             (on?board(r):'');
         }).join('')||'<p>Waiting for complete results.</p>')+'</div></div><div class="rbNote">'+esc(notes[group])+'</div>';
     }
@@ -9677,9 +9706,9 @@ function showHistoryPanel(id){
       var label=teamName(a)+' vs '+teamName(b)+' · '+(record?formatH2HRecord(record):'No recorded meetings');
       return '<button type="button" class="h2h-matchup" data-series-team="'+esc(a)+'" data-series-opponent="'+esc(b)+
         '" aria-controls="h2hResult" aria-label="'+esc(label)+'" aria-pressed="'+(historySeries[0]===a&&historySeries[1]===b)+'">'+
-        (showName?'<span>'+esc(teamName(b))+'</span><strong>'+formatH2HRecord(record)+'</strong>':formatH2HRecord(record))+'</button>';
+        (showName?'<span>'+historyClub(b,teamName(b))+'</span><strong>'+formatH2HRecord(record)+'</strong>':formatH2HRecord(record))+'</button>';
     }
-    $('historyH2HMatrix').innerHTML=headToHeadMatrix(ids,records,teamName,matchupButton);
+    $('historyH2HMatrix').innerHTML=headToHeadMatrix(ids,records,teamName,matchupButton,id=>historyClub(id,teamName(id)));
     var select=$('historyH2HTeam'), previous=select.value;
     select.innerHTML=ids.map(function(id){return '<option value="'+esc(id)+'">'+esc(teamName(id))+'</option>';}).join('');
     var roster=S.rosters&&S.rosters.find(function(r){return r.roster_id===myTeam();});
@@ -9734,7 +9763,7 @@ function showHistoryPanel(id){
     }).join('');
     var result=$('h2hResult');
     result.hidden=false;
-    result.innerHTML='<div class="h2h-panel"><h4 id="h2hSeriesHeading" tabindex="-1">'+esc(nameA)+' vs '+esc(nameB)+'</h4>'+
+    result.innerHTML='<div class="h2h-panel"><h4 id="h2hSeriesHeading" tabindex="-1">'+historyClub(a,nameA)+' vs '+historyClub(b,nameB)+'</h4>'+
       '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('Series record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
       '<div><h4 style="font-size:19px;margin:0 0 12px">Every recorded meeting</h4><div class="scroll h2h-list"><table><thead><tr><th>Season</th><th>Week</th><th>Stage</th><th class="num">'+esc(nameA)+' – '+esc(nameB)+'</th><th>Result</th><th class="num">Margin</th></tr></thead><tbody>'+ (rows||'<tr><td colspan="6">No completed meetings found.</td></tr>')+'</tbody></table></div></div>'+
       '<p class="h2h-warning">'+eraLabel()+' · '+(hofMode==='redraft'?'ESPN via League Legacy':hofMode==='dynasty'?'Sleeper':'ESPN via League Legacy and Sleeper')+'. Includes playoff placement games. '+(D.partial?'Some results are missing.':'')+'</p></div>';
