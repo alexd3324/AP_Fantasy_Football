@@ -4605,6 +4605,13 @@ body[data-page=trades] #picks>.shead{display:none!important}
  #picks .tcCard .tcFoot>div{width:100%;justify-content:flex-start}
  #picks .tcCard .tcFoot>div .tcLink{padding:8px 0}
 }
+</style><style>
+#picks .tcFlips{margin:8px 0 12px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px;line-height:1.45}
+#picks .tcMove{margin:4px 0 10px}
+#picks #draftPaneTrades .tcMove small{margin:0 0 3px}
+#picks .tcFlips summary{color:var(--accent);font-size:13px;padding:6px 0}
+#picks .tcReturn{display:flex;gap:12px;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line)}
+#picks .tcReturn b{font-variant-numeric:tabular-nums}
 </style></head>
 <body class="league">
 <div class="wrap">
@@ -4941,7 +4948,7 @@ body[data-page=trades] #picks>.shead{display:none!important}
   <div class="tcNav" role="group" aria-label="Trade Center views"><button data-txview="overview">Overview</button><button data-txview="trades">Trade History</button><button data-txview="managers">Manager Rankings</button><button data-txview="paths">Pick History</button></div>
   <div id="txTotals"></div>
   <div id="tcTools"><button id="tcToggle" aria-controls="txFilters" aria-expanded="false">Search &amp; filters</button><span id="tcSelection"></span></div>
-  <div id="txFilters" data-fold="yes"><label>Search<input id="tradeSearch" type="search" placeholder="Player, team or 2025 1.07" aria-label="Search trades"></label>
+  <div id="txFilters" data-fold="yes"><label>Search<input id="tradeSearch" type="search" placeholder="Player, team or pick" aria-label="Search trades"></label>
     <label>Trade season<select id="tradeYearFilter"><option value="all">All seasons</option></select></label>
     <label>Franchise<select id="tradeTeamFilter"><option value="all">All franchises</option></select></label>
     <label>Assets<select id="txKind"><option value="all">All assets</option><option value="picks">With picks</option><option value="drafted">Picks used</option><option value="future">Future picks</option><option value="again">Traded again</option><option value="players">No picks</option><option value="faab">FAAB</option></select></label>
@@ -4950,7 +4957,7 @@ body[data-page=trades] #picks>.shead{display:none!important}
   <p class="txNote" id="tradeTrackerStatus" role="status"></p>
   <div id="tradeTrackerList"></div><div class="trade-load-actions"><button type="button" id="tradeShowMore" hidden>Show 20 more</button></div>
   <div class="tcNotes"><div id="tcCuts"></div>  <details class="txNote"><summary>How hindsight grades work</summary>
-<p>Every trade counts today. Early means fewer than eight completed weeks. Open picks means there is still draft capital in a return. Other trades become mature after 17 weeks. These labels describe the original deal’s age and can change as returns develop.</p>
+<p>Every trade counts today. Trade History search includes later returns. A flipped pick shows the player eventually drafted for context. The grade follows what the seller got back. Future slots shown by Max PF use the non-playoff order after Week 14 and do not affect the round estimate. Early means fewer than eight completed weeks. Open picks means there is still draft capital in a return. Other trades become mature after 17 weeks. These labels describe the original deal’s age and can change as returns develop.</p>
 <p>We add actual AP starter points above the season’s replacement average at QB32, RB52, WR54, TE23, K18 or IDP54. Below-average starts subtract value. Each start counts once per tree. The regular season earns up to 45 points, championship-bracket games before the final 15 and the final 5. Retained value earns up to 35. We multiply each weight by tanh(total ÷ scale), using 100, 20, 10 and 5,000 respectively to limit outliers.</p>
 <p>Flips pass credit to later acquisitions even with no starts. Each player’s share of a package uses its current value plus 50 value units per positive net starter point above replacement after the flip across all teams, with a 50-unit floor. For packages, undrafted rookie picks use their round average discounted from the trade season’s upcoming draft. Startup picks use the eventual player. Once selected, a player earns credit only for the team that drafted him until his next move. The factor maps 100 points to 5,000 market units. Shares multiply through successive deals. A release ends the branch. Separate trade reports can overlap, so manager totals are grade margins, not unique points.</p>
 <p>We use Stats Guy Fantasy superflex values with a Dec 15, 2026 fallback. Unquoted players use an estimate of 10 times 2026 starter surplus, minimum 50. Future picks use the average current player value of our 2024–26 selections in that round, discounted 10% per year after 2027. FAAB is shown and unscored. Cash-only returns therefore have no graded value. These estimates are assumptions, not historical prices.</p>
@@ -9780,7 +9787,7 @@ function showHistoryPanel(id){
   const dealDate=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'});
   const pickID=p=>p.slice(0,3).join('-');
   const pickLabel=(round,n)=>round+'.'+String((n-1)%12+1).padStart(2,'0');
-  const pickTitle=k=>{const [y,r,id]=k.split('-'),d=ledger.draft[k];return y+' '+(d?pickLabel(r,d[0]):'R'+r)+' · '+dealName(id)};
+  const pickTitle=k=>{const [y,r,id]=k.split('-'),d=ledger.draft[k];return y+' '+(d?pickLabel(r,d[0]):tcSlot(y,r,id))+' · '+dealName(id)};
   const dealLink=(id,text)=>'<button type="button" class="txLink" data-deal="'+esc(id)+'">'+esc(text)+'</button>';
   const pathLink=(k,text)=>'<button type="button" class="txLink" data-route="'+esc(k)+'">'+esc(text)+'</button>';
   function txIndex(){
@@ -9853,6 +9860,7 @@ function showHistoryPanel(id){
       fields.push(pickTitle(k),p[0]+' R'+p[1],p[0]+' round '+p[1],d?dealPlayer(d[2]):'future');
     }
     if(t[6].length)fields.push('FAAB');
+    for(const s of reports.get(t[0])?.sides||[])for(const {n} of s.tree.slice(1))fields.push(tcSummary({t:n.t},s.id));
     return fields.join(' ').toLowerCase();
   }
   let reports=new Map(),rcCuts=[];
@@ -9928,7 +9936,7 @@ function showHistoryPanel(id){
       for(const p of s.picks){
         if(p.gap)node.gap=true;
         const future=!p.next&&!p.selection?pickPrice(p.year,p.r):0;
-        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':' · estimated'),p.next||p.selection?.next,p.next?p.k:'p'+p.selection?.pid,future);
+        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':' · estimated'),p.next||p.selection?.next,p.selection?'p'+p.selection.pid:p.k,future);
       }
       steps.set(key(t,id),node);
     }
@@ -9970,10 +9978,39 @@ function showHistoryPanel(id){
       s.grade=r.mutual?'A':(s.edge>=0?['A+','A','A−','B','C']:['F','F','D','D+','C'])[tier];
     }
   }
+  function tcSlot(y,r,id){
+    if(+y!==Number(S.league?.season)+1||!S.proj?.length||S.lastScored<14)return 'R'+r;
+    const i=S.proj.indexOf(+id);
+    return i>=0&&i<S.proj.length-(S.league.settings?.playoff_teams||6)?pickLabel(r,i+1)+' by Max PF':'R'+r;
+  }
+  function tcFlipSummary(s){
+    if(s.tree.length<2)return '';
+    const held=[],moves=[];
+    for(const {n,share} of s.tree){
+      for(const a of n.items){
+        if(a.next||!a.mv)continue;
+        const pid=a.asset.startsWith('p')?a.asset.slice(1):null;
+        const label=pid?dealPlayer(pid):pickTitle(a.asset);
+        held.push('<div class="tcReturn"><span>'+esc(label)+(share<.99999?' <small>'+f1(share*100)+'% credit</small>':'')+'</span><b>'+Math.round(a.mv*share).toLocaleString()+'</b></div>');
+      }
+    }
+    for(const {n,share} of s.tree.slice(1)){
+      const sent=s.tree.flatMap(v=>v.n.items.filter(a=>a.next===n.t).map(a=>{
+        if(a.asset.startsWith('p'))return dealPlayer(a.asset.slice(1));
+        const [year,r,id]=a.asset.split('-'),d=ledger.draft[a.asset];
+        return year+' '+(d?pickLabel(r,d[0])+' (later '+dealPlayer(d[2])+')':tcSlot(year,r,id)+' via '+dealName(id));
+      }));
+      const credit=share<.99999?' · '+f1(share*100)+'% credit':'';
+      moves.push('<div class="tcMove">'+dealLink(n.t[0],dealDate(n.t[2])+' · '+dealName(n.t[3].find(id=>id!==s.id))+credit+' ›')+'<small>'+(share<.99999?'Packaged ':'Traded ')+esc(sent.join(' + '))+'</small><b>↳ '+esc(tcSummary({t:n.t},s.id))+'</b></div>');
+    }
+    return '<div class="tcFlips"><b>How the return changed</b>'+moves[0]+(moves.length>1?'<details><summary>Show '+(moves.length-1)+' more trade'+(moves.length>2?'s':'')+' ⌄</summary>'+moves.slice(1).join('')+'</details>':'')+
+      (held.length?'<small>Still held · credited value</small>'+held.slice(0,3).join('')+(held.length>3?'<details><summary>Show '+(held.length-3)+' more assets ⌄</summary>'+held.slice(3).join('')+'</details>':''):'<small>No retained assets</small>')+
+      (s.future?'<small>Future picks use estimated round values.</small>':'')+'</div>';
+  }
   function reportDetail(r){
     return '<section class="rcBox"><div class="txTop"><b>Hindsight grades</b><small>'+r.maturity+' · '+r.age+' weeks · '+f1(r.gap)+' point gap</small></div><div class="txGrid">'+r.sides.map(s=>
       '<div><div class="rcHead"><strong>'+s.grade+'</strong><div><b>'+esc(dealName(s.id))+'</b><small>'+s.result+' · '+reportNum(s.edge)+'</small></div></div>'+
-      [['Regular season',s.direct+s.flip],['Retained value',s.mv],['Playoffs',s.po],['Championship',s.final]].map(([k,v],i)=>'<div class="rcStat"><span>'+k+'<small>'+(i===1?Math.round(v).toLocaleString()+' value'+(s.future?' incl. '+Math.round(s.future).toLocaleString()+' in picks':''):reportNum(v)+' above replacement')+'</small></span><b>'+reportNum(s.parts[i])+' / '+[45,35,15,5][i]+'</b></div>').join('')+
+      tcFlipSummary(s)+[['Regular season',s.direct+s.flip],['Retained value',s.mv],['Playoffs',s.po],['Championship',s.final]].map(([k,v],i)=>'<div class="rcStat"><span>'+k+'<small>'+(i===1?Math.round(v).toLocaleString()+' value'+(s.future?' incl. '+Math.round(s.future).toLocaleString()+' in picks':''):reportNum(v)+' above replacement')+'</small></span><b>'+reportNum(s.parts[i])+' / '+[45,35,15,5][i]+'</b></div>').join('')+
       '<div class="rcStat"><b>Grade points</b><b>'+f1(s.score)+'</b></div><small>Regular season · '+reportNum(s.direct)+' direct · '+reportNum(s.flip)+' from flips</small>'+
       (s.proxy?'<small>Includes estimated player values</small>':'')+(s.faab?'<small>FAAB excluded from this tree</small>':'')+
       '</div>').join('')+'</div></section>';
@@ -9987,7 +10024,8 @@ function showHistoryPanel(id){
   const tcHeading=(name,link='')=>'<div class="tcHeading"><strong>'+name+'</strong>'+link+'</div>';
   const tcStat=(label,n)=>'<div><small>'+label+'</small><strong>'+n+'</strong></div>';
   const tcSummary=(r,id)=>[...r.t[4].filter(a=>a[2]===id).map(a=>dealPlayer(a[0])),...r.t[5].filter(p=>p[4]===id).map(p=>{
-    const d=ledger.draft[pickID(p)];return p[0]+' '+(d?pickLabel(p[1],d[0])+' → '+dealPlayer(d[2]):'R'+p[1]+' ('+dealName(p[2])+')')
+    const k=pickID(p),d=ledger.draft[k],m=routes.get(k),flipped=m?.at(-1)?.t[0]!==r.t[0];
+    return p[0]+' '+(d?pickLabel(p[1],d[0])+(flipped?' (flipped · later '+dealPlayer(d[2])+')':' → '+dealPlayer(d[2])):tcSlot(...p)+' ('+dealName(p[2])+(flipped?' · flipped':'')+')')
   }),...r.t[6].filter(a=>a[1]===id).map(a=>'$'+a[2]+' FAAB')].join(' · ')||'No incoming assets';
   const tcOther=(r,id)=>r.sides.find(x=>x.id!==id)?.id;
   function tcRank(list){
@@ -10066,11 +10104,17 @@ function showHistoryPanel(id){
   function txRender(){
     const area=$('tradeTrackerList'),y=$('tradeYearFilter'),club=$('tradeTeamFilter'),q=$('tradeSearch').value.trim().toLowerCase(),kind=$('txKind').value;
     const opened=[...area.querySelectorAll('details[open]')].map(el=>el.querySelector('summary')?.textContent);
+    const market=draftRankMarket();reportBuild(market);
     const matches=dealOrder.slice().reverse().filter(t=>(y.value==='all'||+y.value===t[1])&&(club.value==='all'||t[3].includes(+club.value))&&(!q||txSearch(t).includes(q))&&
       (kind==='all'||kind==='players'&&!t[5].length||kind==='faab'&&t[6].length||t[5].some(p=>kind==='picks'||kind==='future'&&!ledger.draft[pickID(p)]||kind==='drafted'&&ledger.draft[pickID(p)]||kind==='again'&&routes.get(pickID(p)).length>1)));
-    const market=draftRankMarket(),done=[...routes.keys()].filter(k=>ledger.draft[k]).length;
+    const done=[...routes.keys()].filter(k=>ledger.draft[k]).length;
     $('txSync').textContent=dealState;
-    reportBuild(market);
+    if(typeof location!=='undefined'&&location.hash==='#trades'){
+      const url=new URL(location.href);
+      if(deals.has(dealFocus))url.searchParams.set('deal',dealFocus);else url.searchParams.delete('deal');
+      if(url.href!==location.href)history.replaceState(history.state,'',url.href);
+    }
+
     let html='',n=matches.length;
     const list=[...reports.values()].reverse(),groups=tcRank(list),isPaths=dealView==='paths',home=dealView==='overview',mgr=dealView==='managers';
     $('txTotals').hidden=!!dealFocus||(!isPaths&&!home);
@@ -10157,6 +10201,10 @@ function showHistoryPanel(id){
   }
   const txStack=[];
   if(dealView==='trades')$('tcSort').value='best';
+  if(typeof location!=='undefined'&&location.hash==='#trades'){
+    const linked=new URLSearchParams(location.search).get('deal');
+    if(deals.has(linked)){dealFocus=linked;dealView='trades'}
+  }
   function txShow(k){
     if(k===dealFocus)return;
     txStack.push([dealFocus,window.scrollY]);dealFocus=k;txRender();
