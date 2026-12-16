@@ -4612,7 +4612,34 @@ body[data-page=trades] #picks>.shead{display:none!important}
 #picks .tcFlips summary{color:var(--accent);font-size:13px;padding:6px 0}
 #picks .tcReturn{display:flex;gap:12px;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line)}
 #picks .tcReturn b{font-variant-numeric:tabular-nums}
-</style></head>
+</style><style>#picks .dxFold,#health .dxFold,#health .dxHorizon{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:12px 0;min-width:0;overflow:hidden}
+#picks .dxFold summary,#health .dxFold summary{padding:13px 14px;cursor:pointer;color:var(--fg);font:650 14px/1.4 var(--body);list-style:none}
+#picks .dxFold summary:after,#health .dxFold summary:after{float:right;content:'+';color:var(--accent)}
+#picks .dxFold[open]>summary:after,#picks .dxClass[open]>summary:after,#health .dxFold[open]>summary:after{content:'−'}
+#picks .dxFold p,#health .dxFold p{margin:4px 14px 12px;font-size:13px;line-height:1.55;color:var(--muted)}
+.dxTable>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 14px;align-items:center;border-top:1px solid var(--line);font:550 14px/1.4 var(--body);font-variant-numeric:tabular-nums}
+.dxTable>div:first-child,.dxClass>summary{background:var(--soft)}
+.dxTable>div>*:not(:first-child){text-align:right}
+.dxDraft>div{grid-template-columns:48px minmax(0,1fr) 54px 62px}
+.dxDraft>div>*:nth-child(2){text-align:left}
+.dxTable small,#health .dxHorizon small{display:block;color:var(--muted);font:500 12px/1.4 var(--body)}
+#health .dxHorizon{padding:16px}
+.dxTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dxCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.dxCards>div{padding:12px;background:var(--soft);border-radius:8px}
+.dxCards strong{font:750 24px/1.6 var(--body)}
+.dxTrack{position:relative;height:5px;background:var(--line);margin:3px 0 10px;border-radius:8px}
+.dxTrack i{display:block;height:100%;background:var(--accent);border-radius:8px}
+.dxTrack:after{position:absolute;content:'';top:-2px;left:50%;height:9px;width:2px;background:var(--fg)}
+.dxLeague>div{grid-template-columns:minmax(0,1fr) repeat(3,16%)}
+.dxCurrent{color:var(--accent);background:var(--soft)}
+#health .dxHorizon>p{font:500 14px/1.55 var(--body);margin:5px 0}
+@media(max-width:600px){
+#health .dxHorizon{padding:10px}.dxCards{gap:5px}.dxCards>div{padding:9px 6px}.dxCards strong{font-size:21px}
+.dxTable>div{font-size:12px;padding:9px 7px;gap:4px;overflow-wrap:anywhere}
+.dxDraft>div{grid-template-columns:35px minmax(0,1fr) 34px 44px}
+}
+</style><style>#picks .dxPace{display:flex;align-items:center;gap:8px;font:600 14px var(--body);color:var(--fg);margin-top:14px;cursor:pointer}#picks .dxPace input{width:17px;height:17px;accent-color:var(--accent)}#picks #dxPaceInfo[hidden]{display:none}</style></head>
 <body class="league">
 <div class="wrap">
   <header class="mast">
@@ -4956,11 +4983,11 @@ body[data-page=trades] #picks>.shead{display:none!important}
     <button id="txClear">Reset</button></div>
   <p class="txNote" id="tradeTrackerStatus" role="status"></p>
   <div id="tradeTrackerList"></div><div class="trade-load-actions"><button type="button" id="tradeShowMore" hidden>Show 20 more</button></div>
-  <div class="tcNotes"><div id="tcCuts"></div>  <details class="txNote"><summary>How hindsight grades work</summary>
-<p>Every trade counts today. Trade History search includes later returns. A flipped pick shows the player eventually drafted for context. The grade follows what the seller got back. Future slots shown by Max PF use the non-playoff order after Week 14 and do not affect the round estimate. Early means fewer than eight completed weeks. Open picks means there is still draft capital in a return. Other trades become mature after 17 weeks. These labels describe the original deal’s age and can change as returns develop.</p>
+  <div id="dxPrices"></div><div class="tcNotes"><div id="tcCuts"></div>  <details class="txNote"><summary>How hindsight grades work</summary>
+<p>Every trade counts today. Trade History search includes later returns. A flipped pick shows the player eventually drafted for context. The grade follows what the seller got back. After Week 14 the non-playoff Max PF order sets the first six slot estimates. Playoff picks use weighted simulated finishes when available, otherwise the average of slots 7–12. Early means fewer than eight completed weeks. Open picks means there is still draft capital in a return. Other trades become mature after 17 weeks. These labels describe the original deal’s age and can change as returns develop.</p>
 <p>We add actual AP starter points above the season’s replacement average at QB32, RB52, WR54, TE23, K18 or IDP54. Below-average starts subtract value. Each start counts once per tree. The regular season earns up to 45 points, championship-bracket games before the final 15 and the final 5. Retained value earns up to 35. We multiply each weight by tanh(total ÷ scale), using 100, 20, 10 and 5,000 respectively to limit outliers.</p>
 <p>Flips pass credit to later acquisitions even with no starts. Each player’s share of a package uses its current value plus 50 value units per positive net starter point above replacement after the flip across all teams, with a 50-unit floor. For packages, undrafted rookie picks use their round average discounted from the trade season’s upcoming draft. Startup picks use the eventual player. Once selected, a player earns credit only for the team that drafted him until his next move. The factor maps 100 points to 5,000 market units. Shares multiply through successive deals. A release ends the branch. Separate trade reports can overlap, so manager totals are grade margins, not unique points.</p>
-<p>We use Stats Guy Fantasy superflex values with a Dec 15, 2026 fallback. Unquoted players use an estimate of 10 times 2026 starter surplus, minimum 50. Future picks use the average current player value of our 2024–26 selections in that round, discounted 10% per year after 2027. FAAB is shown and unscored. Cash-only returns therefore have no graded value. These estimates are assumptions, not historical prices.</p>
+<p>We use Stats Guy Fantasy superflex values with a Dec 15, 2026 fallback. Unquoted players use an estimate of 10 times 2026 starter surplus, minimum 50. We smooth current 2024–26 rookie values across neighboring slots, enforce decreasing prices and blend 40% of a fitted exponential trend. Unknown later classes use round means with a 10% annual discount. Historical packages still use round estimates for undrafted picks. FAAB is shown and unscored. Cash-only returns therefore have no graded value. These estimates are assumptions, not historical prices.</p>
 <p>Margins under 5 are even. Both teams earn A for a win-win when both score at least 20 and have positive net production in an even trade. The top 2.5%, 10% and 25% of absolute league margins set the generational fleece, fleece and clear win cutoffs. Other wins are slight. The losing side gets the corresponding loss. Filters never move these cutoffs. Manager win rates include even deals in the denominator.</p></details>
   <details class="txNote"><summary>How trade returns work</summary><p>Each card shows what each franchise received. Open it for actual lineup points and starts while it held those players. Credit ends at a trade or release. A pick earns points only for the team that kept it and drafted the player. Follow later deals to see what the other holders got. These totals favor older trades and measure lineup use, not a final winner.</p><p>Original franchise, year and round identify a pick. We check draft slot and final owner, including the 2023 startup. Pick history includes repeated moves and later player trades. FAAB stays separate. Player values are today’s Stats Guy Fantasy superflex quotes when available. The 2023–26 archive includes recorded starters through Week 14 of 2026. Later weeks use the first kickoff as the weekly cutoff. Missing player times use that same cutoff.</p></details>
 </div>
@@ -4986,7 +5013,7 @@ body[data-page=trades] #picks>.shead{display:none!important}
  </div>
 </div><h3 class="sub">Draft capital power rankings</h3><div class="scroll"><table><thead><tr><th><button class="table-sort" data-cap-sort="rank">Rank <span class="sort-arrow"></span></button></th><th><button class="table-sort" data-cap-sort="name">Team <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="score">Capital score <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="count">Picks <span class="sort-arrow"></span></button></th><th class="num"><button class="table-sort" data-cap-sort="firsts">Firsts <span class="sort-arrow"></span></button></th></tr></thead><tbody id="capitalRows"></tbody></table></div><h3 class="sub">Future pick ownership</h3><div class="scroll"><table><thead><tr><th>Franchise</th><th>2027</th><th>2028</th><th>2029</th></tr></thead><tbody id="capitalByYear"></tbody></table></div><details class="draft-sub-accordion future-methodology"><summary>ⓘ How draft capital is calculated</summary><div class="future-methodology-content"><p>Capital score weights rounds 1–4 at 100, 45, 20 and 8 points, discounted for later years. Only the upcoming draft uses projected pick slots; future years are valued by round, without speculative positions.</p><p id="pickNote"></p><p>Upcoming draft: non-playoff picks are projected from reverse Max PF. Playoff slots require final bracket placement. Future drafts show the round and original franchise, not speculative pick numbers.</p></div></details><details class="draft-sub-accordion"><summary>🗓️ Projected future draft board</summary><div style="padding:0 18px 18px"><div class="board" id="pickBoard"></div><p class="legend">Non-playoff draft slots are projected from reverse Max PF. Playoff-team slots are provisional until postseason results are final. A green “from” label marks a traded pick.</p></div></details></div></details>
     <details class="draft-main-accordion draft-primary" id="historicalDraftPanel"><summary><span>📚 Rookie drafts &amp; franchise drafting rankings</span><small>Browse boards, compare draft classes, and evaluate managers</small></summary><div class="draft-main-inner">
-      <details class="draft-sub-accordion" id="draftFranchiseFold"><summary>🏆 Who drafts best? · Rookie draft rankings</summary><div class="draft-ranking-content"><div class="draft-history-controls"><label for="draftRankYear">Season</label><select id="draftRankYear"><option value="all">All years · Cumulative</option></select><label for="draftRankMode">Ranking</label><select id="draftRankMode"><option value="overall">Overall · slot and alternatives</option><option value="evaluator">Per-pick talent evaluation</option><option value="class">Total draft haul</option><option value="decision">Decision quality · vs next 5 picks</option></select><label for="draftRankPosition">Positions</label><select id="draftRankPosition"><option value="all">All positions · including IDP</option><option value="offense">Offense · QB / RB / WR / TE</option><option value="defense">Defense · DL / LB / DB</option></select><label for="draftRankBasis">Value basis</label><select id="draftRankBasis"><option value="production" selected>Production only · same for all positions</option><option value="blend">Production + market · offense only</option></select><button type="button" id="draftRankDetailsBtn" class="draft-method-button" aria-pressed="false">Show team stats</button></div><div id="draftRankBanner" role="note"></div><div id="draftRankReliability" role="note" style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:12px;line-height:1.5" hidden></div><div class="draft-rank-results-head"><strong>Franchise leaderboard</strong><span>Click a franchise to inspect its draft picks</span></div><div id="draftRankTable" class="scroll"></div><div id="draftRankDetail" class="draft-rank-detail" aria-live="polite"></div><div class="draft-rank-insights-label">Draft insights</div><div id="draftRankCards" class="draft-eval-highlights"></div><details class="draft-rank-data-fold"><summary>Data coverage &amp; evaluation notes</summary><div id="draftRankStatus" class="note" role="status">Loading historical selections…</div></details><details class="draft-minor-fold"><summary>How these rankings are calculated</summary><div class="draft-method"><p><strong>1 · Value each selection:</strong> For QB, RB, WR and TE, fantasy production percentile is converted to a nonlinear 0–100 production score and current Stats Guy Fantasy value to a separate 0–100 market score. With a market quote, the player score is 50% production and 50% market. Without a quote, the clearly labeled production-only score is used; a missing quote is not assumed to be zero. Players below the 50th production percentile get no production credit.</p><p><strong>2 · Include IDP fairly:</strong> Defensive players use the same position-relative production scoring, then receive a 0.40 player-value multiplier. This is a disclosed assumption, not an IDP market price.</p><p><strong>3 · Recalibrate pick cost:</strong> Within each historical draft, observed player scores form the reference distribution. Earlier slots carry a smoothly declining cost curve, blended with the observed class outcomes; late-round costs are never artificially flattened. Crucially, expected values and actual values now use <em>the same scale</em>. A complete draft therefore has approximately zero total surplus across all managers.</p><p><strong>4 · Rank franchises:</strong> Each pick contributes player value minus calibrated pick expectation. Best Draft Class adds these differences; Best Talent Evaluator averages with four neutral picks of sample-size shrinkage. Click any franchise to audit its contributions.</p><p><strong>Read carefully:</strong> Scores are <em>relative to the other selections in the same draft</em>, not a claim that a manager generated an absolute financial gain. The within-class benchmark is descriptive, not a historical success-probability model. Missing market values, incomplete historical scoring, and recent rookies make some comparisons provisional. Filtering positions preserves the original all-position baseline.</p></div></details></div></details>
+      <details class="draft-sub-accordion" id="draftFranchiseFold"><summary>🏆 Who drafts best? · Rookie draft rankings</summary><div class="draft-ranking-content"><div class="draft-history-controls"><label for="draftRankYear">Season</label><select id="draftRankYear"><option value="all">All years · Cumulative</option></select><label for="draftRankMode">Ranking</label><select id="draftRankMode"><option value="overall">Overall · slot and alternatives</option><option value="evaluator">Per-pick talent evaluation</option><option value="class">Total draft haul</option><option value="decision">Decision quality · all later picks</option></select><label for="draftRankPosition">Positions</label><select id="draftRankPosition"><option value="all">All positions · including IDP</option><option value="offense">Offense · QB / RB / WR / TE</option><option value="defense">Defense · DL / LB / DB</option></select><label for="draftRankBasis">Value basis</label><select id="draftRankBasis"><option value="production" selected>Production only · same for all positions</option><option value="blend">Production + market · offense only</option></select><button type="button" id="draftRankDetailsBtn" class="draft-method-button" aria-pressed="false">Show team stats</button></div><label class="dxPace"><input type="checkbox" id="dxPace"> Adjust for missed weeks</label><p id="dxPaceInfo" class="txNote" hidden>Moves the estimate toward per-game pace. To limit the effect of small samples, we add 12 weeks at the observed season rate. Missed weeks include byes and limited roles as well as injuries.</p><div id="dxRewind"></div><div id="draftRankBanner" role="note"></div><div id="draftRankReliability" role="note" style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:12px;line-height:1.5" hidden></div><div class="draft-rank-results-head"><strong>Franchise leaderboard</strong><span>Click a franchise to inspect its draft picks</span></div><div id="draftRankTable" class="scroll"></div><div id="draftRankDetail" class="draft-rank-detail" aria-live="polite"></div><div class="draft-rank-insights-label">Draft insights</div><div id="draftRankCards" class="draft-eval-highlights"></div><details class="draft-rank-data-fold"><summary>Data coverage &amp; evaluation notes</summary><div id="draftRankStatus" class="note" role="status">Loading historical selections…</div></details><details class="draft-minor-fold"><summary>How these rankings are calculated</summary><div class="draft-method"><p><strong>1 · Value each selection:</strong> For QB, RB, WR and TE, fantasy production percentile is converted to a nonlinear 0–100 production score and current Stats Guy Fantasy value to a separate 0–100 market score. With a market quote, the player score is 50% production and 50% market. Without a quote, the clearly labeled production-only score is used; a missing quote is not assumed to be zero. Players below the 50th production percentile get no production credit.</p><p><strong>2 · Include IDP fairly:</strong> Defensive players use the same position-relative production scoring, then receive a 0.40 player-value multiplier. This is a disclosed assumption, not an IDP market price.</p><p><strong>3 · Recalibrate pick cost:</strong> Within each historical draft, observed player scores form the reference distribution. Earlier slots carry a smoothly declining cost curve, blended with the observed class outcomes; late-round costs are never artificially flattened. Crucially, expected values and actual values now use <em>the same scale</em>. A complete draft therefore has approximately zero total surplus across all managers.</p><p><strong>4 · Rank franchises:</strong> Each pick contributes player value minus calibrated pick expectation. Best Draft Class adds these differences; Best Talent Evaluator averages with four neutral picks of sample-size shrinkage. Click any franchise to audit its contributions.</p><p><strong>Read carefully:</strong> Scores are <em>relative to the other selections in the same draft</em>, not a claim that a manager generated an absolute financial gain. The within-class benchmark is descriptive, not a historical success-probability model. Missing market values, incomplete historical scoring, and recent rookies make some comparisons provisional. Filtering positions preserves the original all-position baseline.</p></div></details></div></details>
 
       <div class="draft-history-controls"><label for="historicDraftYear">Draft year</label><select id="historicDraftYear"><option value="">Loading draft years…</option></select><label for="historicDraftId">Draft</label><select id="historicDraftId"><option value="">Select a year first</option></select></div>
       <p id="historicDraftStatus" class="note" role="status">Loading the league's linked draft history…</p>
@@ -7801,7 +7828,9 @@ function showHistoryPanel(id){
     const sorted=S.ids.slice().sort((a,b)=>result.models[a].slotSum-result.models[b].slotSum||tname(a).localeCompare(tname(b)));
     UPCOMING_PROJECTED_ORDER={year:result.year,ids:sorted.slice()};
     if(lastCapitalYears.length)renderCapital(lastCapitalYears,lastCapitalRounds);
+    const prior=pickSnapshot?.result;
     pickSnapshot={result,sorted};
+    if(prior!==result&&result.at&&document.body.dataset.page==='trades'&&dealLoaded)txRender();
     if(!pickSelected&&!pickFocus){const saved=myTeam()||Number(store.get('pv-choice-'+LEAGUE_ID));if(S.T[saved]){pickFocus=saved;$('pickTeam').value=String(saved);}}
     $('pickProjectionContent').hidden=false;
     $('pickProjectionYear').textContent=result.year+' rookie draft';
@@ -7911,6 +7940,56 @@ function showHistoryPanel(id){
     $("moreBtn").hidden = shown.length <= moveLimit;
   }
   let healthSelected=0,healthMarketTried=false;
+  function horizonModel(rows,priced,start,curve){
+    const specs={QB:[2,32,.08],RB:[3,26,.20],WR:[4,29,.13],TE:[1,30,.11]};
+    const roundMeans=[0,...Array.from({length:4},(_,k)=>draftMean(curve.slice(k*12,k*12+12)))];
+    for(const r of rows){
+      const slots=[];
+      for(let j=0;j<3;j++)for(let rd=1;rd<=4;rd++)for(const origin of S.ids){
+        if(+holder(start+j,rd,origin)!==r.id)continue;
+        const estimate=j?roundMeans[rd]:slotEstimate(curve,start,rd,origin).v;
+        slots.push({j,rd,estimate});
+      }
+      r.slotCap=slots.reduce((sum,x)=>sum+x.estimate*Math.pow(.9,x.j),0);
+      r.horizon=[1,2,3].map(year=>{
+        let depth=0,ratings=[];
+        for(const [pos,[count,peak,loss]] of Object.entries(specs)){
+          const pool=r.players.filter(p=>p.pos===pos).map(p=>{
+            const age=p.age>=18&&p.age<55?p.age:peak;
+            const dev=Math.min(year,Math.max(0,peak-age));
+            const strength=priced?Math.sqrt(Math.max(0,p.value||0)):Math.max(0,p.pts);
+            return {name:pname(p.pid),strength:strength*Math.pow(1.025,dev)*Math.pow(1-loss,year-dev)};
+          }).sort((a,b)=>b.strength-a.strength);
+          ratings.push(...pool.slice(0,count));depth+=.35*(pool[count]?.strength||0);
+        }
+        ratings.sort((a,b)=>b.strength-a.strength);
+        const core=ratings.reduce((n,p)=>n+p.strength,0),top=ratings.slice(0,3);
+        const capital=slots.filter(a=>a.j<year).reduce((sum,a)=>sum+Math.sqrt(a.estimate)*[0,1,.65,.35,.2][a.rd],0);
+        return {core,depth,capital,top,share:core?top.reduce((n,p)=>n+p.strength,0)/core:0};
+      });
+    }
+    for(let j=0;j<3;j++){
+      const season=rows.map(r=>r.horizon[j]);
+      const avg=draftMean(season.map(x=>x.core+x.depth))||1,pickAvg=draftMean(season.map(x=>x.capital))||1;
+      for(const x of season){
+        const weight=.1*(j+1);
+        x.base=100*(x.core+x.depth)/avg;
+        x.index=(1-weight)*x.base+weight*100*x.capital/pickAvg;
+      }
+      for(const x of season)x.rank=1+season.filter(y=>y.index>x.index).length;
+    }
+  }
+  function horizonPanel(rows,r,start,priced){
+    const years=r.horizon.map((_,i)=>start+i),windowYears=years.filter((_,i)=>r.horizon[i].rank<=4);
+    const x=r.horizon[0],pct=v=>Math.round(v*100)+'%';
+    return '<section class="dxHorizon"><div class="dxTop"><strong>Three-year outlook</strong><small>League average 100</small></div>'+
+      '<div class="dxCards">'+r.horizon.map((h,i)=>'<div><small>'+years[i]+' · #'+h.rank+'</small><strong>'+f1(h.index)+'</strong><div class="dxTrack"><i style="width:'+Math.min(100,h.index/2)+'%"></i></div><small>Roster alone '+f1(h.base)+'</small></div>').join('')+'</div>'+
+      '<p><b>'+(windowYears.length?'Top-four outlook · '+windowYears.join(', '):'Outside the projected top four')+'</b></p>'+
+      '<p>'+start+' · '+pct(x.share)+' of core strength comes from '+esc(x.top.map(p=>p.name).join(', '))+'. Backups add '+pct(x.depth/(x.core||1))+' to the core score.</p>'+
+      '<details class="dxFold"><summary>Compare all franchises</summary><div class="dxTable dxLeague"><div><b>Franchise</b>'+years.map(y=>'<b>'+y+'</b>').join('')+'</div>'+
+      rows.slice().sort((a,b)=>b.horizon[0].index-a.horizon[0].index).map(o=>'<div class="'+(o===r?'dxCurrent':'')+'"><span>'+esc(tname(o.id))+'</span>'+o.horizon.map(h=>'<span>'+f1(h.index)+'<small>#'+h.rank+'</small></span>').join('')+'</div>').join('')+'</div></details>'+
+      '<details class="dxFold"><summary>How to read the outlook</summary><p>This scenario compares offensive roster strength and pick capital. It does not forecast title odds. We hold rosters constant and reselect two QBs, three RBs, four WRs and one TE each year, plus 35% of the next player at each position. IDP is excluded.</p><p>Starting strength uses '+(priced?'the square root of current market value to limit outliers':'this season’s points because quotes are incomplete')+'. We assume 2.5% yearly growth until ages 32, 26, 29 and 30 for QB, RB, WR and TE, then annual declines of 8%, 20%, 13% and 11%. Missing ages default to the threshold.</p><p>Drafts through each year supply 10%, 20% and 30% of the respective annual index. Capital uses square-root pick prices weighted at 100%, 65%, 35% and 20% by round. Unknown future classes use round averages. These assumptions are illustrative and separate from the overall health grade.</p></details></section>';
+  }
   function healthModel(){
     const ids=S.ids,market=draftRankMarket(),start=+S.league.season+(S.draftDone===false?0:1),weeks=Math.min(S.lastScored,regEnd());
     const stats=computeAnalytics().rows,weekly={};
@@ -7954,6 +8033,8 @@ function showHistoryPanel(id){
       r.label=r.x<=rows.length/2?(r.y<=rows.length/2?'Powerhouse':'Win now'):(r.y<=rows.length/2?'On the rise':'Rebuild');
       r.message=r.label==='Powerhouse'?'Top half on both axes. This roster can compete now and still has assets for later.':r.label==='Win now'?'Strong results today. Future assets rank in the bottom half, so another veteran trade carries a real cost.':r.label==='On the rise'?'Future assets rank ahead of current results. The roster has room to grow before spending picks on short-term help.':'Bottom half on both axes. Adding young starters and draft picks would improve the outlook.';
     });
+    const curve=marketCurve(market);
+    horizonModel(rows,priced,start,curve);
     return {rows,priced,start,rank,weeks,market};
   }
   function renderHealth(){
@@ -7984,6 +8065,7 @@ function showHistoryPanel(id){
       '<div class="fhProfile"><div class="fhName">'+teamAvatar(selected.id)+'<div><small>'+selected.label+' · #'+selected.rank+' overall</small>'+franchiseLink(selected.id)+'</div></div><p>'+selected.message+'</p>'+
       line('All-play',f1(selected.ap*100)+'%','ap')+line('Points per game',f2(selected.ppg),'ppg')+line(priced?'Core market value':'Core season points',Math.round(selected.talent).toLocaleString('en-US'),'talent')+line('Draft capital',f1(selected.cap),'cap')+line('Position-adjusted youth',f1(selected.age)+' avg age','youth')+
       coreDetails+'<div class="fhYears">'+selected.picks.map((v,i)=>'<div><b>'+(start+i)+'</b><span>'+v+(v===1?' pick':' picks')+' · '+selected.firsts[i]+(selected.firsts[i]===1?' first':' firsts')+'</span></div>').join('')+'</div></div></div>'+
+      horizonPanel(rows,selected,start,priced)+
       '<div class="fhList"><div class="fhTeam fhLabels"><span>#</span><strong>Franchise</strong><small>Outlook</small><b>Now</b><b>Future</b><b>Health</b></div>'+list+'</div>';
     $('fhSelect').onchange=e=>selectHealth(+e.target.value,true);
   }
@@ -8617,13 +8699,79 @@ function showHistoryPanel(id){
     var out=[];blocks.forEach(function(b){for(var k=0;k<b.n;k++)out.push(b.sum/b.w);});
     return out;
   }
+  function marketCurve(market){
+    return dynastyCurve(pid=>{
+      const q=(market?.fmt==='sf_dynasty'?draftMarketNumber(market.byId[pid],market.fmt):null)??ledger.quotes[pid];
+      if(q!=null)return q;
+      const pos=ledger.names[pid]?.[1],base=ledger.bases[2026];
+      const points=(ledger.starts[pid]||[]).reduce((s,[,t,p])=>s+(t>=ledger.dates['2026-1']&&t<ledger.dates['2026-15']?p-(base[pos]??base.IDP):0),0);
+      return Math.max(50,points*10);
+    });
+  }
+  function placedSlot(id){
+    for(const game of S.bracket||[]){
+      if(![1,3,5].includes(+game.p)||!game.w||!game.l)continue;
+      if(+game.w===+id)return 13-game.p;
+      if(+game.l===+id)return 12-game.p;
+    }
+    return 0;
+  }
+  function dynastyCurve(price){
+    const buckets=Array.from({length:48},()=>[]);
+    for(const [key,[no,,pid]] of Object.entries(ledger.draft))if(+key.slice(0,4)>=2024&&buckets[no-1])buckets[no-1].push(price(pid));
+    const means=buckets.map(a=>draftMean(a)),iso=draftIsotonicDecreasing(means,buckets.map(a=>a.length||1));
+    const early=draftMean(means.slice(0,12)),late=draftMean(means.slice(36));
+    const slope=Math.max(.01,Math.min(.1,Math.log(Math.max(early,1)/Math.max(late,1))/36));
+    const prior=means.map((_,i)=>Math.exp(-slope*i)),scale=draftMean(means)/draftMean(prior);
+    const curve=iso.map((v,i)=>.6*draftMean(iso.slice(Math.max(0,i-2),i+3))+.4*scale*prior[i]);
+    const norm=draftMean(means)/draftMean(curve);
+    return curve.map(v=>v*norm);
+  }
+  function slotEstimate(curve,y,r,id){
+    const prices=curve.slice(12*(r-1),12*r),mean=draftMean(prices)||50;
+    const base=Number(S.league?.season||2026)+1;
+    if(y!==base||!S.proj?.length)return {v:mean*Math.pow(.9,Math.max(0,y-base)),label:'Round estimate'};
+    const slot=S.proj.indexOf(id),outside=12-(S.league?.settings?.playoff_teams||6),done=S.lastScored>=14;
+    if(done&&slot>=0&&slot<outside)return {v:prices[slot],label:pickLabel(r,slot+1)+' by Max PF'};
+    const finish=placedSlot(id);
+    if(done&&finish)return {v:prices[finish-1],label:pickLabel(r,finish)+' by finish'};
+    const snapshot=typeof pickSnapshot!=='undefined'?pickSnapshot?.result:null;
+    const dist=snapshot?.year===y&&(!done||snapshot.at)?snapshot.models[id]?.dist:null;
+    const settled=done?S.proj.map(placedSlot):[];
+    const weights=prices.map((_,i)=>done&&(i<outside||settled.includes(i+1))?0:dist?dist[i+1]||0:1),sum=weights.reduce((a,b)=>a+b,0);
+    if(!sum)return {v:done?draftMean(prices.filter((_,i)=>i>=outside&&!settled.includes(i+1))):mean,label:done?'Playoff range':'Round estimate'};
+    return {v:prices.reduce((a,b,i)=>a+b*weights[i],0)/sum,label:dist?'Simulated slots':done?'Playoff range':'Round estimate'};
+  }
+  function pickPriceGuide(curve){
+    const year=Number(S.league?.season||2026)+1;
+    const money=v=>Math.round(v).toLocaleString('en-US');
+
+    return '<details class="dxFold"><summary>'+year+' pick values by slot</summary><p>Estimated superflex value from 144 rookie selections. A slot price is a smoothed estimate. Playoff teams share a range until their finish is known.</p><div class="dxTable"><div><b>Slot</b><b>R1</b><b>R2</b><b>R3</b><b>R4</b></div>'+Array.from({length:12},(_,i)=>'<div><b>'+String(i+1).padStart(2,'0')+'</b>'+[0,1,2,3].map(r=>'<span>'+money(curve[12*r+i])+'</span>').join('')+'</div>').join('')+'</div></details>';
+  }
+  function rewindBoard(entries,model,position){
+    const slot=i=>pickLabel(Math.ceil(i/12),i);
+    return '<details class="dxFold"><summary>Redraft the rookie classes</summary><p>Sorted by the selected value measure. Class rank includes every drafted position. Equal values share a rank. Open a manager below to compare the players still available.</p>'+entries.slice().reverse().map(x=>{
+      const year=x.draft.season,rows=x.rows.map(row=>({row,e:model.evals[year+':'+row.pick]})).filter(({row,e})=>e&&(position==='all'||(position==='offense'?['QB','WR','TE','RB']:['DL','LB','DB']).includes(row.pos))).sort((a,b)=>a.e.redraft-b.e.redraft||a.row.pick-b.row.pick);
+      const line=({row,e})=>'<div><b>#'+e.redraft+'</b><span>'+esc(row.name)+'<small>'+esc(row.pos)+' · '+esc(x.current[row.owner]||'')+'</small></span><span>'+slot(row.pick)+'</span><b>'+f1(e.value)+'</b></div>';
+      return '<details class="dxClass" '+(entries.length===1?'open':'')+'><summary>'+year+' · '+rows.length+' picks</summary><div class="dxTable dxDraft"><div><b>Rank</b><b>Player</b><b>Pick</b><b>Value</b></div>'+rows.map(line).join('')+'</div></details>';
+    }).join('')+'</details>';
+  }
+  function decisionNote(e,r){
+    const x=DRAFT_RANK_DATA[e.draft],best=x.rows.find(o=>o.pick===e.bestLater?.pick);
+    const available=e.left?(e.left-e.better)+' of '+e.left+' later picks matched or beaten':'Last pick of the draft';
+    const healthy=r.games>0?f1(r.vor17*r.weeks/r.games):null;
+    return '<p><b>Redraft #'+e.redraft+'</b> · '+available+(e.edge==null?'':' · Slot-adjusted edge '+signed(e.edge,1))+'</p>'+
+      (best?'<p>Best alternative · '+esc(best.name)+' at '+pickLabel(Math.ceil(best.pick/12),best.pick)+' ('+f1(e.bestLater.value)+' value)</p>':'')+
+      '<p>Availability · '+r.games+' appearances in '+r.weeks+' league weeks'+(healthy?' · '+healthy+' surplus per 17 appearances':'')+'. Missed weeks can include byes, injuries or a limited role.</p>';
+  }
   function draftBuildModel(market){
+    const pace=$('dxPace')?.checked;
     var items=[];
     Object.keys(DRAFT_RANK_DATA).forEach(function(k){
       var x=DRAFT_RANK_DATA[k],age=x.weeks/DRAFT_SEASON_WEEKS;
       x.rows.forEach(function(r){
         var raw=(market&&['QB','RB','WR','TE'].indexOf(r.pos)>=0)?draftMarketNumber(market.byId[r.id],market.fmt):null;
-        items.push({x:x,r:r,key:String(x.draft.draft_id)+':'+r.pick,age:age,raw:raw,vor:Number.isFinite(r.vor17)?r.vor17:null});
+        items.push({x:x,r:r,key:String(x.draft.draft_id)+':'+r.pick,age:age,raw:raw,vor:Number.isFinite(r.vor17)?r.vor17*(pace?(r.weeks+12)/(Math.min(r.games,r.weeks)+12):1):null});
       });
     });
     // Quantile-map market quotes onto the production scale using picks that have both.
@@ -8657,7 +8805,7 @@ function showHistoryPanel(id){
       var value,source;
       if(marketPts!==null&&o.vor!==null){value=w*marketPts+(1-w)*o.vor;source=Math.round(w*100)+'% market / '+Math.round((1-w)*100)+'% production';}
       else if(marketPts!==null){value=marketPts;source='Market only · no games recorded yet';}
-      else if(o.vor!==null){value=o.vor;source=['DL','LB','DB'].indexOf(o.r.pos)>=0?'Production only · no IDP market':'Production only · market unavailable';}
+      else if(o.vor!==null){value=o.vor;source=!market?'Production only':['DL','LB','DB'].indexOf(o.r.pos)>=0?'Production only · no IDP market':'Production only · market unavailable';}
       else return;
       var ev={value:value,vor:o.vor,marketRaw:o.raw,marketPts:marketPts,marketWeight:w,source:source,expected:0,surplus:0,raw:0,age:o.age,maturity:Math.min(1,o.age/2),contributor:value>=contributorMin(o.r.pos),hasMarket:marketPts!==null,pick:o.r.pick,draft:String(o.x.draft.draft_id)};
       evals[o.key]=ev;vals.push(ev);
@@ -8688,12 +8836,20 @@ function showHistoryPanel(id){
       var curve=nDrafts>1?buildCurve(vals.filter(function(e){return e.draft!==id;})):fullCurve;
       vals.forEach(function(e){if(e.draft!==id||!curve.length)return;e.expected=curve[Math.min(e.pick,curve.length)-1];e.raw=e.value-e.expected;e.surplus=e.raw*e.maturity;});
     });
-    // Decision edge: each pick's value minus the average value of the next five selections in the same draft.
     var byD={};vals.forEach(function(e){(byD[e.draft]=byD[e.draft]||[]).push(e);});
-    Object.keys(byD).forEach(function(k){byD[k].forEach(function(e){
-      var nb=byD[k].filter(function(o){return o.pick>e.pick&&o.pick<=e.pick+5;});
-      e.edge=nb.length>=3?e.value-draftMean(nb.map(function(o){return o.value;})):null;
-    });});
+    const classes=Object.values(byD);
+    for(const group of classes){
+      const ordered=group.slice().sort((a,b)=>b.value-a.value||a.pick-b.pick);
+      for(const e of group){
+        const later=group.filter(o=>o.pick>e.pick);
+        e.redraft=1+group.filter(o=>o.value>e.value).length;
+        e.left=later.length;e.better=later.filter(o=>o.value>e.value).length;
+        e.bestLater=ordered.find(o=>o.pick>e.pick);
+        const weights=later.map(o=>Math.pow(.5,(o.pick-e.pick-1)/6));
+        const total=weights.reduce((s,w)=>s+w,0);
+        e.edge=later.length>=3?e.raw-later.reduce((s,o,i)=>s+o.raw*weights[i],0)/total:null;
+      }
+    }
     return {evals:evals,curve:fullCurve,nDrafts:nDrafts,useMarket:useMarket,matched:matched.length,loo:nDrafts>1};
   }
   let rankModel;
@@ -8871,13 +9027,16 @@ function showHistoryPanel(id){
     DRAFT_RANK_GROUPS=ranked;
     var missing=window.AP_DRAFT_RANK_MISSING||0;
     $('draftRankStatus').textContent='NFL production through Week '+ledger.years[2026]+' of 2026 · '+entries.length+' draft(s) · '+count+' selections · '+eligible+' evaluated · '+defense+' IDP evaluated · '+(year==='all'?'all available years':year)+'. Each draft is graded against a curve built from the other '+Math.max(0,model.nDrafts-1)+' draft(s). Data depth: '+entries.slice().sort(function(a,b){return Number(b.draft.season)-Number(a.draft.season);}).map(function(x){return x.draft.season+' = '+(x.weeks/DRAFT_SEASON_WEEKS).toFixed(1)+' seasons';}).join(', ')+'. Young picks are shrunk toward zero (weight = seasons ÷ 2, capped at 1). '+(basis==='blend'?'Offensive market quotes: '+marketCovered+'/'+offenseCount+'. '+(model.useMarket?'':'Too few market matches; production only. '):'Production only: every position, including IDP, is graded the same way. ')+(missing?' '+missing+' draft(s) unavailable.':'')+(missingWeeks?' Some scoring weeks are missing.':'');
+    const fold=$('dxRewind'),keep=fold.querySelector?.('.dxFold')?.open;
+    fold.innerHTML=rewindBoard(entries,model,position);
+    if(keep)fold.querySelector('.dxFold').open=true;
     if(!ranked.length){$('draftRankCards').innerHTML='';$('draftRankTable').innerHTML='<p class="note">No comparable draft data for these filters.</p>';$('draftRankDetail').innerHTML='';return;}
     const title={evaluator:'Per pick',decision:'Edge',class:'Surplus',overall:'Score'}[mode];
     const fy=(r)=>r.year+' '+pickLabel(Math.ceil(r.row.pick/12),r.row.pick);
     const sorted=ranked.flatMap(g=>g.rows.map(r=>({...r,team:g.name}))).filter(o=>o.evaluation).sort((a,b)=>b.score-a.score);
     const best=sorted[0],late=sorted.find(o=>o.row.pick>24&&o.score>0);
     const feature=(label,o)=>o?'<div><small>'+label+'</small><b>'+esc(o.row.name)+'</b><small>'+fy(o)+' · '+esc(o.team)+' · '+sg(o.score)+'</small></div>':'';
-    $('draftRankCards').innerHTML=feature('Most above slot',best?.score>0?best:null)+feature('Rounds 3–4 standout',late);
+    $('draftRankCards').innerHTML=feature('Most above slot',best?.score>0?best:null)+feature('Rounds 3–4 standout',late)+feature('Most below slot',sorted.at(-1)?.score<0?sorted.at(-1):null);
     $('draftRankTable').innerHTML='<div class="drLine drHead"><span>#</span><span>Franchise</span><span>Picks</span><span>Beat slot</span><span>'+title+'</span></div>'+ranked.map((g,i)=>{
       const best=g.best;
       return '<details class="drGroup" data-manager="'+esc(g.id)+'"><summary class="drLine"><span>'+(i+1)+'</span><strong>'+esc(g.name)+'<small>'+(best?'Best · '+esc(best.row.name)+' ('+sg(best.score)+')':'No positive surplus yet')+'</small></strong><span>'+g.eligible+'</span><span>'+Math.round(100*g.positive/g.eligible)+'%</span><b class="'+(g.score>=0?'txAccent':'')+'">'+sg(g.score)+' ▾</b></summary>'+
@@ -8887,7 +9046,7 @@ function showHistoryPanel(id){
       d.ontoggle=()=>{if(d.open&&!d.lastElementChild.childElementCount)d.lastElementChild.innerHTML=draftAuditHtml(ranked[i])};
     });
     $('draftRankDetail').innerHTML='';
-    $('draftRankBanner').textContent=eligible+' graded picks · '+defense+' IDP · '+(mode==='overall'?'75% value above slot and 25% edge over nearby picks.':mode==='decision'?'Compared with the next five picks in the same draft.':mode==='class'?'Total value above slot across all selections.':'Value above slot per selection.')+' Young classes carry less weight.'+(missing?' Missing drafts: '+missing+'.':'');
+    $('draftRankBanner').textContent=eligible+' graded picks · '+defense+' IDP · '+(mode==='overall'?'75% slot surplus and 25% edge over later selections.':mode==='decision'?'Compared with all later selections, adjusted for draft cost.':mode==='class'?'Total value above slot across all selections.':'Value above slot per selection.')+' Young classes carry less weight.'+(missing?' Missing drafts: '+missing+'.':'');
   }
   function draftAuditHtml(g){
     const fmt=v=>v==null?'—':signed(v,1);
@@ -8896,14 +9055,15 @@ function showHistoryPanel(id){
       const r=o.row,e=o.evaluation,pk=pickLabel(Math.ceil(r.pick/12),r.pick);
       const origin=Object.keys(ledger.draft).find(k=>k.startsWith(o.year+'-')&&ledger.draft[k][0]===r.pick);
       const moves=routes.get(origin);
-      const next=DRAFT_RANK_DATA[e?.draft]?.rows.filter(q=>q.pick>r.pick&&q.pick<=r.pick+5).map(q=>({q,v:rankModel.evals[e.draft+':'+q.pick]?.value})).filter(q=>q.v!=null).sort((a,b)=>b.v-a.v)[0];
       return '<details class="drPick"><summary><span>'+o.year+' · '+pk+'</span><strong>'+esc(r.name)+' <small>'+esc(r.pos)+(moves?' · Traded pick':'')+'</small></strong><b>'+fmt(o.score)+'</b></summary>'+
-      (e?'<p>'+r.games+' appearances · '+r.ppg.toFixed(1)+' PPG · '+r.starts+' starts for drafting team · '+f1(r.startPts)+' starter pts</p>'+
-      '<p>Value '+f1(e.value)+' vs '+f1(e.expected)+' expected · '+fmt(e.raw)+' raw surplus × '+e.maturity.toFixed(2)+' maturity. '+esc(e.source)+'. Production '+f1(e.vor||0)+' above replacement per 17 weeks.'+(e.marketRaw!=null?' Market quote '+Math.round(e.marketRaw).toLocaleString()+'.':'')+'</p>'+
-      (next?'<p>'+(e.edge!=null?'Edge over next picks '+fmt(e.edge)+'. ':'')+'Best player taken in the next five slots · '+esc(next.q.name)+' at '+pickLabel(Math.ceil(next.q.pick/12),next.q.pick)+' ('+f1(next.v)+' value).</p>':''):'<p>Awaiting production data.</p>')+
+      (e?'<p>'+r.games+' NFL appearances · '+r.ppg.toFixed(1)+' PPG · '+r.starts+' lineup selections by drafting team · '+f1(r.startPts)+' starter pts</p>'+
+      '<p>Value '+f1(e.value)+' vs '+f1(e.expected)+' expected · '+fmt(e.raw)+' raw surplus × '+e.maturity.toFixed(2)+' maturity. '+esc(e.source)+'. '+($('dxPace')?.checked?'Adjusted production ':'Production ')+f1(e.vor||0)+' above replacement per 17 weeks.'+(e.marketRaw!=null?' Market quote '+Math.round(e.marketRaw).toLocaleString()+'.':'')+'</p>'+
+      decisionNote(e,r):'<p>Awaiting production data.</p>')+
       (moves?pathLink(origin,'Originally '+dealName(origin.split('-')[2])+' · View '+moves.length+' trade'+(moves.length===1?'':'s')+' →'):'')+'</details>';
     }).join('');
-    return '<p><b>'+g.positive+' of '+g.eligible+' picks beat slot</b> · '+fmt(g.sum)+' total surplus · '+(g.edges.length?Math.round(100*g.edgeWins/g.edges.length)+'% beat the next picks':'Limited comparison data')+'. '+(g.ci?'Middle 80% of resampled averages '+fmt(g.ci.lo)+' to '+fmt(g.ci.hi)+'. ':'')+esc(g.verdict)+'.</p><div class="drHead drPickHeader"><span>Year · Pick</span><span>Player</span><span>Surplus</span></div>'+audit;
+    const bottom=rows.filter(o=>o.score<0).sort((a,b)=>a.score-b.score)[0];
+    const example=(label,o)=>o?label+' · '+esc(o.row.name)+' ('+o.year+' '+pickLabel(Math.ceil(o.row.pick/12),o.row.pick)+', '+fmt(o.score)+')':'';
+    return '<p>'+[example('Biggest steal',g.best),example('Most below slot',bottom)].filter(Boolean).join('<br>')+'</p><p><b>'+g.positive+' of '+g.eligible+' picks beat slot</b> · '+fmt(g.sum)+' total surplus · '+(g.edges.length?Math.round(100*g.edgeWins/g.edges.length)+'% beat later picks on adjusted surplus':'Limited comparison data')+'. '+(g.ci?'Middle 80% of resampled averages '+fmt(g.ci.lo)+' to '+fmt(g.ci.hi)+'. ':'')+esc(g.verdict)+'.</p><div class="drHead drPickHeader"><span>Year · Pick</span><span>Player</span><span>Surplus</span></div>'+audit;
   }
   $('draftRankDetailsBtn').addEventListener('click',function(){
     const on=this.getAttribute('aria-pressed')!=='true';
@@ -8969,7 +9129,7 @@ function showHistoryPanel(id){
       if(content)content.innerHTML=`<h4>Production above replacement</h4>
       <p>We rescore weekly NFL stats using AP scoring, including unrostered players and zero-point appearances. Each season’s baseline is PPG at QB32, RB52, WR54, TE23 or IDP54 among players with at least a quarter season recorded. These thresholds approximate 1.5 times league starter demand. We pool IDPs because all defensive slots are flex. Additional 2026 weeks use the Week 14 baseline.</p>
       <p>For each season we subtract the baseline times appearances from the player’s points and floor the result at zero. The sum divided by weeks since the draft and multiplied by 17 is the player’s production value. Starts for the drafting team are a separate measure. The 2023 startup is excluded from rookie grades.</p>
-      <h4>Draft cost and alternatives</h4><p>Each slot is compared with a smoothed, decreasing curve learned from the other two classes. Positive surplus means the player beat that expectation. Edge compares his value with the next five picks in that draft, requiring at least three comparisons. Both differences get half weight after one season, full weight after two, with a linear ramp.</p>
+      <h4>Draft cost and alternatives</h4><p>Each slot is compared with a smoothed, decreasing curve learned from the other two classes. Positive surplus means the player beat that expectation. Edge compares his surplus with every later drafted player’s surplus. Weight halves every six slots. At least three alternatives are required. The redraft board ranks value before subtracting draft cost. Undrafted players are outside this comparison. Both differences get half weight after one season, full weight after two, with a linear ramp.</p>
       <p>Overall uses 75% slot surplus and 25% edge, reverting to slot surplus alone when there are too few later picks. Overall, per-pick and decision scores divide by eligible picks plus four neutral picks to temper small samples. Total haul sums weighted surplus. Return on capital divides weighted value by weighted expected value and subtracts one. Contributors clear a position-adjusted threshold of roughly 17 points above replacement. Ranges resample the franchise’s own selections 1,000 times.</p>
       <h4>Optional market view</h4><p>Today’s Stats Guy Fantasy offensive quotes are mapped to production units and weighted from 80% down to 20% as a class ages. IDP and missing quotes use production only. The league’s small sample makes every grade provisional.</p>`;
     }
@@ -8984,6 +9144,7 @@ function showHistoryPanel(id){
   });});
   $('draftRankYear').addEventListener('change',renderDraftRankings);
   $('draftRankPosition').addEventListener('change',renderDraftRankings);
+  $('dxPace').addEventListener('change',()=>{$('dxPaceInfo').hidden=!$('dxPace').checked;renderDraftRankings()});
   $('draftRankMode').addEventListener('change',renderDraftRankings);
   $('draftRankBasis').addEventListener('change',function(){if(this.value==='blend')draftEnsureMarket();renderDraftRankings();});
   $('draftValueFormat').addEventListener('change',function(){setTimeout(renderDraftRankings,0);});
@@ -9899,6 +10060,11 @@ function showHistoryPanel(id){
       const a=Object.entries(ledger.draft).filter(([k])=>+k.slice(0,4)>2023&&+k.split('-')[1]===r).map(([,v])=>price(v[2]).v);
       return a.reduce((s,v)=>s+v,0)/(a.length||1);
     });
+    const slotCurve=marketCurve(market);
+    const guide=$('dxPrices');
+    const keepOpen=guide.querySelector?.('details')?.open;
+    guide.innerHTML=pickPriceGuide(slotCurve);
+    if(keepOpen)guide.querySelector('details').open=true;
     const pickPrice=(y,r,base=2027)=>Math.round((rounds[r]||50)*Math.pow(.9,Math.max(0,y-base)));
     function playerCost(pid,t){
       const produced=stats(pid).filter(x=>x.time>t[2]).reduce((s,x)=>s+x.pts,0);
@@ -9935,8 +10101,9 @@ function showHistoryPanel(id){
       for(const a of s.assets)item(a,dealPlayer(a.pid),a.next,'p'+a.pid);
       for(const p of s.picks){
         if(p.gap)node.gap=true;
-        const future=!p.next&&!p.selection?pickPrice(p.year,p.r):0;
-        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':' · estimated'),p.next||p.selection?.next,p.selection?'p'+p.selection.pid:p.k,future);
+        const estimate=slotEstimate(slotCurve,p.year,p.r,p.orig);
+        const future=!p.next&&!p.selection?Math.round(estimate.v):0;
+        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':estimate.label.includes(' by ')?' · estimated value':' · '+estimate.label),p.next||p.selection?.next,p.selection?'p'+p.selection.pid:p.k,future);
       }
       steps.set(key(t,id),node);
     }
@@ -9980,6 +10147,7 @@ function showHistoryPanel(id){
   }
   function tcSlot(y,r,id){
     if(+y!==Number(S.league?.season)+1||!S.proj?.length||S.lastScored<14)return 'R'+r;
+    const finish=placedSlot(id);if(finish)return pickLabel(r,finish)+' by finish';
     const i=S.proj.indexOf(+id);
     return i>=0&&i<S.proj.length-(S.league.settings?.playoff_teams||6)?pickLabel(r,i+1)+' by Max PF':'R'+r;
   }
@@ -10005,7 +10173,7 @@ function showHistoryPanel(id){
     }
     return '<div class="tcFlips"><b>How the return changed</b>'+moves[0]+(moves.length>1?'<details><summary>Show '+(moves.length-1)+' more trade'+(moves.length>2?'s':'')+' ⌄</summary>'+moves.slice(1).join('')+'</details>':'')+
       (held.length?'<small>Still held · credited value</small>'+held.slice(0,3).join('')+(held.length>3?'<details><summary>Show '+(held.length-3)+' more assets ⌄</summary>'+held.slice(3).join('')+'</details>':''):'<small>No retained assets</small>')+
-      (s.future?'<small>Future picks use estimated round values.</small>':'')+'</div>';
+      (s.future?'<small>Estimated pick values reflect known slots, projected ranges or round averages. See the slot table below.</small>':'')+'</div>';
   }
   function reportDetail(r){
     return '<section class="rcBox"><div class="txTop"><b>Hindsight grades</b><small>'+r.maturity+' · '+r.age+' weeks · '+f1(r.gap)+' point gap</small></div><div class="txGrid">'+r.sides.map(s=>
@@ -10117,6 +10285,7 @@ function showHistoryPanel(id){
 
     let html='',n=matches.length;
     const list=[...reports.values()].reverse(),groups=tcRank(list),isPaths=dealView==='paths',home=dealView==='overview',mgr=dealView==='managers';
+    $('dxPrices').hidden=mgr;
     $('txTotals').hidden=!!dealFocus||(!isPaths&&!home);
     $('txTotals').innerHTML=isPaths?[[routes.size,'Distinct picks'],[done,'Picks used'],[routes.size-done,'Picks pending'],[[...routes.values()].filter(a=>a.length>1).length,'Traded again']].map(([n,l])=>tcStat(l,n)).join(''):
       [['recent','Trades',list.length],['fleece','Fleeces',list.filter(r=>r.gap>=rcCuts[1]).length],['both','Win-win',list.filter(r=>r.mutual).length],['wait','Still developing',list.filter(r=>r.maturity!=='Mature').length]].map(([mode,label,num])=>'<button data-txview="trades" data-mode="'+mode+'"><small>'+label+' ›</small><strong>'+num+'</strong></button>').join('');
