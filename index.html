@@ -4438,6 +4438,9 @@ body.league #health .fhTeam[aria-pressed=true]{background:var(--tint);box-shadow
  #picks #draftPaneRankings select{width:100%;min-width:0;max-width:100%}
 }
 </style><style>
+#picks .rcHead>div{min-width:0}
+#picks .txCard .txGrid .txAccent{display:block;font-size:13px;margin-bottom:4px}
+#picks .rcStat>span{min-width:0}
 #picks .rcBox{padding:15px;background:var(--soft);border-radius:10px;margin-bottom:20px}
 #picks .rcHead,#picks .rcStat{display:flex;align-items:center;gap:10px;padding:8px 0}
 #picks .rcHead strong{padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--accent);background:var(--surface);font-size:19px}
@@ -4792,14 +4795,13 @@ body.league #health .fhTeam[aria-pressed=true]{background:var(--tint);box-shadow
     <label>Assets<select id="txKind"><option value="all">All assets</option><option value="picks">With picks</option><option value="drafted">Picks used</option><option value="future">Future picks</option><option value="again">Traded again</option><option value="players">No picks</option><option value="faab">FAAB</option></select></label>
     <button id="txClear">Reset</button></div>
   <p class="txNote" id="tradeTrackerStatus" role="status"></p>
-  <details class="txNote"><summary>How grades work</summary>
-<p>We grade what each team got from the deal. These are estimates in hindsight. Lineup use, draft choices and later trades all affect the result.</p>
-<p>40% direct regular-season production, 30% retained superflex market value, 20% regular-season production from later trades and 10% championship-bracket production. Each start earns AP points minus that season’s replacement PPG at QB32, RB52, WR54, TE23, K18 or IDP54. Byes and placement games earn nothing.</p>
-<p>Follow the trade tree to see each subsequent return. If two players or picks funded a deal, each gets half the return. Those shares carry forward and merge up to 100%. Released players stop earning credit. FAAB is unpriced. A later return can appear in several original deals, so manager margins measure deal outcomes and can overlap.</p>
-<p>To put the four measures on one scale, multiply each weight in points by tanh(value ÷ scale). Scales are 100, 5,000, 100 and 20 respectively. This limits the effect of outliers. We use Stats Guy Fantasy quotes, with a Dec 15, 2026 snapshot if the feed is unavailable. A missing held-player quote removes market weight for everyone in that deal and rescales the rest.</p>
-<p>Margin compares grade points with the other side (opponents’ average in multi-team deals). A+ starts at +40, A at +25, A− at +15, B at +5, C between −5 and +5, D+ at −5, D at −15 and F at −25 or below. Both sides earn A for a win-win if each clears zero net production, scores at least 20 and finishes within 5 points of the other.</p>
-<p>Manager wins require a margin of at least 5. Win rate includes even trades in the denominator. Only two-team deals with eight completed weeks, resolved picks, complete histories and no direct FAAB enter the rankings. Other grades are provisional and exclude pending picks.</p></details>
-<details class="txNote"><summary>How trade returns work</summary><p>Each card shows what each franchise received. Open it for actual lineup points and starts while it held those players. Credit ends at a trade or release. A pick earns points only for the team that kept it and drafted the player. Follow later deals to see what the other holders got. These totals favor older trades and measure lineup use, not a final winner.</p><p>Original franchise, year and round identify a pick. We check draft slot and final owner, including the 2023 startup. Pick history includes repeated moves and later player trades. FAAB stays separate. Player values are today’s Stats Guy Fantasy superflex quotes when available. The 2023–26 archive includes recorded starters through Week 14 of 2026. Later weeks use the first kickoff as the weekly cutoff. Missing player times use that same cutoff.</p></details>
+  <details class="txNote"><summary>How hindsight grades work</summary>
+<p>Every trade counts today. Early means fewer than eight completed weeks. Open picks means there is still draft capital in a return. Other trades become mature after 17 weeks. These labels describe the original deal’s age and can change as returns develop.</p>
+<p>We add actual AP starter points above the season’s replacement average at QB32, RB52, WR54, TE23, K18 or IDP54. Below-average starts subtract value. Each start counts once per tree. The regular season earns up to 45 points, championship-bracket games before the final 15 and the final 5. Retained value earns up to 35. We multiply each weight by tanh(total ÷ scale), using 100, 20, 10 and 5,000 respectively to limit outliers.</p>
+<p>Flips pass credit to later acquisitions even with no starts. Each player’s share of a package uses its current value plus 50 value units per positive net starter point above replacement after the flip across all teams, with a 50-unit floor. For packages, undrafted rookie picks use their round average discounted from the trade season’s upcoming draft. Startup picks use the eventual player. Once selected, a player earns credit only for the team that drafted him until his next move. The factor maps 100 points to 5,000 market units. Shares multiply through successive deals. A release ends the branch. Separate trade reports can overlap, so manager totals are grade margins, not unique points.</p>
+<p>We use Stats Guy Fantasy superflex values with a Dec 15, 2026 fallback. Unquoted players use an estimate of 10 times 2026 starter surplus, minimum 50. Future picks use the average current player value of our 2024–26 selections in that round, discounted 10% per year after 2027. FAAB is shown and unscored. Cash-only returns therefore have no graded value. These estimates are assumptions, not historical prices.</p>
+<p>Margins under 5 are even. Both teams earn A for a win-win when both score at least 20 and have positive net production in an even trade. The top 2.5%, 10% and 25% of absolute league margins set the generational fleece, fleece and clear win cutoffs. Other wins are slight. The losing side gets the corresponding loss. Filters never move these cutoffs. Manager win rates include even deals in the denominator.</p></details>
+  <details class="txNote"><summary>How trade returns work</summary><p>Each card shows what each franchise received. Open it for actual lineup points and starts while it held those players. Credit ends at a trade or release. A pick earns points only for the team that kept it and drafted the player. Follow later deals to see what the other holders got. These totals favor older trades and measure lineup use, not a final winner.</p><p>Original franchise, year and round identify a pick. We check draft slot and final owner, including the 2023 startup. Pick history includes repeated moves and later player trades. FAAB stays separate. Player values are today’s Stats Guy Fantasy superflex quotes when available. The 2023–26 archive includes recorded starters through Week 14 of 2026. Later weeks use the first kickoff as the weekly cutoff. Missing player times use that same cutoff.</p></details>
   <div id="tradeTrackerList"></div><div class="trade-load-actions"><button type="button" id="tradeShowMore" hidden>Show 20 more</button></div>
 </div>
 <div class="draft-quick-nav" aria-label="Draft Center sections"><button type="button" data-draft-go="historicalDraftPanel" data-draft-child="draftFranchiseFold">🏆 Drafting rankings <span>Compare teams &amp; audit picks</span></button><button type="button" data-draft-go="historicalDraftPanel" data-draft-child="draftBoardFold">📚 Rookie draft archive <span>Boards by season</span></button><button type="button" data-draft-go="futureDraftPanel">📈 Future picks <span>Capital &amp; projections</span></button></div>
@@ -9699,11 +9701,11 @@ function showHistoryPanel(id){
     if(t[6].length)fields.push('FAAB');
     return fields.join(' ').toLowerCase();
   }
-  let reports=new Map(),reportMode='best';
+  let reports=new Map(),reportMode='best',rcCuts=[];
   const reportNum=n=>(n>0?'+':'')+f1(n);
   function reportBuild(market){
     reports=new Map();
-    const dates=Object.entries(ledger.dates).sort((a,b)=>b[1]-a[1]),post={...ledger.post},ends={...ledger.years};
+    const dates=Object.entries(ledger.dates).sort((a,b)=>b[1]-a[1]),post=JSON.parse(JSON.stringify(ledger.post)),ends={...ledger.years};
     for(const h of HISTORY){
       const y=h.league.season;
       ends[y]=Math.max(ends[y]||0,Math.min(17,+(h.league.settings?.last_scored_leg||0)));
@@ -9711,89 +9713,123 @@ function showHistoryPanel(id){
     }
     const completed=dates.filter(([k])=>+k.slice(5)<=ends[k.slice(0,4)]);
     const owner=new Map((S.rosters?.length?S.rosters:ledger.hold).flatMap(r=>(r.players||[]).map(p=>[p,r.roster_id])));
-    const key=(t,i)=>t[0]+'/'+i,steps=new Map();
-    // A downstream package can have multiple incoming paths. Merge their shares before allocating its proceeds.
+    const key=(t,i)=>t[0]+'/'+i,steps=new Map(),lines=new Map(),prices=new Map();
+    function stats(pid){
+      if(!lines.has(pid)){
+        const pos=ledger.names[pid]?.[1]||ppos(pid);
+        lines.set(pid,(ledger.starts[pid]||[]).map(([r,time,v])=>{
+          const k=dates.find(d=>d[1]<=time)?.[0],year=+k?.slice(0,4),w=+k?.slice(5),base=ledger.bases[year];
+          const type=w<=14?'reg':post[k]?.includes(r)?w===17?'final':'po':'skip';
+          return {r,time,year,type,pts:base&&pos&&pos!=='?'?v-(base[pos]??base.IDP):null};
+        }).filter(x=>x.type!=='skip'));
+      }
+      return lines.get(pid);
+    }
+    function price(pid){
+      if(!prices.has(pid)){
+        const q=(market?.fmt==='sf_dynasty'?draftMarketNumber(market.byId[pid],market.fmt):null)??ledger.quotes[pid];
+        const surplus=stats(pid).filter(x=>x.year===2026).reduce((s,x)=>s+x.pts,0);
+        prices.set(pid,{v:q??Math.max(50,10*surplus),proxy:q==null});
+      }
+      return prices.get(pid);
+    }
+    const rounds=[0,1,2,3,4].map(r=>{
+      const a=Object.entries(ledger.draft).filter(([k])=>+k.slice(0,4)>2023&&+k.split('-')[1]===r).map(([,v])=>price(v[2]).v);
+      return a.reduce((s,v)=>s+v,0)/(a.length||1);
+    });
+    const pickPrice=(y,r,base=2027)=>Math.round((rounds[r]||50)*Math.pow(.9,Math.max(0,y-base)));
+    function playerCost(pid,t){
+      const produced=stats(pid).filter(x=>x.time>t[2]).reduce((s,x)=>s+x.pts,0);
+      return Math.max(50,price(pid).v+Math.max(0,produced)*50);
+    }
+    // Allocate the return to the assets that funded this team’s side only.
     for(const t of dealOrder)for(const id of t[3]){
-      const s=txSide(t,id);
-      const cost=t[4].filter(a=>a[1]===id).length+t[5].filter(p=>p[3]===id).length;
-      const node={t,id,cost:Math.max(1,cost),reg:0,po:0,mv:0,missing:false,pending:false,gap:false,child:[],items:[]};
-      function item(a,label,next){
-        let reg=0,po=0;
+      const s=txSide(t,id),costs=new Map();
+      for(const [pid,from] of t[4])if(from===id)costs.set('p'+pid,playerCost(pid,t));
+      for(const p of t[5])if(p[3]===id){
+        const k=pickID(p),pid=ledger.draft[k]?.[2];
+        costs.set(k,p[0]===2023&&pid?playerCost(pid,t):pickPrice(p[0],p[1],t[1]+(t[2]>ledger.dates[t[1]+'-1']?1:0)));
+      }
+      const cost=[...costs.values()].reduce((a,b)=>a+b,0);
+      const node={t,id,costs,cost,reg:0,po:0,final:0,mv:0,future:0,proxy:false,gap:false,items:[]};
+      function item(a,label,next,asset,future=0){
+        let reg=0,po=0,final=0,mv=future;
         if(a){
-          const pid=a.pid,pos=ledger.names[pid]?.[1]||ppos(pid);
-          const exit=Math.min(next?.[2]||Infinity,...(ledger.exits[pid]||[]).filter(e=>e[0]===id&&e[1]>t[2]).map(e=>e[1]));
-          for(const [r,time,v] of ledger.starts[pid]||[]){
-            if(r!==id||time<=t[2]||time>=exit)continue;
-            const k=dates.find(d=>d[1]<=time)?.[0];if(!k)continue;
-            const base=ledger.bases[k.slice(0,4)];
-            if(!base||!pos||pos==="?"){node.gap=true;continue}
-            const value=v-(base[pos]??base.IDP);
-            if(+k.slice(5)<=14)reg+=value;else if(post[k]?.includes(id))po+=value;
+          const pid=a.pid,exit=Math.min(next?.[2]||Infinity,...(ledger.exits[pid]||[]).filter(e=>e[0]===id&&e[1]>t[2]).map(e=>e[1]));
+          for(const x of stats(pid)){
+            if(x.r!==id||x.time<=t[2]||x.time>=exit)continue;
+            if(x.pts==null){node.gap=true;continue}
+            if(x.type==='reg')reg+=x.pts;else if(x.type==='final')final+=x.pts;else po+=x.pts;
           }
           if(!next&&!a.drop&&owner.get(pid)===id){
-            const quote=market?.fmt==='sf_dynasty'?draftMarketNumber(market.byId[pid],market.fmt):ledger.quotes[pid];
-            if(quote==null)node.missing=true;else node.mv+=quote;
-          }
-          label+=a.drop?' · released':next?'':owner.get(pid)===id?' · held':'';
+            const q=price(pid);mv=q.v;node.proxy||=q.proxy;
+            label+=q.proxy?' · held, estimated':' · held';
+          }else if(a.drop)label+=' · released';
+          else if(!next)node.gap=true;
         }
-        node.reg+=reg;node.po+=po;
-        node.items.push({label,next,reg,po});
-        if(next)node.child.push(next);
+        node.reg+=reg;node.po+=po;node.final+=final;node.mv+=mv;node.future+=future;
+        node.items.push({asset,label,next,reg,po,final,mv});
       }
-      for(const a of s.assets)item(a,dealPlayer(a.pid),a.next);
+      for(const a of s.assets)item(a,dealPlayer(a.pid),a.next,'p'+a.pid);
       for(const p of s.picks){
         if(p.gap)node.gap=true;
-        if(!p.next&&!p.selection)node.pending=true;
-        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':' · pending'),p.next||p.selection?.next);
+        const future=!p.next&&!p.selection?pickPrice(p.year,p.r):0;
+        item(p.selection,pickTitle(p.k)+(p.selection?' → '+dealPlayer(p.selection.pid):p.next?'':' · estimated'),p.next||p.selection?.next,p.next?p.k:'p'+p.selection?.pid,future);
       }
       steps.set(key(t,id),node);
     }
     for(const t of dealOrder){
       const sides=t[3].map(id=>{
         const shares=new Map([[t,1]]),tree=[];
-        let direct=0,flip=0,po=0,mv=0,pending=false,missing=false,gap=false,faab=false;
+        let direct=0,flip=0,po=0,final=0,mv=0,future=0,proxy=false,gap=false,faab=false;
         for(const u of dealOrder){
           const share=shares.get(u);if(!share)continue;
           const n=steps.get(key(u,id));if(!n){gap=true;continue}
           tree.push({n,share});
           if(u===t)direct=n.reg;else flip+=share*n.reg;
-          po+=share*n.po;mv+=share*n.mv;
-          pending||=n.pending;missing||=n.missing;gap||=n.gap;faab||=!!u[6].length;
-          for(const c of n.child){
+          po+=share*n.po;final+=share*n.final;mv+=share*n.mv;future+=share*n.future;
+          proxy||=n.proxy;gap||=n.gap;faab||=!!u[6].length;
+          for(const a of n.items){
+            const c=a.next;if(!c)continue;
             const target=steps.get(key(c,id));
-            if(!target||c[2]<=u[2]){gap=true;continue}
-            shares.set(c,Math.min(1,(shares.get(c)||0)+share/target.cost));
+            if(!target?.costs.has(a.asset)||c[2]<=u[2]){gap=true;continue}
+            a.weight=target.costs.get(a.asset)/target.cost;
+            const total=(shares.get(c)||0)+share*a.weight;
+            if(total>1.000001)gap=true;
+            shares.set(c,Math.min(1,total));
           }
         }
-        return {id,direct,flip,po,mv,pending,missing,gap,tree,faab};
-      });
-      const age=completed.filter(d=>d[1]>t[2]).length;
-      const reason=sides.some(s=>s.gap)?'Incomplete history':sides.some(s=>s.pending)?'Future pick open':age<8?'Under 8 weeks':t[6].length?'FAAB involved':sides.length!==2?'Multi-team':'';
-      const priced=!sides.some(s=>s.missing);
-      for(const s of sides){
-        s.parts=[40*Math.tanh(s.direct/100),priced?30*Math.tanh(s.mv/5000):0,20*Math.tanh(s.flip/100),10*Math.tanh(s.po/20)];
-        s.score=s.parts.reduce((a,b)=>a+b,0)*(priced?1:10/7);
-      }
-      sides.sort((a,b)=>b.score-a.score);
-      const gap=sides[0].score-sides.at(-1).score,mutual=sides.every(s=>s.direct+s.flip+s.po>0&&s.score>=20)&&gap<5;
-      for(const s of sides){
-        s.edge=s.score-(sides.reduce((a,b)=>a+b.score,0)-s.score)/Math.max(1,sides.length-1);
-        s.grade=mutual?'A':s.edge>=40?'A+':s.edge>=25?'A':s.edge>=15?'A−':s.edge>=5?'B':s.edge>-5?'C':s.edge>-15?'D+':s.edge>-25?'D':'F';
-      }
-      reports.set(t[0],{sides,gap,mutual,reason,priced,age,t});
+        const parts=[45*Math.tanh((direct+flip)/100),35*Math.tanh(mv/5000),15*Math.tanh(po/20),5*Math.tanh(final/10)];
+        return {id,direct,flip,po,final,mv,future,proxy,gap,tree,faab,parts,score:parts.reduce((a,b)=>a+b,0)};
+      }).sort((a,b)=>b.score-a.score);
+      const age=completed.filter(d=>d[1]>t[2]).length,gap=sides[0].score-sides.at(-1).score;
+      const mutual=sides.every(s=>s.direct+s.flip+s.po+s.final>0&&s.score>=20)&&gap<5;
+      const maturity=sides.some(s=>s.gap)?'Check history':age<8?'Early':sides.some(s=>s.future)?'Open picks':age<17?'Developing':'Mature';
+      reports.set(t[0],{sides,gap,mutual,maturity,age,t});
+    }
+    const margins=[...reports.values()].map(r=>r.gap).sort((a,b)=>b-a);
+    rcCuts=[.025,.10,.25].map(p=>Math.max(5,margins[Math.ceil(p*margins.length)-1]||5));
+    for(const r of reports.values())for(const s of r.sides){
+      s.edge=s.score-(r.sides.reduce((a,b)=>a+b.score,0)-s.score)/Math.max(1,r.sides.length-1);
+      const z=Math.abs(s.edge),tier=z<5?4:z>=rcCuts[0]?0:z>=rcCuts[1]?1:z>=rcCuts[2]?2:3;
+      s.result=r.mutual?'Win-win':(s.edge>=0?['Generational fleece','Fleece','Clear win','Slight win','Even']:['Fleeced','Fleeced','Clear loss','Slight loss','Even'])[tier];
+      s.grade=r.mutual?'A':(s.edge>=0?['A+','A','A−','B','C']:['F','F','D','D+','C'])[tier];
     }
   }
   function reportDetail(r){
-    return '<section class="rcBox"><div class="txTop"><b>Hindsight grades</b><small>'+ (r.reason?'Provisional · '+r.reason:r.mutual?'Win-win':r.gap<5?'Even':esc(dealName(r.sides[0].id))+' +'+f1(r.gap)+' grade points')+'</small></div><div class="txGrid">'+r.sides.map(s=>
-      '<div><div class="rcHead"><strong>'+s.grade+'</strong><b>'+esc(dealName(s.id))+'</b></div>'+
-      [['Direct above replacement',reportNum(s.direct)],['Retained market value',s.missing?'Unavailable':Math.round(s.mv).toLocaleString()],['Later trades above replacement',reportNum(s.flip)],['Playoffs above replacement',reportNum(s.po)],['Grade points',f1(s.score)]].map(([k,v])=>'<div class="rcStat">'+k+'<b>'+v+'</b></div>').join('')+
-      '<details class="rcTree"><summary>Trade tree · '+s.tree.length+' deal'+(s.tree.length===1?'':'s')+' ⌄</summary>'+s.tree.map(({n,share},i)=>'<div>'+(i?dealLink(n.t[0],dealDate(n.t[2])+' · '+f1(share*100)+'% credit'):'Original return')+n.items.map(a=>'<small>'+esc(a.label)+' · '+reportNum(share*(a.reg+a.po))+' pts'+(a.next?' → '+dealLink(a.next[0],dealDate(a.next[2])):'')+'</small>').join('')+(n.t[6].length?'<small>FAAB unscored</small>':'')+'</div>').join('')+'</details></div>').join('')+'</div>'+(!r.priced?'<small>Incomplete quotes · market omitted for both sides</small>':'')+'</section>';
+    return '<section class="rcBox"><div class="txTop"><b>Hindsight grades</b><small>'+r.maturity+' · '+r.age+' weeks · '+f1(r.gap)+' point gap</small></div><div class="txGrid">'+r.sides.map(s=>
+      '<div><div class="rcHead"><strong>'+s.grade+'</strong><div><b>'+esc(dealName(s.id))+'</b><small>'+s.result+' · '+reportNum(s.edge)+'</small></div></div>'+
+      [['Regular season',s.direct+s.flip],['Retained value',s.mv],['Playoffs',s.po],['Championship',s.final]].map(([k,v],i)=>'<div class="rcStat"><span>'+k+'<small>'+(i===1?Math.round(v).toLocaleString()+' value'+(s.future?' incl. '+Math.round(s.future).toLocaleString()+' in picks':''):reportNum(v)+' above replacement')+'</small></span><b>'+reportNum(s.parts[i])+' / '+[45,35,15,5][i]+'</b></div>').join('')+
+      '<div class="rcStat"><b>Grade points</b><b>'+f1(s.score)+'</b></div><small>Regular season · '+reportNum(s.direct)+' direct · '+reportNum(s.flip)+' from flips</small>'+
+      (s.proxy?'<small>Includes estimated player values</small>':'')+(s.faab?'<small>FAAB excluded from this tree</small>':'')+
+      '<details class="rcTree"><summary>Trade tree · '+s.tree.length+' deal'+(s.tree.length===1?'':'s')+' ⌄</summary>'+s.tree.map(({n,share},i)=>'<div>'+(i?dealLink(n.t[0],dealDate(n.t[2])+' · '+f1(share*100)+'% credit'):'Original return')+n.items.map(a=>'<small>'+esc(a.label)+' · '+reportNum(share*(a.reg+a.po+a.final))+' pts'+(a.mv?' · '+Math.round(a.mv*share).toLocaleString()+' value':'')+(a.next?' → '+dealLink(a.next[0],dealDate(a.next[2])+' · '+f1(100*(a.weight||0))+'% of package'):'')+'</small>').join('')+'</div>').join('')+'</details></div>').join('')+'</div></section>';
   }
   function reportList(matches,club,open,market){
-    const all=matches.map(t=>reports.get(t[0])),ready=all.filter(r=>!r.reason);
-    const modes=[['best',club==='all'?'Biggest fleeces':'Best trades'],['worst','Worst trades'],['both','Win-win'],['mgr','Managers'],['wait','Provisional']];
+    const all=matches.map(t=>reports.get(t[0])),ready=all;
+    const modes=[['best',club==='all'?'Biggest fleeces':'Best trades'],['worst','Worst trades'],['both','Win-win'],['mgr','Managers'],['even','Even'],['wait','Still developing']];
     let html='<div class="txBar"><div>'+modes.map(([k,v])=>'<button type="button" data-rc="'+k+'" aria-pressed="'+(reportMode===k)+'">'+v+'</button>').join('')+'</div></div>';
-    const worst=reportMode==='worst',mgr=reportMode==='mgr',wait=reportMode==='wait';
+    html+='<div class="txNote">League cutoffs · Clear win +'+f1(rcCuts[2])+'　Fleece +'+f1(rcCuts[1])+'　Generational +'+f1(rcCuts[0])+'</div>';
+    const worst=reportMode==='worst',mgr=reportMode==='mgr',wait=reportMode==='wait',even=reportMode==='even';
     const rows=ready.flatMap(r=>r.sides.filter(s=>club==='all'||s.id===+club).map(s=>({r,s}))).sort((a,b)=>b.s.edge-a.s.edge);
     let list;
     if(mgr){
@@ -9802,9 +9838,9 @@ function showHistoryPanel(id){
         return {id,a,w,l,sum,avg:sum/a.length,rank:sum/(a.length+4)};
       }).sort((a,b)=>b.rank-a.rank);
       html+='<p class="txNote">Ranked by average margin with four neutral trades added to temper small samples. Expand for the full record, best to worst.</p>';
-    }else if(wait||reportMode==='both'){
-      list=all.filter(r=>wait?r.reason:!r.reason&&r.mutual).map(r=>({r,s:r.sides.find(s=>s.id===+club)||r.sides[0]}));
-      if(!wait)list.sort((a,b)=>b.r.sides[1].score-a.r.sides[1].score);
+    }else if(wait||even||reportMode==='both'){
+      list=all.filter(r=>wait?r.maturity!=='Mature':even?r.gap<5&&!r.mutual:r.mutual).map(r=>({r,s:r.sides.find(s=>s.id===+club)||r.sides[0]}));
+      if(even)list.sort((a,b)=>a.r.gap-b.r.gap);else if(!wait)list.sort((a,b)=>b.r.sides[1].score-a.r.sides[1].score);
     }else{
       list=rows.filter(x=>worst?x.s.edge<=-5:x.s.edge>=5);
       if(worst)list.reverse();
@@ -9820,13 +9856,13 @@ function showHistoryPanel(id){
 
   function txCard(t,market,expanded,focus,rank){
     const r=reports.get(t[0]),star=r?.sides.find(s=>s.id===focus);
-    const flag=star?'<b class="rcFlag">#'+rank+'　'+(r.reason?esc(r.reason):r.mutual&&reportMode==='both'?'Win-win · '+f1(r.sides[0].score)+' / '+f1(r.sides[1].score):esc(dealName(focus))+' · '+reportNum(star.edge)+' grade points')+'</b>':'';
+    const flag=star?'<b class="rcFlag">#'+rank+'　'+(r.mutual&&reportMode==='both'?'Win-win · '+f1(r.sides[0].score)+' / '+f1(r.sides[1].score):esc(dealName(focus))+' · '+reportNum(star.edge)+' grade points')+'</b>':'';
 
     const sides=t[3].map(id=>txSide(t,id)).sort((a,b)=>b.pts-a.pts);
     const edge=sides[0].pts-(sides[1]?.pts||0);
     const unresolved=sides.some(s=>s.open),flips=sides.some(s=>s.picks.some(p=>p.next)||s.assets.some(a=>a.next)||s.picks.some(p=>p.selection?.next));
     const preview=s=>[...s.assets.map(a=>dealPlayer(a.pid)),...s.picks.map(p=>p.year+' '+(p.pick?pickLabel(p.r,p.pick[0])+' → '+dealPlayer(p.pick[2]):'R'+p.r+' ('+dealName(p.orig)+')')),...(s.cash>0?['$'+s.cash+' FAAB']:[])].join(' · ')||'No incoming assets';
-    return '<details class="txCard" data-txid="'+t[0]+'" '+(expanded?'open':'')+'><summary>'+flag+'<div class="txTop"><small>'+dealDate(t[2])+' · '+t[1]+' season</small><small>'+(r?.reason?'* '+r.reason:unresolved?'Future picks':flips?'Assets moved again':'Completed')+'　⌄</small></div><div class="txGrid">'+sides.map(s=>'<div class="'+(focus===s.id?'rcFocus':'')+'"><b>'+(r?'<span class="txAccent">'+r.sides.find(x=>x.id===s.id).grade+(r.reason?'*':'')+'　</span>':'')+esc(dealName(s.id))+'</b><div class="txPreview">'+esc(preview(s))+'</div></div>').join('')+'</div></summary>'+
+    return '<details class="txCard" data-txid="'+t[0]+'" '+(expanded?'open':'')+'><summary>'+flag+'<div class="txTop"><small>'+dealDate(t[2])+' · '+t[1]+' season</small><small>'+(r?r.maturity:unresolved?'Future picks':flips?'Assets moved again':'Completed')+'　⌄</small></div><div class="txGrid">'+sides.map(s=>'<div class="'+(focus===s.id?'rcFocus':'')+'"><b>'+(r?'<span class="txAccent">'+r.sides.find(x=>x.id===s.id).grade+' · '+r.sides.find(x=>x.id===s.id).result+'　</span>':'')+esc(dealName(s.id))+'</b><div class="txPreview">'+esc(preview(s))+'</div></div>').join('')+'</div></summary>'+
       '<div class="txBody">'+(r?reportDetail(r):'')+'<div class="txVerdict">'+(edge>.005?esc(dealName(sides[0].id))+' leads by '+f1(edge)+' starter points'+(sides.length>2?' over second place':''):'No starter-point lead')+
       '<small>Direct returns only'+(unresolved?' · Future picks still open':'')+(flips?' · Follow later deals below':'')+'</small></div><div class="txGrid">'+sides.map(s=>txPanel(s,market)).join('')+'</div>'+
       (t[5].length?'<details class="txPaths"><summary>Follow '+t[5].length+' pick'+(t[5].length===1?'':'s')+' through every trade</summary>'+t[5].map(p=>txPath(pickID(p))).join('')+'</details>':'')+'</div></details>';
@@ -9852,7 +9888,7 @@ function showHistoryPanel(id){
       n=keys.length;
       html=keys.slice(0,dealLimit).map(k=>{const a=pathInfo(k);return '<details class="txCard"><summary><div class="txTop"><b>'+esc(pickTitle(k))+'</b><small>'+a.moves.length+' trade'+(a.moves.length===1?'':'s')+'　⌄</small></div><div class="txPreview">'+esc(a.pick?dealPlayer(a.pick[2])+' · drafted by '+dealName(a.pick[1]):'Future pick · '+dealName(a.owner))+'</div></summary>'+txPath(k)+'</details>'}).join('');
     }else html=matches.slice(0,dealLimit).map(t=>txCard(t,market,open.has(t[0]))).join('');
-    $('tradeTrackerStatus').textContent=dealFocus?'Linked record':dealView==='reports'?eligible+' ranked deals · '+(matches.length-eligible)+' provisional · '+n+' results':n+' '+(dealView==='paths'?'distinct picks':'trades')+' · Showing '+Math.min(n,dealLimit);
+    $('tradeTrackerStatus').textContent=dealFocus?'Linked record':dealView==='reports'?eligible+' trades graded · '+n+' results · Showing '+Math.min(n,dealLimit):n+' '+(dealView==='paths'?'distinct picks':'trades')+' · Showing '+Math.min(n,dealLimit);
     area.innerHTML=html||'<p>No matches. Try another player, year or franchise.</p>';
     $('tradeShowMore').hidden=n<=dealLimit;
     $('txFilters').hidden=!!dealFocus;
