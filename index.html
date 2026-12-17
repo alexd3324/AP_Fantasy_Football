@@ -4680,6 +4680,17 @@ body[data-page=trades] #picks>.shead{display:none!important}
  #teamhub .opponentFact{grid-column:1/-1;font-size:13px;padding-left:10px}
 }
 </style>
+<style>
+#matrixSwitch{display:none}
+#hist-rivalries .h2h-wide{overflow-x:auto}
+#history #historyH2HMatrix{min-width:940px!important}
+@media(max-width:800px){
+ #matrixSwitch{display:block;margin:10px 0;padding:9px 12px;border-radius:7px;color:var(--accent);background:var(--tint);font-weight:650}
+ #hist-rivalries.fullMatrix .h2h-wide{display:block}
+ #hist-rivalries.fullMatrix .h2h-small{display:none}
+ #history #historyH2HMatrix th:first-child{width:160px;position:sticky;left:0;z-index:2;background:var(--surface)!important}
+}
+</style>
 </head>
 <body class="league">
 <div class="wrap">
@@ -5105,7 +5116,8 @@ body[data-page=trades] #picks>.shead{display:none!important}
     </div>
     <div class="section-tab-panel" id="hist-rivalries" role="tabpanel">
       <h3 class="section-panel-heading">Head-to-head history</h3>
-      <p class="note">Select a matchup for scores and series history. Includes playoff placement games. ESPN consolation games are excluded.</p>
+      <p class="note">Read each row as that team’s record against the column opponent. Select a record for every meeting. Includes postseason and placement games, excluding ESPN consolation games.</p>
+      <button type="button" id="matrixSwitch" aria-pressed="false">Show full table</button>
       <div class="h2h-wide"><table class="h2h-matrix" id="historyH2HMatrix" aria-label="All-time head-to-head records. Records are from the row team’s perspective."></table></div>
       <div class="h2h-small"><label>Team <select id="historyH2HTeam"></select></label><div id="historyH2HOpponents"></div></div>
       <section id="h2hResult" aria-labelledby="h2hSeriesHeading" hidden></section>
@@ -5255,7 +5267,7 @@ function showHistoryPanel(id){
     analytics:{analytics:'Forecast',power:'Power rankings',advanced:'Advanced',league:'All-play & luck',consistency:'Consistency',h2h:'Head-to-head',profiles:'Team trends',age:'Roster age'},
     teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players',rivalries:'Rivalries'},
     picks:{picks:'Pick projections',health:'Franchise health',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade Center'},
-    history:{history:'All-time standings',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
+    history:{history:'All-time standings','history-h2h':'Head-to-head',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
     rules:{rules:'League rules',settings:'Season settings'}
   };
   function sectionRoute(hash){
@@ -5336,10 +5348,17 @@ function showHistoryPanel(id){
       return finish(1)?'<div class="finalRow"><b>'+y+'</b><div><small>Champion</small>'+name(finish(1))+'</div><div><small>Runner-up</small>'+name(finish(2))+'</div></div>':'';
     }).join('')||'<p>No completed finals available.</p>');
   }
+  function gameOutcome(g,owner){
+    if(g.correctedWinner)return g.correctedWinner===owner?1:-1;
+    return Math.sign(g.fa===owner?g.a-g.b:g.b-g.a);
+  }
   function seriesSummary(meetings){
     const sorted=meetings.slice().sort((x,y)=>y.year-x.year||y.week-x.week);
     const margins=sorted.map(g=>Math.round(g.forPts*100)-Math.round(g.against*100));
-    const w=margins.filter(m=>m>0).length,l=margins.filter(m=>m<0).length,t=margins.length-w-l;
+    const outcomes=sorted.map((g,i)=>g.outcome??Math.sign(margins[i]));
+    const w=outcomes.filter(m=>m>0).length,l=outcomes.filter(m=>m<0).length,t=outcomes.length-w-l;
+    const changed=sorted.find(g=>g.corrected);
+    if(changed)return {record:recStr({w,l,t}),fact:'2025 Week 13 · '+(changed.outcome>0?'Win':'Loss')+' after a stat correction.'};
     const record=recStr({w,l,t}),last=margins[0],when=g=>g.year+' W'+g.week;
     const close=margins.filter(m=>Math.abs(m)<=500).length;
     const net=margins.reduce((a,b)=>a+b,0);
@@ -5408,7 +5427,7 @@ function showHistoryPanel(id){
       if(g.titleGame)add(score,g.fa===owner?g.b:g.a);
       if(!g.reg||g.missingScore)continue;
       if(!series.has(other))series.set(other,[]);
-      series.get(other).push({year:g.year,week:g.week,forPts:score,against:g.fa===owner?g.b:g.a});
+      series.get(other).push({year:g.year,week:g.week,forPts:score,against:g.fa===owner?g.b:g.a,outcome:gameOutcome(g,owner),corrected:!!g.correctedWinner});
       games.push({score,when:g.year+' W'+g.week});
     }
     for(const h of HISTORY){
@@ -5514,7 +5533,7 @@ function showHistoryPanel(id){
     var h = (location.hash || "").replace("#", "");
     h=sectionRoute(h);
     if (h === "scores") h = "matchups";
-    const panels=new Map([['champions','champions'],['history','overall'],['hall','hall'],['records','records'],['recordbook','records'],['record-book','records'],['rivalries','rivalries'],['best','best']]);
+    const panels=new Map([['champions','champions'],['history','overall'],['hall','hall'],['records','records'],['recordbook','records'],['record-book','records'],['rivalries','rivalries'],['history-h2h','rivalries'],['best','best']]);
     if(panels.has(h)){showHistoryPanel('hist-'+panels.get(h));h='history';}
     if (h === "rosters") h = "teamhub";
     $('h-teamhub').textContent=document.body.dataset.page==='rosters'?'Rosters':'Franchises';
@@ -9430,7 +9449,12 @@ function showHistoryPanel(id){
         Object.keys(by).forEach(function(mid){var pair=by[mid];if(pair.length!==2)return;
           var a=pair[0],b=pair[1],fa=owners[a.roster_id],fb=owners[b.roster_id];
           var isRegular=k+1<=regEndH,scoreA=Number(a.points)||0,scoreB=Number(b.points)||0;
-          games.push({year:H.league.season,week:k+1,fa:fa,fb:fb,a:scoreA,b:scoreB,reg:isRegular,missingScore:!Number.isFinite(a.points)||!Number.isFinite(b.points)});
+          // The 2025 W13 official W/L records reflect a later stat correction.
+          // Keep the archived points intact and never infer the corrected margin.
+          const corrected=String(H.league.league_id)==='1180294358624989184'&&k===12&&
+            [fa,fb].includes('992215168148926464')&&[fa,fb].includes('994722015510650880')&&
+            (fa==='992215168148926464'?scoreA<=scoreB:scoreB<=scoreA);
+          games.push({year:H.league.season,week:k+1,fa:fa,fb:fb,a:scoreA,b:scoreB,reg:isRegular,correctedWinner:corrected?'992215168148926464':null,missingScore:!Number.isFinite(a.points)||!Number.isFinite(b.points)});
         });
       });
       seasons.push({year:H.league.season,teams:H.rosters.length,completed:H.weeks.length});
@@ -9637,7 +9661,7 @@ function showHistoryPanel(id){
     const finished=seasons.filter(r=>completed.has(r.year)&&r.n);
     const careers=eraTotals(seasons).map(r=>({...r,...{po:awards.totals[owners.get(r.id)||r.id]?.playoffs||0}}));
     const games=scope.games.filter(g=>g.reg).sort((a,b)=>+a.year- +b.year||a.week-b.week);
-    const scores=games.flatMap(g=>[[g.fa,g.fb,g.a,g.b],[g.fb,g.fa,g.b,g.a]].map(([a,b,p,q])=>({key:a,name:F[a].name,opp:F[b].name,p,q,d:Math.round((p-q)*100)/100,year:+g.year,week:g.week})));
+    const scores=games.flatMap(g=>[[g.fa,g.fb,g.a,g.b],[g.fb,g.fa,g.b,g.a]].map(([a,b,p,q])=>({key:a,name:F[a].name,opp:F[b].name,p:g.correctedWinner?null:p,q,outcome:gameOutcome(g,a),d:g.correctedWinner?null:Math.round((p-q)*100)/100,year:+g.year,week:g.week})));
     const lists=[[],[],[],[]];
     const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
     function add(group,label,items,val,format=String,ascending=false){
@@ -9680,8 +9704,8 @@ function showHistoryPanel(id){
       }
       return results;
     }
-    add(3,'Winning streak',streak(scores,r=>r.d>0,true),r=>r.n);
-    add(3,'Losing streak',streak(scores,r=>r.d<0,true),r=>r.n);
+    add(3,'Winning streak',streak(scores,r=>r.outcome>0,true),r=>r.n);
+    add(3,'Losing streak',streak(scores,r=>r.outcome<0,true),r=>r.n);
     add(3,'Consecutive playoff trips',streak(finished,r=>awards.totals[r.key]?.years.includes(String(r.year))),r=>r.n);
     add(3,'Consecutive winning seasons',streak(finished,r=>r.w>r.l),r=>r.n);
     const titles=['Single game','Single season','Career','Streaks'];
@@ -9895,6 +9919,11 @@ function showHistoryPanel(id){
       (hofMode==='redraft'?'':'<p>Dynasty uses completed Sleeper winners brackets and the lowest Max PF among non-playoff teams for last place.</p>')+
       (skipped.length?'<p>Incomplete results · '+esc(skipped.join(', '))+'</p>':'')+'</details>';
   }
+  $('matrixSwitch').onclick=function(){
+    const full=$('hist-rivalries').classList.toggle('fullMatrix');
+    this.textContent=full?'Show one team':'Show full table';
+    this.setAttribute('aria-pressed',String(full));
+  };
   var historySeries=[], historyH2HData=null;
   function renderHistoryH2H(D){
     seriesData=D;honors();drawTicker();
@@ -9904,8 +9933,9 @@ function showHistoryPanel(id){
     D.games.forEach(function(g){
       var a=records[g.fa][g.fb]||(records[g.fa][g.fb]=[0,0,0]);
       var b=records[g.fb][g.fa]||(records[g.fb][g.fa]=[0,0,0]);
-      a[g.a>g.b?0:g.a<g.b?1:2]++;
-      b[g.b>g.a?0:g.b<g.a?1:2]++;
+      const result=gameOutcome(g,g.fa);
+      a[result>0?0:result<0?1:2]++;
+      b[result<0?0:result>0?1:2]++;
     });
     function teamName(id){return F[id].name;}
     function matchupButton(a,b,record,showName){
@@ -9956,7 +9986,7 @@ function showHistoryPanel(id){
     var reg=gs.filter(function(g){return g.reg;}),post=gs.filter(function(g){return !g.reg;});
     function summary(games){
       var w=0,l=0,t=0,pf=0,pa=0;
-      games.forEach(function(g){var x=g.fa===a?g.a:g.b,y=g.fa===a?g.b:g.a;pf+=x;pa+=y;if(x>y)w++;else if(x<y)l++;else t++;});
+      games.forEach(function(g){var x=g.fa===a?g.a:g.b,y=g.fa===a?g.b:g.a;pf+=x;pa+=y;const outcome=gameOutcome(g,a);if(outcome>0)w++;else if(outcome<0)l++;else t++;});
       return {w:w,l:l,t:t,pf:pf,pa:pa,n:games.length};
     }
     var r=summary(reg),p=summary(post),all=summary(gs);
@@ -9964,13 +9994,17 @@ function showHistoryPanel(id){
     function card(label,value){return '<div class="h2h-stat"><small>'+esc(label)+'</small><strong>'+esc(String(value))+'</strong></div>';}
     var rows=gs.map(function(g){
       var x=g.fa===a?g.a:g.b,y=g.fa===a?g.b:g.a;
+      if(g.correctedWinner){
+        const won=gameOutcome(g,a)>0;
+        return '<tr class="'+(won?'win':'loss')+'"><td>2025</td><td>Week 13</td><td>Regular season</td><td class="num">Stat correction</td><td><strong>'+(won?'Win':'Loss')+'</strong></td><td class="num">—</td></tr>';
+      }
       var result=x>y?'Win':x<y?'Loss':'Tie',cls=x>y?'win':x<y?'loss':'';
       return '<tr class="'+cls+'"><td>'+esc(String(g.year))+'</td><td>Week '+g.week+'</td><td>'+(g.reg?'Regular season':'Postseason')+'</td><td class="num">'+f2(x)+' – '+f2(y)+'</td><td><strong>'+result+'</strong></td><td class="num">'+(x>y?'+':'')+f2(x-y)+'</td></tr>';
     }).join('');
     var result=$('h2hResult');
     result.hidden=false;
     result.innerHTML='<div class="h2h-panel"><h4 id="h2hSeriesHeading" tabindex="-1">'+historyClub(a,nameA)+' vs '+historyClub(b,nameB)+'</h4>'+
-      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('Series record',all.w+'–'+all.l+'–'+all.t)+card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—')+'</div>'+
+      '<div class="h2h-overview">'+card('Regular-season record',r.w+'–'+r.l+'–'+r.t)+card('Postseason record',p.w+'–'+p.l+'–'+p.t)+card('Series record',all.w+'–'+all.l+'–'+all.t)+(gs.some(g=>g.correctedWinner)?'<p class="h2h-warning" style="grid-column:1/-1">The 2025 Week 13 stat correction gave Dan Campburgers the win. Sleeper still lists the original scores, so corrected totals and margins are unavailable.</p>':card('Total points · '+nameA,f2(all.pf))+card('Total points · '+nameB,f2(all.pa))+card('Average point differential',all.n?f1((all.pf-all.pa)/all.n)+' pts':'—'))+'</div>'+
       '<div><h4 style="font-size:19px;margin:0 0 12px">Every recorded meeting</h4><div class="scroll h2h-list"><table><thead><tr><th>Season</th><th>Week</th><th>Stage</th><th class="num">'+esc(nameA)+' – '+esc(nameB)+'</th><th>Result</th><th class="num">Margin</th></tr></thead><tbody>'+ (rows||'<tr><td colspan="6">No completed meetings found.</td></tr>')+'</tbody></table></div></div>'+
       '<p class="h2h-warning">'+eraLabel()+' · '+(hofMode==='redraft'?'ESPN via League Legacy':hofMode==='dynasty'?'Sleeper':'ESPN via League Legacy and Sleeper')+'. Includes playoff placement games. '+(D.partial?'Some results are missing.':'')+'</p></div>';
   }
@@ -10682,7 +10716,7 @@ document.querySelectorAll('#analytics .section-tabs, #history .section-tabs').fo
     var section=nav.closest('section');
     if(section.id==='history'){
       const hash=btn.dataset.panel.slice(5);
-      window.history.replaceState(null,'','#'+(hash==='overall'?'history':hash));
+      window.history.replaceState(null,'','#'+(hash==='overall'?'history':hash==='rivalries'?'history-h2h':hash));
     }
     var target=section.querySelector('#'+btn.dataset.panel);
     if(!target) return;
