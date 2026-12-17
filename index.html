@@ -3577,7 +3577,7 @@ body[data-page=standings] #standings>.shead,body:not([data-page=standings]) #sta
 body:not([data-page=playoffs]) #standings :is(#standNote,#wildcardDetails,.hq-bracket-column),
 body:not([data-page=simulations]) #standings :is(#scenarioExplorer,#simNotice),
 body[data-page=simulations] #standings :is(.hq-split-layout,#standViewNote),body[data-page=rosters] #hubOverview,body[data-page=teamhub] #teamhub :is(#hubRosterPanel,#hubPositionTabs),
-body[data-page=rosters] #teamhub #hubNewsPanel,body[data-page=rivalries] #history>.section-page-head{display:none!important}
+body[data-page=rosters] #teamhub #hubNewsPanel{display:none!important}
 #standings #standViewNote:empty,#simNotice[hidden]{display:none!important}
 body[data-page=playoffs] #standings .hq-split-layout{display:flex!important;flex-direction:column-reverse;gap:18px}
 body[data-page=playoffs] #standings .hq-split-layout>*{width:100%;min-width:0}
@@ -4663,24 +4663,6 @@ body[data-page=trades] #picks>.shead{display:none!important}
 #dpBody .dpGame{min-width:0;overflow-wrap:anywhere}
 </style>
 <style>
-#teamhub .seriesNote{font:500 12px/1.5 var(--body);color:var(--muted);padding:5px 0}
-#teamhub .profileRivals{grid-column:1/-1;border-top:1px solid var(--line);padding-top:15px}
-#teamhub .opponentRow{display:grid;grid-template-columns:minmax(185px,1fr) 110px 2fr;align-items:center;gap:18px;padding:10px 0}
-#teamhub .opponentName .historyClub{display:flex;align-items:center;gap:10px;font:700 15px/1.35 var(--body);overflow-wrap:anywhere}
-#teamhub .opponentName .score-avatar{display:inline-grid;position:relative;place-items:center;flex:none;width:32px;height:32px;background:var(--tint);color:var(--accent);font-size:11px}
-#teamhub .opponentName .score-avatar img{position:absolute;inset:0;width:100%;height:100%}
-#teamhub .opponentName>span:last-child{display:block;margin:-5px 0 0 42px;font:500 12px/1.5 var(--body);color:var(--muted)}
-#teamhub .opponentRow .opponentRecord strong{font:800 20px/1.15 var(--body);font-variant-numeric:tabular-nums;color:var(--accent);margin-top:2px}
-#teamhub .opponentFact{font:500 14px/1.5 var(--body);border-left:2px solid var(--accent);padding-left:14px}
-#teamhub .profileRivals summary{cursor:pointer;font:650 13px/1.5 var(--body);padding:6px 0;color:var(--accent)}
-#teamhub .profileRivals .opponentRow+.opponentRow{border-top:1px solid var(--line)}
-@media(max-width:720px){
- #teamhub .opponentRow{grid-template-columns:minmax(0,1fr) auto;gap:10px}
- #teamhub .opponentRecord{text-align:right}
- #teamhub .opponentFact{grid-column:1/-1;font-size:13px;padding-left:10px}
-}
-</style>
-<style>
 #matrixSwitch{display:none}
 #hist-rivalries .h2h-wide{overflow-x:auto}
 #history #historyH2HMatrix{min-width:940px!important}
@@ -5265,13 +5247,14 @@ function showHistoryPanel(id){
     standings:{standings:'Standings',pf:'PF race',dispatch:'Dynasty Dispatch',moves:'Transactions'},
     matchups:{matchups:'Matchups',predictions:'AP Predictions',live:'Live odds',playoffs:'Playoffs',simulations:'Simulations'},
     analytics:{analytics:'Forecast',power:'Power rankings',advanced:'Advanced',league:'All-play & luck',consistency:'Consistency',h2h:'Head-to-head',profiles:'Team trends',age:'Roster age'},
-    teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players',rivalries:'Rivalries'},
+    teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players'},
     picks:{picks:'Pick projections',health:'Franchise health',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade Center'},
     history:{history:'All-time standings','history-h2h':'Head-to-head',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
     rules:{rules:'League rules',settings:'Season settings'}
   };
   function sectionRoute(hash){
     let key=/^team-\d+$/.test(hash)?'teamhub':hash;
+    if(key==='rivalries')key='history-h2h';
     if(key==='scores')key='matchups';
     if(['record-book','recordbook'].includes(key))key='records';
     const group=Object.keys(destinations).find(g=>Object.hasOwn(destinations[g],key))||'standings';
@@ -5352,57 +5335,6 @@ function showHistoryPanel(id){
     if(g.correctedWinner)return g.correctedWinner===owner?1:-1;
     return Math.sign(g.fa===owner?g.a-g.b:g.b-g.a);
   }
-  function seriesSummary(meetings){
-    const sorted=meetings.slice().sort((x,y)=>y.year-x.year||y.week-x.week);
-    const margins=sorted.map(g=>Math.round(g.forPts*100)-Math.round(g.against*100));
-    const outcomes=sorted.map((g,i)=>g.outcome??Math.sign(margins[i]));
-    const w=outcomes.filter(m=>m>0).length,l=outcomes.filter(m=>m<0).length,t=outcomes.length-w-l;
-    const changed=sorted.find(g=>g.corrected);
-    if(changed)return {record:recStr({w,l,t}),fact:'2025 Week 13 · '+(changed.outcome>0?'Win':'Loss')+' after a stat correction.'};
-    const record=recStr({w,l,t}),last=margins[0],when=g=>g.year+' W'+g.week;
-    const close=margins.filter(m=>Math.abs(m)<=500).length;
-    const net=margins.reduce((a,b)=>a+b,0);
-    let run=0;
-    while(run<margins.length&&Math.sign(margins[run])===Math.sign(last))run++;
-    const min=Math.min(...margins.map(Math.abs)),i=margins.findIndex(m=>Math.abs(m)===min);
-    let fact;
-    if(t)fact='Tied at '+f2(sorted[i].forPts)+' in '+when(sorted[i])+'.';
-    else if(run>=3)fact=(last>0?'Won':'Lost')+' the last '+run+' meetings by an average of '+f2(Math.abs(margins.slice(0,run).reduce((a,b)=>a+b,0))/(run*100))+' points.';
-    else if(min<=100&&margins.length>1)fact='Closest finish · '+(margins[i]>0?'won':'lost')+' by '+f2(min/100)+' in '+when(sorted[i])+'.';
-    else if(close>=3)fact=close+' of '+margins.length+' games came down to five points or fewer.';
-    else if(w!==l&&net*(w-l)<0)fact=(net>0?'Ahead':'Behind')+' by '+f2(Math.abs(net)/100)+' total points despite '+(w>l?'leading':'trailing')+' the series.';
-    else if(!net)fact='Both teams scored exactly the same total across the series.';
-    else if(margins.length>=3&&Math.abs(net)<=250*margins.length)fact=(net>0?'Ahead':'Behind')+' by just '+f2(Math.abs(net)/100)+' total points across '+margins.length+' games.';
-    else if(margins.length>=5&&Math.abs(w-l)>=4){
-      const recent=margins.slice(0,5);
-      fact='Last five meetings · '+recStr({w:recent.filter(m=>m>0).length,l:recent.filter(m=>m<0).length,t:0})+' with '+f2(sorted.slice(0,5).reduce((a,g)=>a+g.forPts,0)/5)+' points per game.';
-    }
-    else if(margins.length>1)fact='Closest finish · '+(margins[i]>0?'won':'lost')+' '+f2(sorted[i].forPts)+'–'+f2(sorted[i].against)+' in '+when(sorted[i])+'.';
-    else fact=when(sorted[0])+' · '+(last>0?'Won':'Lost')+' by '+f2(Math.abs(last)/100)+' points.';
-    return {record,fact};
-  }
-  function profileRivals(series,D,partial,owner,seasons){
-    if(!series.size)return '';
-    const rows=[...series].map(([key,games])=>({key,n:games.length,name:D.franchise[key]?.name||'Opponent',...seriesSummary(games)}))
-      .sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
-    const row=r=>'<div class="opponentRow"><div class="opponentName">'+historyClub(r.key,r.name,true)+'<span>'+r.n+(r.n===1?' meeting':' meetings')+'</span></div><div class="opponentRecord"><small>Record vs.</small><strong>'+esc(r.record)+'</strong></div><div class="opponentFact">'+esc(r.fact)+'</div></div>';
-    const mismatches=[];
-    if(!partial){
-      const all=[...series.values()].flat();
-      for(const season of seasons){
-        const games=all.filter(g=>+g.year===+season.year);
-        if(games.length&&games.length===season.w+season.l+season.t){
-          const record=seriesSummary(games).record;
-          if(record!==recStr(season))mismatches.push(season.year+' weekly scores give '+record+'. The official standings show '+recStr(season)+'.');
-        }
-      }
-    }
-    const note=mismatches.length?'<div class="seriesNote">Head-to-head records use weekly scores. '+esc(mismatches.join(' '))+'</div>':'';
-    const expanded=document.querySelector('.profileRivals details[open]')?.dataset.owner===String(owner);
-    const top=rows.filter(r=>r.n===rows[0].n),others=rows.slice(top.length);
-    return '<div class="profileRivals"><small>Most regular-season meetings'+(partial?' · partial history':'')+'</small>'+
-      top.map(row).join('')+note+(others.length?'<details data-owner="'+esc(String(owner))+'"'+(expanded?' open':'')+'><summary>Other opponents ('+others.length+')</summary>'+others.map(row).join('')+'</details>':'')+'</div>';
-  }
   function career(id,D,line){
     const owner=S.T[id].r.owner_id,slots=anchorOwners(),rows=eraData(D).filter(r=>(slots.get(r.id)||r.id)===owner).sort((a,b)=>b.year-a.year);
     if(!rows.length)return '';
@@ -5419,15 +5351,13 @@ function showHistoryPanel(id){
       }
     }
     const total=eraTotals(rows)[0],titles=rows.filter(r=>r.rank===1).map(r=>r.year);
-    let po={w:0,l:0,t:0},games=[],series=new Map();
+    let po={w:0,l:0,t:0},games=[];
     const add=(a,b)=>{po[a>b?'w':a<b?'l':'t']++};
     for(const g of oldSchedule(D).concat(D.games.filter(g=>+g.year>=2023))){
       if((g.fa!==owner&&g.fb!==owner)||!Number.isFinite(g.a)||!Number.isFinite(g.b))continue;
-      const other=g.fa===owner?g.fb:g.fa,score=g.fa===owner?g.a:g.b;
+      const score=g.fa===owner?g.a:g.b;
       if(g.titleGame)add(score,g.fa===owner?g.b:g.a);
       if(!g.reg||g.missingScore)continue;
-      if(!series.has(other))series.set(other,[]);
-      series.get(other).push({year:g.year,week:g.week,forPts:score,against:g.fa===owner?g.b:g.a,outcome:gameOutcome(g,owner),corrected:!!g.correctedWinner});
       games.push({score,when:g.year+' W'+g.week});
     }
     for(const h of HISTORY){
@@ -5443,7 +5373,6 @@ function showHistoryPanel(id){
     return line('Regular season · career',recStr(total))+line('Playoff record'+(partial?' · partial':''),recStr(po))+
       line('Career all-play',recStr({w:total.aw,l:total.al,t:total.at}))+
       (games.length?line('Best week',show(games.at(-1)))+line('Lowest week',show(games[0])):'')+
-      profileRivals(series,D,partial||D.allPlaySkipped>0,owner,rows)+
       '<div class="honorRoll">'+(titles.length?titles.map(y=>'<b>★ '+y+' Champion</b>').join(''):'')+'<small>Season history · non-playoff finishes by Max PF</small><div>'+rows.map(r=>'<span>'+r.year+' &nbsp; '+recStr(r)+(r.rank?' · #'+r.rank:'')+'</span>').join('')+'</div>'+(partial?'<small>Some historical games are unavailable.</small>':'')+'</div>';
   }
   const definitions=[
@@ -5533,7 +5462,7 @@ function showHistoryPanel(id){
     var h = (location.hash || "").replace("#", "");
     h=sectionRoute(h);
     if (h === "scores") h = "matchups";
-    const panels=new Map([['champions','champions'],['history','overall'],['hall','hall'],['records','records'],['recordbook','records'],['record-book','records'],['rivalries','rivalries'],['history-h2h','rivalries'],['best','best']]);
+    const panels=new Map([['champions','champions'],['history','overall'],['hall','hall'],['records','records'],['recordbook','records'],['record-book','records'],['history-h2h','rivalries'],['best','best']]);
     if(panels.has(h)){showHistoryPanel('hist-'+panels.get(h));h='history';}
     if (h === "rosters") h = "teamhub";
     $('h-teamhub').textContent=document.body.dataset.page==='rosters'?'Rosters':'Franchises';
