@@ -4673,6 +4673,62 @@ body[data-page=trades] #picks>.shead{display:none!important}
  #history #historyH2HMatrix th:first-child{width:160px;position:sticky;left:0;z-index:2;background:var(--surface)!important}
 }
 </style>
+<style>
+body:not([data-page=standings]) #postHome,#postHome[hidden]{display:none!important}
+#postHome{background:linear-gradient(115deg,var(--tint),transparent 60%),var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+.poHead,.poHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#postHome .poHead h2{margin:4px 0 0;font-size:clamp(25px,3vw,36px);line-height:1.1}
+.poHead small,.poMeta,.poHeading span{font:700 11px/1.4 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.poHead small,.poHead>a,.poStamp a,.poCurrent .poHeading{color:var(--accent)}
+.poHead>a{font:700 14px var(--body);white-space:nowrap}
+.poNow,.poGrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;margin-top:14px}
+.poGrid{gap:24px}
+.poRound,.poSlots{display:flex;flex-direction:column;gap:12px;min-width:0}
+.poSlots{flex:1;justify-content:center}
+.poHeading{font:750 16px var(--body);border-top:3px solid var(--line);padding-top:10px}
+.poCurrent .poHeading{border-color:var(--accent)}
+.poGame{background:var(--surface);border:1px solid var(--line);border-radius:10px;position:relative;min-width:0;overflow-wrap:anywhere}
+.poRound:not(:last-child) .poGame:after{content:"";position:absolute;width:24px;top:50%;left:100%;border-top:2px solid var(--line)}
+.poRound:last-child .poGame:before{content:"";position:absolute;right:100%;width:13px;border-top:2px solid var(--line);top:50%}
+.poRound:nth-last-child(2) .poGame:after{width:12px;height:calc(50% + 8px);border-right:2px solid var(--line)}
+.poRound:nth-last-child(2) .poGame:last-child:after{top:auto;bottom:50%;border-top:none;border-bottom:2px solid var(--line)}
+.poMeta,.poSide,.poClub{display:flex;gap:9px;align-items:center}
+.poSide,.poWait,.poMeta,.poFoot,.poPick{padding:9px 12px;font-variant-numeric:tabular-nums}
+.poMeta span:first-child,.poClub{flex:1}
+.poMeta span:last-child,.poSide strong{width:58px;text-align:right}
+.poMeta{font-size:10px;background:var(--soft);border-radius:10px 10px 0 0}
+.poSide,.poWait{font:650 14px/1.35 var(--body);min-height:50px}
+.poWait{display:flex;align-items:center;color:var(--muted);font-size:13px}
+.poSide>span,.poFoot,.poStamp{font:550 12px/1.45 var(--body);color:var(--muted)}
+#standings .poClub{color:var(--fg);text-decoration:none;min-width:0}
+#standings .poClub:hover,.poSide b{color:var(--accent)}
+#standings .poClub .score-avatar{position:relative;display:grid;place-items:center;background:var(--tint);width:29px;height:29px;font-size:10px;flex:none}
+.poClub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poSide strong{font-size:15px}
+.poWon strong{color:var(--positive)}
+.poWon{background:var(--tint)}
+.poFoot,.poDetails,.poPick,.poSide+.poSide,.poWait+.poWait{border-top:1px solid var(--line)}
+.poStamp,.poDetails,.poPlacement .poGame{margin-top:10px}
+.poDetails{padding-top:10px;font:600 13px/1.5 var(--body)}
+.poDetails summary{cursor:pointer}
+.poPick{display:grid;grid-template-columns:75px 1fr 1fr;gap:8px;overflow-wrap:anywhere}
+.poPick span:last-child{color:var(--muted)}
+@media(max-width:1020px){
+.poGrid{grid-auto-flow:row}
+.poSlots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.poRound .poGame:after,.poRound .poGame:before{display:none}
+}
+@media(max-width:720px){
+.poNow,.poSlots{grid-auto-flow:row;gap:10px}
+#postHome{padding:12px}
+.poHead>a,.poSide{font-size:13px}
+.poSide,.poMeta,.poPick{padding:8px;gap:6px}
+.poPick{grid-template-columns:60px 1fr 1fr;font-size:12px}
+.poSide strong,.poMeta span:last-child{width:49px}
+}
+body[data-page=playoffs] #standings:has(#projectedBracket.is-live) :is(.shead,#standViewNote,.hq-standings-column){display:none!important}
+.poFoot b{color:var(--accent);white-space:nowrap}
+</style>
 </head>
 <body class="league">
 <div class="wrap">
@@ -4720,6 +4776,7 @@ body[data-page=trades] #picks>.shead{display:none!important}
       <h2 id="h-standings">Headquarters</h2>
       <p class="note" id="standNote"></p>
     </div>
+    <section id="postHome" aria-label="Playoff overview" hidden></section>
     <div id="apGames" aria-label="Weekly scoreboard"></div>
     <div class="standIntro"><h2>Standings</h2><div id="pulse"></div></div><p id="simNotice" hidden></p>
     <div class="stand-viewbar">
@@ -5767,7 +5824,7 @@ function showHistoryPanel(id){
     const base=API+'/league/'+LEAGUE_ID;
     const read=async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('Feed unavailable');return r.json()};
     try{
-      const [league,rows,nfl,bracket,traded]=await Promise.all([read(base),read(base+'/matchups/'+w).then(data=>{if(epoch===liveEpoch){S.weeks[w]=data;drawTicker();}return data}),read('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+S.league.season+'&seasontype=2&week='+w+'&limit=100'),w>end?read(base+'/winners_bracket'):null,read(base+'/traded_picks'),loadProjections(w)]);
+      const [league,rows,nfl,bracket,traded]=await Promise.all([read(base),read(base+'/matchups/'+w).then(data=>{if(epoch===liveEpoch){S.weeks[w]=data;drawTicker();if(liveBracket())renderProjectedBracket();}return data}),read('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+S.league.season+'&seasontype=2&week='+w+'&limit=100'),w>end?read(base+'/winners_bracket'):null,read(base+'/traded_picks'),loadProjections(w)]);
       if(epoch!==liveEpoch)return;
       if(league.settings.last_scored_leg!==S.lastScored||league.settings.leg!==S.league.settings.leg){init();return;}
       if(bracket)S.bracket=bracket;
@@ -6554,43 +6611,81 @@ function showHistoryPanel(id){
     return type===1&&r===rounds?[first,first+1]:[first];
   }
   function renderLiveBracket(el){
-    var games=S.bracket.slice(),rounds=Math.max.apply(null,games.map(function(g){return g.r;}));
-    var finalGame=games.find(function(g){return g.p===1;});
-    // Walk back from the title game so each column lines up with the game it feeds.
-    var path=[],level=finalGame?[finalGame]:[];
-    while(level.length){
-      path.unshift(level);
-      var prev=[];
-      level.forEach(function(g){[g.t1_from,g.t2_from].forEach(function(f){
-        if(f&&f.w!=null){var m=games.find(function(x){return x.m===f.w;});if(m)prev.push(m);}
-      });});
-      level=prev;
+    const games=S.bracket,final=games.find(g=>g.p===1),home=$('postHome');
+    home.hidden=true;
+    if(!final){el.innerHTML='<p>Waiting for the championship bracket from Sleeper.</p>';return}
+    const source=f=>games.find(g=>g.m===(f?.w??f?.l));
+    const side=(g,k)=>g[k]??source(g[k+'_from'])?.[g[k+'_from']?.l?'l':'w'];
+    const sides=g=>[side(g,'t1'),side(g,'t2')];
+    const path=[[final]];
+    while(path.length<final.r){
+      const prev=path[0].flatMap(g=>[g.t1_from,g.t2_from]).filter(f=>f?.w).map(source).filter(Boolean);
+      if(!prev.length)break;
+      path.unshift(prev);
     }
-    var seeds=S.order.slice(0,Number((S.league.settings||{}).playoff_teams)||6);
-    function team(id,g,from){
-      if(id==null)return '<div class="bracket-placeholder">'+(from?(from.w!=null?'Winner':'Loser')+' of game '+(from.w!=null?from.w:from.l):'To be decided')+'</div>';
-      var weeks=roundWeeks(g.r,rounds),total=0,scored=false;
-      weeks.forEach(function(w){(S.weeks[w]||[]).forEach(function(e){if(e.roster_id===id){total+=Number(e.points)||0;if(Number(e.points)>0)scored=true;}});});
-      var seed=seeds.indexOf(id)+1;
-      return '<div class="bracket-team'+(g.w===id?' bracket-winner':'')+'"><span class="bracket-seed">'+(seed||'–')+'</span><strong>'+esc(tname(id))+'</strong>'+(scored?'<span class="bracket-score">'+f2(total)+'</span>':'<small>'+esc(recStr(S.T[id]))+'</small>')+'</div>';
+    const main=path.flat(),other=games.filter(g=>!main.includes(g));
+    const field=[...new Set(main.flatMap(sides).filter(Boolean))],seeds=S.order.slice(0,6);
+    const eliminated=main.map(g=>g.l).filter(Boolean);
+    const current=path.find(level=>level.some(g=>!g.w))||[final];
+    const title=g=>g===final?'Championship':g.r===final.r-1?'Semifinals':'Wild card';
+    const weeks=g=>roundWeeks(g.r,final.r);
+    const week=g=>weeks(g).length===1?'Week '+weeks(g)[0]:'Weeks '+weeks(g).join('–');
+    const odds=liveResult?.w===S.leg&&liveResult.w>regEnd()&&!pfPaused&&!final.w&&
+      !eliminated.some(id=>liveResult.models[id]?.title)&&field.length===6?liveResult:null;
+    const label=id=>esc(tname(id));
+    const team=id=>'<a class="poClub" href="#team-'+id+'">'+teamAvatar(id)+'<span>'+label(id)+'</span></a>';
+    function slot(g){
+      const ids=sides(g),next=main.find(n=>[n.t1_from,n.t2_from].some(f=>f?.w===g.m));
+      const opp=next&&side(next,next.t1_from?.w===g.m?'t2':'t1');
+      const entries=ids.map(id=>weeks(g).map(w=>S.weeks[w]?.find(e=>e.roster_id===id)));
+      const scored=entries.flat().some(e=>e?.points)||g.w||weeks(g).some(w=>S.weeks[w]?.some(e=>e.points)&&ids.every(Boolean));
+      const state=g.w?'Final':scored?'In progress':ids.every(Boolean)?'Upcoming':'Pending';
+      const showOdds=odds&&main.includes(g)&&!g.w&&ids.some(Boolean);
+      const rows=ids.map((id,i)=>{
+        if(!id){
+          const f=g[i?'t2_from':'t1_from'],prev=source(f),pair=prev&&sides(prev);
+          return '<div class="poWait">'+(f?(f.w?'Winner':'Loser')+' of '+(pair?.every(Boolean)?pair.map(label).join(' / '):prev?.r===final.r-1?'semifinal '+(path.at(-2).indexOf(prev)+1):'game '+(f.w||f.l)):'To be decided')+'</div>';
+        }
+        const seed=seeds.indexOf(id)+1,points=entries[i].filter(e=>Number.isFinite(e?.points));
+        const score=scored?(points.length?f2(points.reduce((a,e)=>a+e.points,0)):'—'):esc(recStr(S.T[id]));
+        const chance=showOdds?odds.models[id].title*100/odds.n:0;
+        return '<div class="poSide'+(id===g.w?' poWon':'')+'"><span>'+(seed?'#'+seed:'–')+'</span>'+team(id)+
+          (showOdds?'<b>'+(chance>0&&chance<.1?'&lt;0.1':chance.toFixed(1))+'%</b>':'')+'<strong>'+score+'</strong></div>';
+      }).join('');
+      const byeOdds=opp&&showOdds&&g.r===1?' · <b>'+(100*odds.models[opp].title/odds.n).toFixed(1)+'% title odds</b>':'';
+      const foot=g===final?(g.w?'Champion · '+label(g.w):'AP Fantasy Football'):(next?(g.w?'Advances':'Winner')+(opp?' to face '+label(opp)+byeOdds:' to the championship'):'');
+      return '<article class="poGame"><div class="poMeta"><span>'+state+'</span>'+(showOdds?'<span>Title odds</span>':'')+(ids.some(Boolean)?'<span>'+(scored?'Score':'Record')+'</span>':'')+'</div>'+rows+(foot?'<div class="poFoot">'+foot+'</div>':'')+'</article>';
     }
-    function slot(g,label){return '<div class="bracket-game"><span class="bracket-game-label">'+esc(label)+' · Game '+g.m+'</span>'+team(g.t1,g,g.t1_from)+team(g.t2,g,g.t2_from)+(g.p===1?'<div class="bracket-game-sub"><span class="bracket-champion">'+(g.w!=null?'🏆 '+esc(tname(g.w)):'Champion to be determined')+'</span></div>':'')+'</div>';}
-    function weekLabel(r){var w=roundWeeks(r,rounds);return w.length>1?'Weeks '+w[0]+'–'+w[1]:'Week '+w[0];}
-    var names=path.length===3?['Wild Card','Semifinals','Championship']:path.map(function(_,i){return i===path.length-1?'Championship':'Round '+(i+1);});
-    var classes=path.length===3?['wild-round','semi-round','final-round']:path.map(function(){return '';});
-    var main=path.reduce(function(a,l){return a.concat(l);},[]);
-    var others=games.filter(function(g){return main.indexOf(g)<0;}).sort(function(a,b){return a.r-b.r||a.m-b.m;});
-    el.innerHTML='<div class="bracket-viewport" tabindex="0" role="region" aria-label="Playoff bracket by round"><div class="bracket-grid">'+
-      path.map(function(level,i){return '<div class="bracket-round '+classes[i]+'"><h3>'+names[i]+' · '+weekLabel(level[0].r)+'</h3>'+level.map(function(g){return slot(g,g.p===1?'AP TITLE GAME':names[i]);}).join('')+'</div>';}).join('<div class="bracket-connector" aria-hidden="true"></div>')+
-      '</div></div>'+
-      (others.length?'<details class="bracket-method"><summary>Placement games</summary><div class="bracket-placement">'+others.map(function(g){return slot(g,(g.p?(g.p===3?'3rd':g.p+'th')+' place':'Placement')+' · '+weekLabel(g.r));}).join('')+'</div></details>':'');
-    var inBracket={};games.forEach(function(g){[g.t1,g.t2].forEach(function(id){if(id!=null)inBracket[id]=true;});});
-    var missing=seeds.filter(function(id){return !inBracket[id];});
-    $('bracketSimStatus').textContent=missing.length?'Check the commissioner settings: Sleeper’s bracket does not include '+list(missing.map(tname))+', who qualify under this site’s seeding.':'';
-    requestAnimationFrame(drawFixedBracketLines);
+    const stamp=odds?'<div class="poStamp">Title odds · '+odds.n.toLocaleString()+' simulations · '+new Date(odds.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · <a href="#live">Live odds →</a></div>':'';
+    const year=+S.league.season+1;
+    function draft(){
+      if(field.length!==6||S.ids.length!==12)return '';
+      const out=S.ids.filter(i=>!field.includes(i)).sort((a,b)=>S.T[a].max-S.T[b].max||S.T[a].pf-S.T[b].pf);
+      if(!S.analyticsSafe||out.some(i=>!Number.isFinite(S.T[i].max)))return '';
+      const pick=n=>'1.'+String(n).padStart(2,'0');
+      const rows=out.concat(eliminated.slice().sort((a,b)=>(placedSlot(a)||main.find(g=>g.l===a).r*2+5)-(placedSlot(b)||main.find(g=>g.l===b).r*2+5)),final.w?[final.w]:[]).map(id=>{
+        const pos=out.indexOf(id)+1||placedSlot(id);
+        const loss=main.find(g=>g.l===id);
+        const owner=S.healthTradesMissing||!S.traded?null:holder(year,1,id);
+        return '<div class="poPick"><b>'+(pos?pick(pos):loss?.r===1?'1.07–08':loss?.r===2?'1.09–10':'1.11')+'</b><span>'+label(id)+'</span><span>'+(owner?owner===id?'Own pick':label(owner):'Unknown')+'</span></div>';
+      }).join('');
+      return '<details class="poDetails"><summary>'+year+' draft · First round</summary><div class="poStamp">Projected by Max PF for non-playoff teams. Placement games settle the remaining slots.</div><div class="poPick"><b>Slot</b><b>Original team</b><b>Pick owner</b></div>'+rows+'</details>';
+    }
+    function update(node,html){
+      const open=[...node.querySelectorAll('details')].map(d=>d.open);
+      node.innerHTML=html;
+      node.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+    }
+    const picks=draft();
+    update(home,'<div class="poHead"><div><small>'+S.league.season+' PLAYOFFS · '+week(current[0])+'</small><h2>'+(final.w?'Champion · '+label(final.w):title(current[0]))+'</h2></div><a href="#playoffs">Full bracket →</a></div><div class="poNow">'+current.map(slot).join('')+'</div>'+stamp+picks);
+    home.hidden=false;
+    update(el,'<div class="poGrid">'+path.map(level=>'<div class="poRound'+(level===current?' poCurrent':'')+'"><div class="poHeading">'+title(level[0])+' <span>'+week(level[0])+'</span></div><div class="poSlots">'+level.map(slot).join('')+'</div></div>').join('')+'</div>'+stamp+
+      (other.length?'<details class="poDetails"><summary>Placement games</summary><div class="poNow">'+other.map(g=>'<div class="poPlacement">'+g.p+(g.p===3?'rd':'th')+' place · '+week(g)+slot(g)+'</div>').join('')+'</div></details>':'')+picks);
+    $('bracketSimStatus').textContent=seeds.some(id=>!field.includes(id))?'Sleeper’s bracket differs from the projected field. Seeds reflect site standings.':'';
   }
   function renderProjectedBracket(){
     var live=liveBracket();
+    if(!live)$('postHome').hidden=true;
     $('scenarioExplorer').hidden=standView!=='playoffs'||live||!S.analyticsSafe;
     if(live){$('wildcardDetails').hidden=true;$('apOdds').hidden=true;}
     $('simulatePlayoffsBtn').hidden=live;
