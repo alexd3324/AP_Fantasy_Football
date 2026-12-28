@@ -4727,6 +4727,33 @@ body:not([data-page=standings]) #postHome,#postHome[hidden]{display:none!importa
 .poSide strong,.poMeta span:last-child{width:49px}
 }
 body[data-page=playoffs] #standings:has(#projectedBracket.is-live) :is(.shead,#standViewNote,.hq-standings-column){display:none!important}
+#bracketContent .pxHeader{margin:22px 0 10px;font:750 19px/1.25 var(--body);color:var(--fg)}
+.pxCards,.pxSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pxGame{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;background:var(--surface);font:550 14px/1.45 var(--body);color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pxGame:only-child{grid-column:1/-1;width:min(100%,720px);justify-self:center}
+.pxLabel,.pxPlayer small,.pxPair small{color:var(--muted);font:650 11px/1.4 var(--body)}
+.pxLabel{text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.pxSides>div:last-child{text-align:right}
+.pxSides>div:last-child .poClub{flex-direction:row-reverse}
+.pxSides .poClub{font-weight:750;line-height:1.25}
+.pxSides{align-items:stretch}
+.pxSides>div{display:flex;flex-direction:column;min-width:0}
+.pxScore{font:800 clamp(26px,3vw,36px)/1.2 var(--body);margin-top:9px;letter-spacing:-.035em}
+.pxCaption{padding:10px 12px;background:var(--tint);text-align:center;border-radius:7px;font-weight:700;margin:12px 0}
+.pxLine,.pxPlayer,.pxPair{display:grid;align-items:center;gap:6px;grid-template-columns:1fr auto 1fr;padding:4px 0}
+.pxLine span,.pxPlayer>span:first-child{color:var(--muted);font-size:12px}
+.pxLine b:last-child{text-align:right}
+.pxBar{height:6px;background:var(--muted);border-radius:6px;overflow:hidden;margin:2px 0 8px}
+.pxBar i{display:block;background:var(--accent);height:100%;border-right:2px solid var(--surface)}
+.pxGame details{border-top:1px solid var(--line);margin-top:9px}
+.pxGame summary,.pxCards~details summary{cursor:pointer;padding:11px 0 4px;font-weight:700}
+.pxGame details[open] summary{color:var(--accent)}
+.pxGame details .pxLabel{margin:12px 0 4px}
+.pxPlayer{grid-template-columns:28px 1fr auto;font-size:13px}
+.pxPlayer small{display:inline-block}
+.pxPair{grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:9px 0}
+.pxPair b{color:var(--accent)}
+@media(max-width:850px){.pxCards{grid-template-columns:minmax(0,1fr)}.pxGame{padding:12px;font-size:13px}.pxSides{gap:8px}}
 .poFoot b{color:var(--accent);white-space:nowrap}
 </style>
 <style>
@@ -5618,7 +5645,7 @@ function showHistoryPanel(id){
         if(start)fallback++;
       }
       if(f&&start)left++;
-      return {start,now,eligible,mean:f*mu,sd:mu>0?Math.sqrt(f)*Math.max(3,mu*(pos==='QB'?.4:.7)):0};
+      return {pid:p,f,start,now,eligible,mean:f*mu,sd:mu>0?Math.sqrt(f)*Math.max(3,mu*(pos==='QB'?.4:.7)):0};
     });
     const active=roster.filter(x=>x.sd),taken=Array(slots.length);
     // Highest scores first, reassigning flex players when a slot is contested.
@@ -5640,7 +5667,7 @@ function showHistoryPanel(id){
     }
     roster.forEach(x=>x.value=x.now);
     const baseMax=best(),score=e.custom_points??e.points;
-    return {left,fallback,score,baseMax,draw(){
+    return {left,fallback,score,baseMax,remaining:roster.filter(x=>x.start&&x.f>0),draw(){
       let sum=score;
       for(const x of active){
         // A zero mass late in the game keeps the expected increment proportional to time.
@@ -5722,7 +5749,7 @@ function showHistoryPanel(id){
   }
   function liveSim(rows,clock,w){
     const ids=S.ids,end=regEnd(),last=Math.min(end,S.lastScored),current=forecastStandings();
-    const rand=seededRandom(LEAGUE_ID+'live'+w),models={},teams={},weeks=[],games={},year=+S.league.season+1;
+    const rand=seededRandom(LEAGUE_ID+'live'+w),models={},teams={},weeks=[],games={},finals={},year=+S.league.season+1;
     if(ids.length!==12||!last||S.league.settings.playoff_teams!==6||S.league.settings.playoff_round_type>0)throw Error('Unsupported schedule');
     for(const e of rows)if(e.matchup_id!=null){
       if(!Array.isArray(e.players)||!e.starters||!e.players_points||!Number.isFinite(e.points))throw Error('Waiting for lineups');
@@ -5779,6 +5806,7 @@ function showHistoryPanel(id){
       let picks=order.filter(i=>!field.includes(i)).sort((a,b)=>stats[a].max-stats[b].max||stats[a].pf-stats[b].pf);
       function play(a,b,round,official){
         if(!a||!b)throw Error('Bracket pending');
+        if(w>end&&round===3)(finals[a+'-'+b]??={a,b,count:0}).count++;
         const now=w===end+round,score=id=>now&&scores[id]?(scores[id][0]+(bracket.length?0:homeBonus(order,id,id===a?b:a,round))):full(id)+homeBonus(order,id,id===a?b:a,round);
         if(now&&!official&&(!scores[a]||!scores[b])&&w>end)throw Error('Waiting for playoff matchups');
         const diff=official?0:score(a)-score(b);
@@ -5798,7 +5826,7 @@ function showHistoryPanel(id){
       });
     }
     for(const m of Object.values(models))m.pct=100-m.non/100;
-    return {models,teams,year,w,n:liveN,nonPlayoff:6,games:Object.values(games),at:Date.now()};
+    return {models,teams,finals,year,w,n:liveN,nonPlayoff:6,games:Object.values(games),at:Date.now()};
   }
   function teamAvatar(id) {
     return avatarMarkup(S.T[id],tname(id));
@@ -5900,7 +5928,7 @@ function showHistoryPanel(id){
     }catch(e){
       if(epoch===liveEpoch){
         stamp.textContent=liveResult?'Paused · Last update '+new Date(liveResult.at).toLocaleTimeString():'Live feeds unavailable · Historical estimates only';
-        console.warn('Live odds',e.message);pfPaused=true;displayPF();
+        console.warn('Live odds',e.message);pfPaused=true;displayPF();if(liveBracket())renderProjectedBracket();
         if(liveResult)$('pickProjectionStatus').classList.remove("pvLive");
         if(liveResult)$('pickProjectionStatus').textContent='Paused · Last update '+new Date(liveResult.at).toLocaleTimeString();
       }
@@ -6724,15 +6752,111 @@ function showHistoryPanel(id){
       }).join('');
       return '<details class="poDetails"><summary>'+year+' draft · First round</summary><div class="poStamp">Wild card losers get 1.07–1.08 and semifinal losers get 1.09–1.10. Lower regular-season Max PF picks first within each pair. The runner-up gets 1.11 and the champion gets 1.12. Placement games have no effect.</div><div class="poPick"><b>Slot</b><b>Original team</b><b>Pick owner</b></div>'+rows+'</details>';
     }
+    // A current-round view. Keep the official bracket as the source of advancement.
+    const pct=n=>n>0&&n<.0005?'&lt;0.1%':n<1&&n>.9995?'&gt;99.9%':(100*n).toFixed(1)+'%';
+    function center(g){
+      const pair=sides(g),w=weeks(g)[0];
+      if(!pair.every(Boolean)||weeks(g).length!==1)return '';
+      const rows=pair.map(id=>gameEntry(S.weeks[w]?.find(e=>e.roster_id===id),w));
+      if(!rows.every(e=>Number.isFinite(e?.points)))return '';
+      const [a,b]=pair,live=!g.w&&w===odds?.w&&pair.every((id,i)=>odds.teams[id]&&Math.abs(odds.teams[id].score-rows[i].points)<.01);
+      const gap=Math.round((rows[0].points-rows[1].points)*100),behind=gap>0?1:0;
+      const underway=g.w||w<=S.lastScored||S.weeks[w].some(e=>e.points);
+      const ahead=pair[1-behind],trail=pair[behind],diff=f2(Math.abs(gap)/100);
+      const caption=g.w?label(g.w)+(gap&&g.w===ahead?' won by '+diff:gap?' advanced by official result':' advanced on a tiebreak'):
+        !underway?'Awaiting kickoff':!gap?'Tied at '+f2(rows[0].points):
+        w<=S.lastScored||live&&pair.every(id=>!odds.teams[id].left)?label(ahead)+' leads by '+diff+' · Awaiting confirmation':
+        live&&!odds.teams[trail].left?label(ahead)+' leads by '+diff+' · '+label(trail)+' is done':
+        label(trail)+' needs '+f2((Math.abs(gap)+1)/100)+(live&&!odds.teams[ahead].left?' to win outright':' more than '+label(ahead)+' from here');
+      const line=(l,m,r)=>'<div class="pxLine"><b>'+l+'</b><span>'+m+'</span><b>'+r+'</b></div>';
+      const metric=(name,fn)=>line(fn(a),name,fn(b));
+      const lineup=rows.map((e,i)=>(e.starters||[]).flatMap((p,k)=>{
+        if(!p||p==='0')return [];
+        const left=live&&odds.teams[pair[i]].remaining.find(x=>x.pid===String(p));
+        const pts=e.starters_points?.[k]??e.players_points?.[p];
+        return [{p,pts,left}];
+      }).sort((x,y)=>(y.pts||0)-(x.pts||0)));
+      function list(i,remaining){
+        const players=lineup[i].filter(x=>!remaining||x.left);
+        if(!players.length)return '';
+        return '<div class="pxList"><div class="pxLabel">'+label(pair[i])+' · '+(remaining?'Est. left':'Points')+'</div>'+players.map(x=>
+          '<div class="pxPlayer"><span>'+esc(ppos(x.p))+'</span><span>'+esc(pname(x.p))+(x.left?' <small>'+esc(NAMES[x.p]?.[2]||'')+' · '+(x.left.f===1?'Upcoming':'Playing')+'</small>':'')+'</span><b>'+(remaining?f2(x.left.mean):Number.isFinite(x.pts)?f2(x.pts):'—')+'</b></div>').join('')+'</div>';
+      }
+      let html='<article class="pxGame"><div class="pxSides">'+rows.map((e,i)=>{
+        const id=pair[i],home=weekBonus(w,id);
+        return '<div><div class="pxLabel">#'+(seeds.indexOf(id)+1)+(home?' · +6 home':g===final?' · Neutral':' · Away')+'</div>'+team(id)+'<div class="pxScore"'+(gap&&(id===ahead)?' style="color:var(--accent)"':'')+'>'+f2(e.points)+'</div></div>';
+      }).join('')+'</div><div class="pxCaption">'+caption+'</div>';
+      if(live){
+        const win=id=>odds.models[id].win/odds.n;
+        html+=metric('Win this game',id=>pct(win(id)))+'<div class="pxBar"><i style="width:'+100*win(a)+'%"></i></div>'+
+          metric('Projected final',id=>f2(odds.models[id].projected/odds.n))+
+          metric('Starters left',id=>odds.teams[id].left);
+        if(g!==final)html+=metric('Win title',id=>pct(odds.models[id].title/odds.n))+
+          metric('Title if advanced',id=>odds.models[id].win>=100?pct(odds.models[id].title/odds.models[id].win):'—');
+        const left=pair.reduce((n,id)=>n+odds.teams[id].left,0);
+        const pending=odds.teams[trail].remaining;
+        // Compare full games only before kickoff, excluding missing scores and zeroes
+        // (the historical fantasy feed cannot distinguish an absence from a zero).
+        if(gap&&pending.length&&!odds.teams[ahead].left&&pending.every(x=>x.f===1&&!x.now)){
+          const totals=[];
+          for(let k=1;k<w;k++){
+            const vals=pending.map(x=>S.weeks[k]?.find(e=>Number.isFinite(e.players_points?.[x.pid]))?.players_points[x.pid]);
+            if(vals.every(v=>Number.isFinite(v)&&v!==0))totals.push([k,Math.round(vals.reduce((t,v)=>t+v,0)*100)]);
+          }
+          if(totals.length){
+            const hit=totals.filter(x=>x[1]>Math.abs(gap)).length;
+            html+='<details data-key="history'+g.m+'"><summary>Cleared this gap in '+hit+' of '+totals.length+' weeks</summary><div class="poStamp">Combined points for these remaining starters this season. Excludes weeks with a missing or zero score for any of them. Past results are separate from win odds.</div>'+
+              totals.map(([k,t])=>line('Week '+k,f2(t/100),t>Math.abs(gap)?'Cleared':t===Math.abs(gap)?'Tied':'Short')).join('')+'</details>';
+          }
+        }
+        if(left)html+='<details data-key="left'+g.m+'"'+(left<=6?' open':'')+'><summary>Remaining starters ('+left+')</summary>'+list(0,true)+list(1,true)+'</details>';
+      }
+      const games=[[],[]],series=[];
+      for(let k=1;k<=Math.min(regEnd(),S.lastScored);k++){
+        const [x,y]=pair.map(id=>S.weeks[k]?.find(e=>e.roster_id===id));
+        if(![x,y].every(e=>Number.isFinite(e?.points)))continue;
+        games[0].push(x.points);games[1].push(y.points);
+        if(x.matchup_id!=null&&x.matchup_id===y.matchup_id)series.push(line(f2(x.points),'Week '+k,f2(y.points)));
+      }
+      const avg=v=>v.length?f2(v.reduce((n,p)=>n+p,0)/v.length):'—';
+      html+='<details data-key="form'+g.m+'"><summary>Season form &amp; head-to-head</summary>'+
+        metric('Record',id=>esc(recStr(S.T[id])))+line(avg(games[0]),'Regular season avg',avg(games[1]))+
+        line(avg(games[0].slice(-3)),'Last 3 regular avg',avg(games[1].slice(-3)))+
+        '<div class="pxLabel">Regular season meetings</div>'+(series.join('')||'No meetings found')+'</details>';
+      if(lineup.some(l=>l.length))html+='<details data-key="players'+g.m+'"><summary>Starting lineups &amp; points</summary>'+list(0,false)+list(1,false)+'</details>';
+      return html+'</article>';
+    }
+    function possibleFinals(){
+      if(!odds||current.includes(final)||!odds.finals)return '';
+      const options=Object.values(odds.finals).sort((x,y)=>y.count-x.count);
+      if(!options.length)return '';
+      return '<details class="poDetails" data-key="finals" open><summary>Possible championship matchups</summary><div class="poStamp">Share of simulations reaching each pairing · No home advantage in the final</div>'+
+        options.map(({a,b,count})=>'<div class="pxPair"><span>'+label(a)+' <small>vs</small> '+label(b)+'</span><b>'+pct(count/odds.n)+'</b></div>').join('')+'</details>';
+    }
+    const cards=current.map(center).join('');
+    const recaps=main.filter(g=>g.w&&!current.includes(g)).map(g=>{
+      const [x,y]=sides(g);
+      if(!x||!y)return '';
+      const detail=center(g);
+      return detail?'<details class="poDetails" data-key="past'+g.m+'"><summary>'+title(g)+' · '+label(x)+' vs '+label(y)+'</summary>'+detail+'</details>':'';
+    }).join('');
+    const spotlight=cards?'<div class="pxHeader">'+title(current[0])+' · '+week(current[0])+'</div><div class="pxCards">'+cards+'</div>'+
+      (odds?stamp+'<div class="poStamp">Estimates use NFL game clocks and player projections, with past scoring as a fallback. Title if advanced shows championship odds among simulations where the team wins this round. Fewer than 100 such simulations show a dash.</div>':!final.w?'<div class="poStamp">Showing scores only. Live projections are pending.</div>':'')+
+      possibleFinals()+'<div class="pxHeader">Full bracket</div>':'';
     function update(node,html){
-      const open=[...node.querySelectorAll('details')].map(d=>d.open);
+      const key=d=>d.dataset.key||d.querySelector('summary')?.textContent;
+      const open=new Map([...node.querySelectorAll('details')].map(d=>[key(d),d.open]));
+      const focus=node.contains(document.activeElement)&&document.activeElement.closest('details');
       node.innerHTML=html;
-      node.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+      node.querySelectorAll('details').forEach(d=>{
+        if(open.has(key(d)))d.open=open.get(key(d));
+        if(focus&&key(focus)===key(d))d.querySelector('summary')?.focus({preventScroll:true});
+      });
     }
     const picks=draft();
     update(home,'<div class="poHead"><div><small>'+S.league.season+' PLAYOFFS · '+week(current[0])+'</small><h2>'+(final.w?'Champion · '+label(final.w):title(current[0]))+'</h2></div><a href="#playoffs">Full bracket →</a></div><div class="poNow">'+current.map(slot).join('')+'</div>'+stamp+picks);
     home.hidden=false;
-    update(el,'<div class="poGrid">'+path.map(level=>'<div class="poRound'+(level===current?' poCurrent':'')+'"><div class="poHeading">'+title(level[0])+' <span>'+week(level[0])+'</span></div><div class="poSlots">'+level.map(slot).join('')+'</div></div>').join('')+'</div>'+stamp+
+    update(el,spotlight+'<div class="poGrid">'+path.map(level=>'<div class="poRound'+(level===current?' poCurrent':'')+'"><div class="poHeading">'+title(level[0])+' <span>'+week(level[0])+'</span></div><div class="poSlots">'+level.map(slot).join('')+'</div></div>').join('')+'</div>'+(cards?'':stamp)+recaps+
       (other.length?'<details class="poDetails"><summary>Placement games</summary><div class="poNow">'+other.map(g=>'<div class="poPlacement">'+g.p+(g.p===3?'rd':'th')+' place · '+week(g)+slot(g)+'</div>').join('')+'</div></details>':'')+picks);
     $('bracketSimStatus').textContent=S.order.slice(0,6).some(id=>!field.includes(id))?'Sleeper’s bracket differs from the projected field. Seeds follow standings among bracket teams.':'';
   }
@@ -6742,7 +6866,7 @@ function showHistoryPanel(id){
     $('scenarioExplorer').hidden=standView!=='playoffs'||live||!S.analyticsSafe;
     if(live){$('wildcardDetails').hidden=true;$('apOdds').hidden=true;}
     $('simulatePlayoffsBtn').hidden=live;
-    document.querySelector('#projectedBracket h2').textContent=live?'Playoff Bracket':'Projected Playoff Bracket';
+    document.querySelector('#projectedBracket h2').textContent=live?'Playoffs':'Projected Playoff Bracket';
     $('projectedBracket').classList.toggle('is-live',live);
     document.querySelector('#projectedBracket .bracket-desc').textContent='Higher seed gets +6 in the wild card and semifinals. Championship and placement games have no bonus.';
     if(live){renderLiveBracket($('bracketContent'));return;}
@@ -8549,6 +8673,7 @@ function showHistoryPanel(id){
     renderAP();
   };
   function renderNamed() {
+    if(liveBracket())renderProjectedBracket();
     if(document.body.dataset.page==='trades'&&S.league)txLoad();
     renderAP();
     renderHealth();
