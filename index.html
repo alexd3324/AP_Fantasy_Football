@@ -4813,13 +4813,77 @@ body:has(#pbDialog[open]){overflow:hidden}
 #predictions #apForecast .apRow{grid-template-columns:minmax(0,1fr) repeat(2,19%)}
 #predictions #apForecast .apRow.apFinal{grid-template-columns:minmax(0,1fr) repeat(3,16%)}
 @media(max-width:540px){#predictions #apForecast .apRow.apFinal{grid-template-columns:minmax(0,1fr) repeat(3,17%)}}
+</style><style>
+body.league #localNav a span+span{display:none}
+body.league #localNav{flex-wrap:wrap;gap:0 22px}
+body.league #localNav a{padding-block:12px}
+body.bracketSet #dirLinks a[href="#simulations"],body.bracketSet:not([data-page=simulations]) #localNav a[href="#simulations"]{display:none!important}
+body.bracketSet[data-group=matchups]:not([data-page=simulations]) #localNav{grid-template-columns:repeat(4,1fr)!important}
+body.league #standings #postHome:not([hidden])~#apGames,
+body.league #standings #postHome:not([hidden])~.standIntro #pulse,
+#postHome .poFoot{display:none!important}
+#postHome .poSide strong{white-space:nowrap;width:auto;flex-shrink:0}
+#postHome .poSide{min-height:42px;padding-block:6px}
+#postHome .poHead h2{margin:2px 0 0!important}
+#postHome .poNow{margin-top:12px;gap:10px}
+#postHome .homeLinks{display:flex;justify-content:space-between;margin-top:12px}
+#postHome a:not(.poClub){color:var(--accent);font:650 13px var(--body);text-decoration:none}
+body.league #matchups .matchups-subhead{display:none}
+body.league #matchups .matchups-week-controls{display:flex;width:100%;min-width:0;gap:5px;flex-wrap:nowrap;overflow:hidden}
+body.league #matchups .matchups-board-head{display:block;min-width:0}
+body.league #matchups #matchupWeekSeg{position:relative;display:flex;flex:1;flex-wrap:nowrap;min-width:0;overflow:auto;scrollbar-width:none;gap:4px}
+body.league #matchups #matchupWeekSeg button,body.league #matchups .matchups-week-controls>button{flex:1 0 40px;min-height:38px;padding:6px 4px!important}
+body.league #matchups .matchups-week-controls>button{flex:0 0 38px;font-size:18px}
+@media(max-width:580px){
+body.league #matchups #matchupWeekSeg button{flex:0 0 calc((100% - 16px)/5);min-width:0}
+body.league #matchups #matchupWeekSeg{padding:0}
+}
+body.league #matchups #matchupWeekSeg button[aria-pressed=true]{background:var(--electric)!important;color:white!important}
+body.league #findPage{display:grid;place-items:center;padding:0;width:30px;height:32px;color:var(--fg);border:none;background:none;cursor:pointer}
+body:has(#directory[open]){overflow:hidden}
+body.league #directory{box-sizing:border-box;width:min(720px,94vw);max-height:86dvh;padding:0;margin:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;overscroll-behavior:contain;box-shadow:0 24px 72px #0004}
+#directory::backdrop{background:#040914aa;backdrop-filter:blur(4px)}
+#directory .dirTop{position:sticky;top:0;background:var(--surface);padding:14px 18px;border-bottom:1px solid var(--line)}
+#directory .dirTop div{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#directory h2{margin:0;font:750 20px var(--body);letter-spacing:-.03em}
+#directory button{background:var(--soft);color:var(--fg);border:0;border-radius:50%;font-size:23px;padding:0;width:34px;height:34px;cursor:pointer}
+#directory input{box-sizing:border-box;padding:11px 12px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:400 16px var(--body)}
+#dirLinks{padding:0 18px 18px}
+#dirLinks section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0 9px;gap:3px}
+#dirLinks section+section{border-top:1px solid var(--line)}
+#dirLinks h3{grid-column:1/-1;margin:0 0 3px;font:750 11px var(--body);color:var(--accent);text-transform:uppercase;letter-spacing:.09em}
+#dirLinks a{padding:10px 6px;text-decoration:none;color:var(--fg);border-radius:6px;font:600 14px/1.35 var(--body)}
+#dirLinks a:is(:hover,[aria-current]){color:var(--accent);background:var(--tint)}
+@media(max-width:960px){
+body.league #localNav{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:4px 0 16px;overflow:visible}
+body.league #localNav a{display:grid;place-items:center;padding:4px 0;min-height:36px;border:none;border-radius:6px;text-align:center;font-size:clamp(11px,3.1vw,14px);white-space:normal}
+body.league #localNav a[aria-current]{background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+body.league #localNav a span:first-child{display:none}
+body.league #localNav a span+span{display:block}
+body.league #teamhub .hub-toolbar{display:flex;flex-wrap:nowrap;gap:6px}
+body.league #teamhub #hubTeam{min-width:0;width:0;flex:1}
+body.league #teamhub #hubMineBtn{width:auto;font-size:12px}
+}
+@media(max-width:580px){
+#dirLinks section{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dirLinks a{font-size:13px}
+body.league #findPage{display:none}
+}
+@media(max-width:365px){
+body.league[data-group=matchups] #localNav{grid-template-columns:repeat(3,1fr)}
+body.league[data-group=analytics] #localNav{grid-template-columns:1fr .8fr 1fr .85fr}
+}
 </style></head>
 <body class="league">
+<dialog id="directory" aria-labelledby="dirTitle">
+<div class="dirTop"><div><h2 id="dirTitle">League directory</h2><button type="button" aria-label="Close directory">×</button></div>
+<input type="search" id="dirSearch" placeholder="Find a page or stat…" aria-label="Search pages" autocomplete="off"></div>
+<div id="dirLinks"></div></dialog>
 <div class="wrap">
   <header class="mast">
     <div class="mast-brandrow">
       <div class="mast-identity"><a href="#standings" class="shield" aria-label="League home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path fill="#3275ff" d="M12 2h52L52 46H0z"/><g fill="white" transform="translate(11 11) skewX(-14) scale(.94 1)"><path fill-rule="evenodd" d="M0 26 10 0h10l5 26h-8l-.6-5h-7L8 26zm11-11h5l-1.4-9zM27 0h15q8 0 8 8v3q0 8-8 8h-7v7h-8zm8 6v7h5q2 0 2-2V8q0-2-2-2z"/></g></svg></a><h1 id="title">Loading league</h1><div class="eyebrow" id="eyebrow">Fantasy football league</div></div>
-      <div class="mast-actions"><button type="button" id="statHelp" aria-label="Stat guide" title="Stat guide" aria-haspopup="dialog">?</button><span class="season-pill" id="seasonPill">Season loading</span><button type="button" class="themebtn" id="themeBtn" aria-label="Change color theme" title="Change color theme">Theme: Auto</button></div>
+      <div class="mast-actions"><button type="button" id="findPage" aria-haspopup="dialog" aria-label="Find a page" title="Find a page (Ctrl or ⌘ K)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button type="button" id="statHelp" aria-label="Stat guide" title="Stat guide" aria-haspopup="dialog">?</button><span class="season-pill" id="seasonPill">Season loading</span><button type="button" class="themebtn" id="themeBtn" aria-label="Change color theme" title="Change color theme">Theme: Auto</button></div>
     </div>
     <div class="site-nav-shell">
       <nav class="nav" id="nav" aria-label="Main navigation">
@@ -4849,7 +4913,7 @@ body:has(#pbDialog[open]){overflow:hidden}
     <dl class="facts" id="facts" hidden></dl>
   </header>
   <dialog id="statGuide" aria-labelledby="guideTitle"><div><strong id="guideTitle">Stat guide</strong><button type="button" id="statClose">Done</button></div><dl id="statList"></dl></dialog>
-  <nav id="apDock" aria-label="Quick navigation"><a href="#standings"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a><a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Scores</span></a><a href="#analytics"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Stats</span></a><a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Team</span></a><button type="button" id="apMore" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20M4 12H20M4 19H20"/></svg>More</button></nav>
+  <nav id="apDock" aria-label="Quick navigation"><a href="#standings"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a><a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Scores</span></a><a href="#analytics"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Stats</span></a><a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Team</span></a><button type="button" id="apMore" aria-haspopup="dialog" aria-controls="directory" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20M4 12H20M4 19H20"/></svg>More</button></nav>
   <div class="status" id="status" role="status">Loading league from Sleeper...</div>
   <div id="dataHealth" class="data-health" role="status" aria-live="polite"></div>
   <noscript><div class="status">This page needs JavaScript to load the league from Sleeper.</div></noscript>
@@ -4926,7 +4990,7 @@ body:has(#pbDialog[open]){overflow:hidden}
   <div id="liveHQ" hidden aria-hidden="true" style="display:none!important"><div id="liveNote" hidden></div><div id="liveGames" hidden></div></div>
   <section id="matchups" aria-labelledby="h-matchups" hidden>
     <div class="matchups-page-head"><h2 id="h-matchups">Matchups</h2></div>
-    <div class="matchups-board-shell"><div class="matchups-board-head"><h3 class="matchups-subhead">Scoreboard</h3><div class="matchups-week-controls"><button id="matchupPrev" type="button" aria-label="Previous week">← Previous</button><div class="seg" id="matchupWeekSeg" role="group" aria-label="Matchup week"></div><button id="matchupNext" type="button" aria-label="Next week">Next →</button></div></div><div class="games" id="matchupGames"></div><p class="note" id="matchupPageNote"></p></div>
+    <div class="matchups-board-shell"><div class="matchups-board-head"><h3 class="matchups-subhead">Scoreboard</h3><div class="matchups-week-controls"><button id="matchupPrev" type="button" aria-label="Previous week">←</button><div class="seg" id="matchupWeekSeg" role="group" aria-label="Matchup week"></div><button id="matchupNext" type="button" aria-label="Next week">→</button></div></div><div class="games" id="matchupGames"></div><p class="note" id="matchupPageNote"></p></div>
     <div id="matchupPageDetail" class="matchup-page-detail" hidden></div>
     <div id="matchupAnalysis"></div>
   </section>
@@ -5386,13 +5450,40 @@ function showHistoryPanel(id){
 }
   const destinations={
     standings:{standings:'Standings',pf:'PF race',dispatch:'Dynasty Dispatch',moves:'Transactions'},
-    matchups:{matchups:'Matchups',predictions:'AP Predictions',live:'Live odds',playoffs:'Playoffs',simulations:'Simulations'},
+    matchups:{matchups:'Matchups',playoffs:'Playoffs',live:'Live odds',predictions:'AP Predictions',simulations:'Simulations'},
     analytics:{analytics:'Forecast',power:'Power rankings',advanced:'Advanced',league:'All-play & luck',consistency:'Consistency',h2h:'Head-to-head',profiles:'Team trends',age:'Roster age'},
-    teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players'},
-    picks:{picks:'Pick projections',health:'Franchise health',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade Center'},
+    teamhub:{teamhub:'Profiles',rosters:'Rosters',players:'Players',health:'Franchise health'},
+    picks:{picks:'Pick projections',capital:'Future picks',board:'Draft board',rankings:'Draft rankings',drafts:'Draft history',trades:'Trade Center'},
     history:{history:'All-time standings','history-h2h':'Head-to-head',records:'Record book',hall:'Hall of Fame',champions:'Championships',best:'Best seasons'},
     rules:{rules:'League rules',settings:'Season settings'}
   };
+  const shortTabs={dispatch:'Dispatch',moves:'Moves',matchups:'Scores',predictions:'Projections',simulations:'Simulate',power:'Power',league:'All-play',consistency:'Consistency',h2h:'H2H',profiles:'Trends',age:'Age',health:'Health',picks:'Pick odds',board:'Board',rankings:'Rankings',drafts:'Draft log',trades:'Trades',history:'All-time','history-h2h':'Series',records:'Records',hall:'Hall of Fame',champions:'Champions',best:'Seasons'};
+  const groupNames={standings:'Home',matchups:'Game Center',analytics:'Analytics',teamhub:'Franchises',picks:'Dynasty',history:'History',rules:'League'};
+  const aliases={playoffs:'bracket postseason title championship',pf:'points for wildcard',advanced:'max pf efficiency',matchups:'lineups scoreboard',league:'luck all play',moves:'waivers',capital:'draft capital',analytics:'standings projections',live:'probabilities',simulations:'scenarios',health:'dynasty',records:'highs lows'};
+  const directory=$('directory'),queryPage=$('dirSearch');
+  function listPages(){
+    const terms=queryPage.value.trim().toLowerCase().split(/\s+/);
+    $('dirLinks').innerHTML=Object.entries(destinations).map(([group,pages])=>{
+      const links=Object.entries(pages).filter(([k,label])=>{
+        const words=[groupNames[group],label,shortTabs[k],aliases[k],k].join(' ').toLowerCase();
+        return terms.every(term=>words.includes(term));
+      }).map(([k,label])=>'<a href="#'+k+'" '+(document.body.dataset.page===k?'aria-current="page"':'')+'>'+label+'</a>').join('');
+      return links?'<section><h3>'+groupNames[group]+'</h3>'+links+'</section>':'';
+    }).join('')||'<p role="status">No matching pages. Try a shorter search.</p>';
+  }
+  function showPages(){
+    queryPage.value='';listPages();directory.showModal();directory.scrollTop=0;
+    $('apMore').setAttribute('aria-expanded','true');
+    if(matchMedia('(pointer:fine)').matches)queryPage.focus();
+  }
+  queryPage.addEventListener('input',listPages);
+  queryPage.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dirLinks').querySelector('a')?.click()}});
+  directory.addEventListener('click',e=>{if(e.target===directory||e.target.closest('a,button'))directory.close()});
+  directory.addEventListener('close',()=>$('apMore').setAttribute('aria-expanded','false'));
+  $('findPage').addEventListener('click',showPages);
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();showPages()}
+  });
   function sectionRoute(hash){
     let key=/^team-\d+$/.test(hash)?'teamhub':hash;
     if(key==='rivalries')key='history-h2h';
@@ -5403,9 +5494,8 @@ function showHistoryPanel(id){
     document.body.dataset.group=group;
     document.body.dataset.page=key;
     const nav=$('localNav');
-    nav.innerHTML=Object.entries(destinations[group]).map(([k,label])=>'<a href="#'+k+'" '+(key===k?'aria-current="page"':'')+'>'+label+'</a>').join('');
-    const tab=nav.querySelector('[aria-current]');
-    nav.scrollLeft=Math.max(0,tab.offsetLeft-nav.offsetLeft-18);
+    nav.style.setProperty('--cols',({analytics:4,picks:3,history:3,matchups:5})[group]||Object.keys(destinations[group]).length);
+    nav.innerHTML=Object.entries(destinations[group]).map(([k,label])=>'<a href="#'+k+'" '+(key===k?'aria-current="page"':'')+' title="'+label+'"><span>'+label+'</span><span>'+(shortTabs[k]||label)+'</span></a>').join('');
     const view=key==='simulations'?'playoffs':['playoffs','power','advanced','live'].includes(key)?key:'standings';
     if(view!==standView||!document.body.dataset.sortReady){
       const [key,dir]=(store.get('sort-'+view)||'seed:asc').split(':');
@@ -5439,6 +5529,10 @@ function showHistoryPanel(id){
   }
   function drawPulse(){
     const end=regEnd(),week=Number(S.leg),status=S.league.status;
+    document.body.classList.toggle('bracketSet',liveBracket());
+    document.querySelectorAll('#apDock a[href="#analytics"],#nav a[href="#analytics"],a[data-stats-home]').forEach(a=>{
+      a.dataset.statsHome='analytics';a.setAttribute('href',liveBracket()?'#power':'#analytics');
+    });
     const winner=S.bracket?.find(g=>+g.p===1&&g.w)?.w;
     let label,headline,link,action;
     const off=['pre_draft','drafting'].includes(status)||S.state?.season_type==='off'||(!S.lastScored&&(!week||S.state?.season_type==='pre'));
@@ -5612,7 +5706,7 @@ function showHistoryPanel(id){
     VIEWS.forEach(function (v) { $(v).hidden = v !== h; });
     $("liveHQ").hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll("#nav a,#apDock a"), function (a) {
-      if (a.getAttribute("href") === "#" + document.body.dataset.group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      if ((a.dataset.statsHome||a.hash.slice(1)) === document.body.dataset.group) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     closeDock();
     $("apMore").classList.toggle("current",!$("apDock").querySelector('a[aria-current]'));
@@ -5632,17 +5726,7 @@ function showHistoryPanel(id){
     $("nav").classList.remove("ap-open");
     $("apMore").setAttribute("aria-expanded","false");
   }
-  $("apMore").addEventListener("click",function(){
-    var open=$("nav").classList.toggle("ap-open");
-    this.setAttribute("aria-expanded",String(open));
-    if(open)$("nav").querySelector('a:not(.ap-brand)').focus({preventScroll:true});
-  });
-  document.addEventListener("click",function(e){
-    if(!e.target.closest("#nav,#apMore")||e.target.closest("#nav a"))closeDock();
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&$("nav").classList.contains("ap-open")){closeDock();$("apMore").focus();}
-  });
+  $("apMore").addEventListener("click",showPages);
   window.addEventListener("hashchange", function () { route(true); });
   $("leagueMenuBtn").addEventListener("click", function () {
     var menu = $("leagueMenuItems");
@@ -6919,7 +7003,7 @@ function showHistoryPanel(id){
       });
     }
     const picks=draft();
-    update(home,'<div class="poHead"><div><small>'+S.league.season+' PLAYOFFS · '+week(current[0])+'</small><h2>'+(final.w?'Champion · '+label(final.w):title(current[0]))+'</h2></div><a href="#playoffs">Full bracket →</a></div><div class="poNow">'+current.map(slot).join('')+'</div>');
+    update(home,'<div class="poHead"><div><small>'+S.league.season+' PLAYOFFS · '+week(current[0])+'</small><h2>'+(final.w?'Champion · '+label(final.w):title(current[0]))+'</h2></div><a href="#playoffs">Full bracket →</a></div><div class="poNow">'+current.map(slot).join('')+'</div><div class="homeLinks"><a href="#matchups">All scores →</a><a href="#live">Live odds →</a></div>');
     home.hidden=false;
     update(el,board+forecasts+
       (other.length?'<details class="poDetails"><summary>Placement games</summary><div class="poNow">'+other.map(g=>'<div class="poPlacement">'+g.p+(g.p===3?'rd':'th')+' place · '+week(g)+slot(g)+'</div>').join('')+'</div></details>':'')+picks);
@@ -8129,7 +8213,9 @@ function showHistoryPanel(id){
     if(matchupPageWeek==null)matchupPageWeek=S.leg;
     var maxWeek=Math.max(S.leg,1);
     matchupPageWeek=Math.max(1,Math.min(maxWeek,matchupPageWeek));
-    $('matchupWeekSeg').innerHTML=Array.from({length:maxWeek},function(_,i){var w=i+1;return '<button type="button" data-mw="'+w+'" aria-pressed="'+(w===matchupPageWeek)+'">Week '+w+'</button>';}).join('');
+    $('matchupWeekSeg').innerHTML=Array.from({length:maxWeek},function(_,i){var w=i+1;return '<button type="button" data-mw="'+w+'" aria-pressed="'+(w===matchupPageWeek)+'" aria-label="Week '+w+'">W'+w+'</button>';}).join('');
+    const weekRail=$('matchupWeekSeg'), chosen=weekRail.querySelector('[aria-pressed=true]');
+    if(chosen)weekRail.scrollLeft=chosen.offsetLeft-(weekRail.clientWidth-chosen.offsetWidth)/2;
     $('matchupPrev').disabled=matchupPageWeek<=1;
     $('matchupNext').disabled=matchupPageWeek>=maxWeek;
     var games=pairsOf(matchupPageWeek).filter(function(g){return g.length===2;});
@@ -8731,8 +8817,8 @@ function showHistoryPanel(id){
       try{
         let r=await fetch('https://raw.githubusercontent.com/alexd3324/AP_Fantasy_Football/main/predictions.json?v=4',{cache:'no-cache',signal:AbortSignal.timeout(10000)}).catch(()=>null);
         let candidate=r?.ok?await r.json():null;
-        if(!candidate||!Object.values(candidate).every(x=>x.version===4))candidate=await (await fetch('predictions.json?v=4',{cache:'no-cache'})).json();
-        if(!Object.values(candidate).every(x=>x.version===4))throw Error();
+        if(!candidate||!Object.keys(candidate).length||!Object.values(candidate).every(x=>x.version===4))candidate=await (await fetch('predictions.json?v=4',{cache:'no-cache'})).json();
+        if(!Object.keys(candidate).length||!Object.values(candidate).every(x=>x.version===4))throw Error();
         apData=candidate;apWeek=Object.keys(apData).pop();
       }catch(e){root.innerHTML='<button data-retry>Retry loading forecasts</button>';return}
       finally{apBusy=false}
