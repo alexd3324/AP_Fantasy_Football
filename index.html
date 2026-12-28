@@ -5654,6 +5654,28 @@ function showHistoryPanel(id){
     }};
   }
   // Walk only the winner paths to the final. Placement games never feed draft slots.
+  // AP home field belongs to the better seed, even if Sleeper lists it second.
+  function homeBonus(order,a,b,r){
+    if((r!==1&&r!==2)||!a||!b||!order)return 0;
+    const i=order.indexOf(a),j=order.indexOf(b);
+    return i>=0&&i<j?6:0;
+  }
+  function weekBonus(w,id){
+    if(!S.league||!id||w<=regEnd()||!S.bracket?.length)return 0;
+    const path=draftPath(),final=path.find(g=>+g.p===1);
+    if(!final)return 0;
+    const game=path.find(g=>!g.p&&+g.r<+final.r&&+roundWeeks(+g.r,+final.r)[0]===+w&&(g.t1===id||g.t2===id));
+    return game?homeBonus(S.order,id,game.t1===id?game.t2:game.t1,+game.r):0;
+  }
+  // Preserve commissioner totals (Week 15 already includes the six points).
+  // Use a copy so refreshes, player stats and regular-season Max PF stay independent.
+  function gameEntry(e,w){
+    if(!e||e.homeBonus||!Number.isFinite(e.points))return e;
+    const bonus=weekBonus(w,e.roster_id);
+    if(!bonus)return e;
+    const points=Number.isFinite(e.custom_points)?e.custom_points:e.points+bonus;
+    return {...e,homeBonus:bonus,rawScore:e.points,points:Math.round(points*100)/100};
+  }
   function draftPath(){
     const games=S.bracket||[],final=games.find(g=>+g.p===1);
     if(!final)return [];
@@ -5704,7 +5726,7 @@ function showHistoryPanel(id){
     if(ids.length!==12||!last||S.league.settings.playoff_teams!==6||S.league.settings.playoff_round_type>0)throw Error('Unsupported schedule');
     for(const e of rows)if(e.matchup_id!=null){
       if(!Array.isArray(e.players)||!e.starters||!e.players_points||!Number.isFinite(e.points))throw Error('Waiting for lineups');
-      teams[e.roster_id]=liveRoster(e,clock,w,rand);
+      teams[e.roster_id]=liveRoster(gameEntry(e,w),clock,w,rand);
     }
     for(let k=w;k<=end;k++){
       const pairs={};
@@ -5757,7 +5779,7 @@ function showHistoryPanel(id){
       let picks=order.filter(i=>!field.includes(i)).sort((a,b)=>stats[a].max-stats[b].max||stats[a].pf-stats[b].pf);
       function play(a,b,round,official){
         if(!a||!b)throw Error('Bracket pending');
-        const now=w===end+round,score=id=>now&&scores[id]?scores[id][0]:full(id);
+        const now=w===end+round,score=id=>now&&scores[id]?(scores[id][0]+(bracket.length?0:homeBonus(order,id,id===a?b:a,round))):full(id)+homeBonus(order,id,id===a?b:a,round);
         if(now&&!official&&(!scores[a]||!scores[b])&&w>end)throw Error('Waiting for playoff matchups');
         const diff=official?0:score(a)-score(b);
         const win=official||(diff===0?(tieOrder.indexOf(a)<tieOrder.indexOf(b)?a:b):diff>0?a:b);
@@ -5863,7 +5885,7 @@ function showHistoryPanel(id){
       const result=liveResult?.inputs===inputs?{...liveResult,at:Date.now()}:liveSim(rows,liveClocks(nfl,w),w);
       result.inputs=inputs;
       S.weeks[w]=rows;liveResult=result;pfPaused=false;
-      const key='ap-live-exit-'+LEAGUE_ID+'-'+S.league.season+'-'+w;
+      const key='ap-live-home6-'+LEAGUE_ID+'-'+S.league.season+'-'+w;
       try{liveSeries=JSON.parse(store.get(key)||'[]')}catch{liveSeries=[]}
       const v={};for(const i of S.ids){const x=result.models[i];v[i]=[x.pct,x.title/100,x.slotSum/liveN];}
       liveSeries.push({at:result.at,v});liveSeries=liveSeries.slice(-720);
@@ -6089,7 +6111,7 @@ function showHistoryPanel(id){
     var by = {};
     (S.weeks[w] || []).forEach(function (e) {
       if (e.matchup_id == null) return;
-      (by[e.matchup_id] = by[e.matchup_id] || []).push(e);
+      (by[e.matchup_id] = by[e.matchup_id] || []).push(gameEntry(e,w));
     });
     return Object.keys(by).map(function (k) { return by[k]; });
   }
@@ -6258,7 +6280,7 @@ function showHistoryPanel(id){
     var week=tickerWeek||S.leg,pairs=pairsOf(week).filter(function(p){return p.length===2});
     var names={'Dan Campburgers':'DCB','Pulham Bluecocks':'PUL','Goffenheimer':'GOF','Skatteboners':'SKA','Next Man Up':'NMU','Green and Golden':'GNG','TLaw and Order Ft. Burden':'LAW','McCaffuckers':'MCF','Team pookies':'POK','Great Depression':'GDP','BoJob Lover':'BJL','TrevoQuavo4':'TQV'};
     function code(id){return names[tname(id)]||tname(id).replace(/[^a-z0-9]/gi,'').slice(0,3).toUpperCase()}
-    var status=week<=S.lastScored?'Final':pairs.some(p=>p.some(e=>e.points>0))?'In progress':'Upcoming';
+    var status=week<=S.lastScored?'Final':pairs.some(p=>p.some(e=>(e.rawScore??e.points)>0))?'In progress':'Upcoming';
     var choices=Object.keys(S.weeks).map(Number).sort((a,b)=>b-a).map(w=>'<option value="'+w+'" '+(w===week?'selected':'')+'>Week '+w+'</option>').join('');
     $('apGames').innerHTML='<div class="ap-week"><select aria-label="Scoreboard week" id="tickSelect">'+choices+'</select><small>'+status+'</small></div>'+pairs.map(function(p){
       var wp=status==='Upcoming'?matchupWinProb(week,p[0],p[1]):null;
@@ -6576,10 +6598,10 @@ function showHistoryPanel(id){
     if(!S.analyticsSafe||!S.T||Number((S.league.settings||{}).playoff_teams||6)!==6||S.order.length<6)return;
     var ids=S.order.slice(0,6),model=bracketScoreModel(ids);
     function normal(){return Math.sqrt(-2*Math.log(Math.max(1e-8,Math.random())))*Math.cos(2*Math.PI*Math.random());}
-    function play(a,b){var sa=Math.max(0,model[a].mu+normal()*model[a].sd),sb=Math.max(0,model[b].mu+normal()*model[b].sd),winner=sa>=sb?a:b;return {a:a,b:b,sa:sa,sb:sb,winner:winner};}
-    var wildA=play(ids[2],ids[5]),wildB=play(ids[3],ids[4]);
+    function play(a,b,r){var sa=Math.max(0,model[a].mu+normal()*model[a].sd)+homeBonus(ids,a,b,r),sb=Math.max(0,model[b].mu+normal()*model[b].sd),winner=sa>=sb?a:b;return {a:a,b:b,sa:sa,sb:sb,winner:winner};}
+    var wildA=play(ids[2],ids[5],1),wildB=play(ids[3],ids[4],1);
     // Fixed NFL-style bracket: winner of 4/5 faces seed 1; winner of 3/6 faces seed 2. No reseeding.
-    var semiA=play(ids[0],wildB.winner),semiB=play(ids[1],wildA.winner);
+    var semiA=play(ids[0],wildB.winner,2),semiB=play(ids[1],wildA.winner,2);
     var finalGame=play(semiA.winner,semiB.winner);
     bracketSimulation={wildA:wildA,wildB:wildB,semiA:semiA,semiB:semiB,finalGame:finalGame};
     renderProjectedBracket();
@@ -6593,10 +6615,10 @@ function showHistoryPanel(id){
     var model=bracketScoreModel(ids),wins={},N=1800;
     ids.forEach(function(id){wins[id]=0;});
     function normal(){return Math.sqrt(-2*Math.log(Math.max(1e-8,Math.random())))*Math.cos(2*Math.PI*Math.random());}
-    function play(a,b){return Math.max(0,model[a].mu+normal()*model[a].sd)>=Math.max(0,model[b].mu+normal()*model[b].sd)?a:b;}
+    function play(a,b,r){return Math.max(0,model[a].mu+normal()*model[a].sd)+homeBonus(ids,a,b,r)>=Math.max(0,model[b].mu+normal()*model[b].sd)?a:b;}
     for(var n=0;n<N;n++){
-      var wa=play(ids[2],ids[5]),wb=play(ids[3],ids[4]);
-      var sa=play(ids[0],wb),sb=play(ids[1],wa);
+      var wa=play(ids[2],ids[5],1),wb=play(ids[3],ids[4],1);
+      var sa=play(ids[0],wb,2),sb=play(ids[1],wa,2);
       wins[play(sa,sb)]++;
     }
     var odds={};ids.forEach(function(id){odds[id]=wins[id]/N*100;});
@@ -6654,7 +6676,7 @@ function showHistoryPanel(id){
       path.unshift(prev);
     }
     const main=path.flat(),other=games.filter(g=>!main.includes(g));
-    const field=[...new Set(main.flatMap(sides).filter(Boolean))],seeds=S.order.slice(0,6);
+    const field=[...new Set(main.flatMap(sides).filter(Boolean))],seeds=S.order.filter(id=>field.includes(id));
     const eliminated=main.map(g=>g.l).filter(Boolean);
     const current=path.find(level=>level.some(g=>!g.w))||[final];
     const title=g=>g===final?'Championship':g.r===final.r-1?'Semifinals':'Wild card';
@@ -6667,8 +6689,8 @@ function showHistoryPanel(id){
     function slot(g){
       const ids=sides(g),next=main.find(n=>[n.t1_from,n.t2_from].some(f=>f?.w===g.m));
       const opp=next&&side(next,next.t1_from?.w===g.m?'t2':'t1');
-      const entries=ids.map(id=>weeks(g).map(w=>S.weeks[w]?.find(e=>e.roster_id===id)));
-      const scored=entries.flat().some(e=>e?.points)||g.w||weeks(g).some(w=>S.weeks[w]?.some(e=>e.points)&&ids.every(Boolean));
+      const entries=ids.map(id=>weeks(g).map(w=>gameEntry(S.weeks[w]?.find(e=>e.roster_id===id),w)));
+      const scored=entries.flat().some(e=>e?.rawScore??e?.points)||g.w||weeks(g).some(w=>S.weeks[w]?.some(e=>e.points)&&ids.every(Boolean));
       const state=g.w?'Final':scored?'In progress':ids.every(Boolean)?'Upcoming':'Pending';
       const showOdds=odds&&main.includes(g)&&!g.w&&ids.some(Boolean);
       const rows=ids.map((id,i)=>{
@@ -6677,10 +6699,11 @@ function showHistoryPanel(id){
           return '<div class="poWait">'+(f?(f.w?'Winner':'Loser')+' of '+(pair?.every(Boolean)?pair.map(label).join(' / '):prev?.r===final.r-1?'semifinal '+(path.at(-2).indexOf(prev)+1):'game '+(f.w||f.l)):'To be decided')+'</div>';
         }
         const seed=seeds.indexOf(id)+1,points=entries[i].filter(e=>Number.isFinite(e?.points));
+        const bonus=weekBonus(weeks(g)[0],id);
         const score=scored?(points.length?f2(points.reduce((a,e)=>a+e.points,0)):'—'):esc(recStr(S.T[id]));
         const chance=showOdds?odds.models[id].title*100/odds.n:0;
         return '<div class="poSide'+(id===g.w?' poWon':'')+'"><span>'+(seed?'#'+seed:'–')+'</span>'+team(id)+
-          (showOdds?'<b>'+(chance>0&&chance<.1?'&lt;0.1':chance.toFixed(1))+'%</b>':'')+'<strong>'+score+'</strong></div>';
+          (showOdds?'<b>'+(chance>0&&chance<.1?'&lt;0.1':chance.toFixed(1))+'%</b>':'')+'<strong>'+score+(bonus?'<small style="display:block;font-size:10px;color:var(--accent);white-space:nowrap">+6 home</small>':'')+'</strong></div>';
       }).join('');
       const byeOdds=opp&&showOdds&&g.r===1?' · <b>'+(100*odds.models[opp].title/odds.n).toFixed(1)+'% title odds</b>':'';
       const foot=g===final?(g.w?'Champion · '+label(g.w):'AP Fantasy Football'):(next?(g.w?'Advances':'Winner')+(opp?' to face '+label(opp)+byeOdds:' to the championship'):'');
@@ -6711,7 +6734,7 @@ function showHistoryPanel(id){
     home.hidden=false;
     update(el,'<div class="poGrid">'+path.map(level=>'<div class="poRound'+(level===current?' poCurrent':'')+'"><div class="poHeading">'+title(level[0])+' <span>'+week(level[0])+'</span></div><div class="poSlots">'+level.map(slot).join('')+'</div></div>').join('')+'</div>'+stamp+
       (other.length?'<details class="poDetails"><summary>Placement games</summary><div class="poNow">'+other.map(g=>'<div class="poPlacement">'+g.p+(g.p===3?'rd':'th')+' place · '+week(g)+slot(g)+'</div>').join('')+'</div></details>':'')+picks);
-    $('bracketSimStatus').textContent=seeds.some(id=>!field.includes(id))?'Sleeper’s bracket differs from the projected field. Seeds reflect site standings.':'';
+    $('bracketSimStatus').textContent=S.order.slice(0,6).some(id=>!field.includes(id))?'Sleeper’s bracket differs from the projected field. Seeds follow standings among bracket teams.':'';
   }
   function renderProjectedBracket(){
     var live=liveBracket();
@@ -6721,7 +6744,7 @@ function showHistoryPanel(id){
     $('simulatePlayoffsBtn').hidden=live;
     document.querySelector('#projectedBracket h2').textContent=live?'Playoff Bracket':'Projected Playoff Bracket';
     $('projectedBracket').classList.toggle('is-live',live);
-    document.querySelector('#projectedBracket .bracket-desc').textContent=live?'Matchups, scores and results from Sleeper':'Current top six · provisional seeds · fixed bracket preview';
+    document.querySelector('#projectedBracket .bracket-desc').textContent='Higher seed gets +6 in the wild card and semifinals. Championship and placement games have no bonus.';
     if(live){renderLiveBracket($('bracketContent'));return;}
     var el=$('bracketContent'),cut=Number((S.league.settings||{}).playoff_teams||6),btn=$('simulatePlayoffsBtn');
     if(cut!==6){el.innerHTML='<p class="note">This preview currently supports the league’s six-team playoff format.</p>';if(btn)btn.disabled=true;return;}
@@ -7278,7 +7301,7 @@ function showHistoryPanel(id){
     for(const [bracket,label] of [[S.bracket,'Playoffs'],[S.dpConsolation,'Consolation']]){
       for(const game of bracket||[]){
         if(+game.r!==round||!game.t1||!game.t2)continue;
-        const pair=[game.t1,game.t2].map(id=>rows.find(e=>e.roster_id===+id));
+        const pair=[game.t1,game.t2].map(id=>gameEntry(rows.find(e=>e.roster_id===+id),w));
         if(pair.some(e=>!e))return [];
         pair.label=label==='Playoffs'&&+game.p===1?'Championship':label==='Playoffs'&&game.p?'Place '+game.p:label;
         pair.bracket=game;
@@ -7572,10 +7595,11 @@ function showHistoryPanel(id){
   function openMatchup(w,matchupId,inline){
     const dpPair=String(matchupId).startsWith('dp-')&&dispatchData(w)?.games.find(g=>'dp-'+g.win.roster_id+'-'+g.lose.roster_id===matchupId);
     var entries=dpPair?[dpPair.win,dpPair.lose]:(S.weeks[w]||[]).filter(function(e){return String(e.matchup_id)===String(matchupId);});
+    entries=entries.map(e=>gameEntry(e,w));
     if(!entries.length)return;
     var overlay=$('matchupOverlay');
     $('matchupWeek').textContent='Week '+w+' · '+(w<=S.lastScored?'Final':'Live / latest recorded');
-    $('matchupTitle').textContent='Matchup player scores';
+    $('matchupTitle').textContent='Matchup player scores'+(entries.some(e=>e.homeBonus)?' · Higher seed includes +6 home':'');
     var a=entries[0],b=entries[1];
     $('matchupDetail').dataset.week=String(w);
     $('matchupDetail').innerHTML='<div class="matchup-summary">'+
@@ -7672,7 +7696,7 @@ function showHistoryPanel(id){
         if(done&&nfl&&done[nfl]){mean+=pts;}
         else{mean+=Math.max(pts,avg);var sd=Math.max(5,avg*0.75);varc+=sd*sd;}
       });
-      return any?{mean:mean,varc:varc}:null;
+      return any?{mean:mean+weekBonus(week,x.roster_id),varc:varc}:null;
     }
     var A=side(e),B=side(o);
     if(!A||!B)return null;
@@ -8039,7 +8063,7 @@ function showHistoryPanel(id){
       var outside=ids.filter(function(id){return !playoff.has(id);}).sort(function(a,b){return st[a].max-st[b].max||st[a].pf-st[b].pf;});
       outside.forEach(function(id,i){models[id].dist[i+1]++;models[id].non++;models[id].slotSum+=i+1;});
       function simulateGame(a,b,round,official){
-        const score=id=>models[id].mu+normalPick(random)*models[id].sd;
+        const score=id=>models[id].mu+normalPick(random)*models[id].sd+homeBonus(sd.order,id,id===a?b:a,round);
         const win=official||(score(a)>score(b)?a:b);
         return {w:win,l:win===a?b:a};
       }
@@ -8477,9 +8501,10 @@ function showHistoryPanel(id){
   function apMatch(d){
     const pairs=apPairs(d);
     function team(t){
-      const win=t[(d.done?'current':apView)+'Win'],s={players:apLineup(t)};
+      const bonus=weekBonus(+apWeek,t.id);
+      const win=(bonus||pairs.some(pair=>pair.includes(t)&&pair.some(o=>weekBonus(+apWeek,o.id))))?null:t[(d.done?'current':apView)+'Win'],s={players:apLineup(t)};
       const delta=apTotal(s,'ap')!=null&&apTotal(t,'ap')!=null?apTotal(s,'ap')-apTotal(t,'ap'):0;
-      return '<button class="apRow '+(d.done?'apFinal':'')+'" data-club="'+t.id+'"><strong>'+esc(tname(t.id))+'<small>'+(win!=null?apFmt(win)+'% AP win · ':'')+(delta?signed(delta,1)+' pts · ':'')+'Starters ›</small>'+apMoves(t)+'</strong>'+apCells(k=>apTotal(s,k),d.done)+'</button>';
+      return '<button class="apRow '+(d.done?'apFinal':'')+'" data-club="'+t.id+'"><strong>'+esc(tname(t.id))+'<small>'+(bonus?'+6 home · ':'')+(win!=null?apFmt(win)+'% AP win · ':'')+(delta?signed(delta,1)+' pts · ':'')+'Starters ›</small>'+apMoves(t)+'</strong>'+apCells(k=>{const v=apTotal(s,k);return v==null?v:v+bonus},d.done)+'</button>';
     }
     const singles=pairs.filter(a=>a.length===1).flat();
     return '<div class="apGrid">'+pairs.filter(a=>a.length===2).map(a=>'<div class="apBox">'+apHead(String(a[0].pair).startsWith('losers')?'Consolation':d.stamp?'Playoffs':'Matchup',d.done)+a.map(team).join('')+'</div>').join('')+'</div>'+
@@ -8744,7 +8769,7 @@ function showHistoryPanel(id){
           expected+=Math.max(0,avg);
           variance+=Math.pow(Math.max(5,avg*.75),2);
         });
-        return {mean:Math.max(x.points||0,expected),var:variance};
+        return {mean:Math.max(x.points||0,expected+(x.homeBonus||0)),var:variance};
       }
       var a=estimate(e),b=estimate(o),diff=a.mean-b.mean;
       var sd=Math.sqrt(a.var+b.var)||1;
