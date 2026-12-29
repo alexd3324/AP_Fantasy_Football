@@ -4873,28 +4873,6 @@ body.league #findPage{display:none}
 body.league[data-group=matchups] #localNav{grid-template-columns:repeat(3,1fr)}
 body.league[data-group=analytics] #localNav{grid-template-columns:1fr .8fr 1fr .85fr}
 }
-</style><style>
-body.league #localNav,body.league .mast #findPage,body:not([data-page=standings]) #moreLeaders{display:none!important}
-body.league #apDock{grid-template-columns:repeat(4,1fr)!important}
-body.league .wrap header.mast{margin-bottom:18px!important;border-bottom:1px solid var(--line)}
-body.league[data-page=standings] .wrap #standings .ap-grid:has(#leaderBox){grid-template-columns:minmax(0,1fr)!important;gap:14px}
-body.league #moreLeaders{grid-column:1/-1;border-block:1px solid var(--line)}
-body.league #moreLeaders summary,#dirLinks details summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font:650 15px/1.4 var(--body);padding:15px 2px;list-style:none}
-#dirLinks details summary::-webkit-details-marker,#moreLeaders summary::-webkit-details-marker{display:none}
-#dirLinks details summary:after,#moreLeaders summary:after{content:"+";color:var(--muted);font:400 21px var(--body)}
-#dirLinks details[open] summary:after,#moreLeaders[open] summary:after{content:"−";color:var(--accent)}
-#dirLinks details[open] summary{color:var(--accent)}
-#dirLinks details+details{border-top:1px solid var(--line)}
-#dirLinks details section{padding-top:0;padding-bottom:14px}
-body.league #directory{width:min(520px,94vw)}
-#directory #dirLinks section{grid-template-columns:repeat(2,minmax(0,1fr))}
-#directory #dirLinks section a{background:var(--soft);padding:11px 9px;font-size:13px}
-#directory #dirLinks section a:hover{background:var(--tint)}
-body.league #matchups select#matchupWeekSeg{display:block!important;flex:0 1 145px;text-align:center;padding:6px 10px;min-height:40px;border-radius:8px;background:var(--surface);color:var(--fg);font:650 15px var(--body)}
-#matchupStatus{margin-left:auto;align-self:center;color:var(--muted);font:700 10px var(--body);letter-spacing:.04em;text-align:right}
-body.league #teamhub .teamSwitch{margin:8px 0 16px}
-.teamSwitch a{font:650 14px var(--body);color:var(--accent);text-decoration:none}
-body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSwitch a:first-child{display:none}
 </style></head>
 <body class="league">
 <dialog id="directory" aria-labelledby="dirTitle">
@@ -4912,20 +4890,21 @@ body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSw
         <a class="ap-brand" href="#standings"><b>AP</b><span>Fantasy<br>Football</span></a>
         
         <a href="#standings"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a>
-        <a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Scores</span></a>
+        <a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Game Center</span></a>
         
         
-        
-        <a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Team</span></a>
-        
-        
+        <a href="#analytics"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Analytics</span></a>
+        <a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Franchises</span></a>
         
         
+        <a href="#picks"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18L10 11L14 15L21 6M14 6H21V13"/></svg><span>Dynasty</span></a>
         
         
+        <a href="#history"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11A9 9 0 1 1 5 18M3 4V11H9M12 7V12L16 14"/></svg><span>History</span></a>
         
         <div class="nav-more" id="leagueMenu">
-          <button type="button" id="leagueMenuBtn" class="nav-more-button" aria-haspopup="dialog" aria-controls="directory" aria-expanded="false">More</button><div class="nav-more-items" id="leagueMenuItems" hidden>
+          <button type="button" id="leagueMenuBtn" class="nav-more-button" aria-haspopup="true" aria-expanded="false" aria-controls="leagueMenuItems"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4H19V8Q19 15 12 16Q5 15 5 8ZM5 6H2Q2 12 6 12M19 6H22Q22 12 18 12M12 16V21M8 21H16"/></svg>League <span aria-hidden="true">▾</span></button>
+          <div class="nav-more-items" id="leagueMenuItems" hidden>
             <a href="#rules">League rules</a><a href="#settings">Season settings</a><div class="league-info" id="leagueInfo" aria-label="League information"></div>
           </div>
         </div>
@@ -4934,7 +4913,7 @@ body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSw
     <dl class="facts" id="facts" hidden></dl>
   </header>
   <dialog id="statGuide" aria-labelledby="guideTitle"><div><strong id="guideTitle">Stat guide</strong><button type="button" id="statClose">Done</button></div><dl id="statList"></dl></dialog>
-  <nav id="apDock" aria-label="Quick navigation"><a href="#standings"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a><a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Scores</span></a><a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Team</span></a><button type="button" id="apMore" aria-haspopup="dialog" aria-controls="directory" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20M4 12H20M4 19H20"/></svg>More</button></nav>
+  <nav id="apDock" aria-label="Quick navigation"><a href="#standings"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Home</span></a><a href="#matchups"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H21V19H3ZM12 5V19M6 10V14M18 10V14"/></svg><span>Scores</span></a><a href="#analytics"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M12 20V4M20 20V8"/></svg><span>Stats</span></a><a href="#teamhub"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V19Q4 14 12 14Q20 14 20 19V21M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3"/></svg><span>Team</span></a><button type="button" id="apMore" aria-haspopup="dialog" aria-controls="directory" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20M4 12H20M4 19H20"/></svg>More</button></nav>
   <div class="status" id="status" role="status">Loading league from Sleeper...</div>
   <div id="dataHealth" class="data-health" role="status" aria-live="polite"></div>
   <noscript><div class="status">This page needs JavaScript to load the league from Sleeper.</div></noscript>
@@ -4984,10 +4963,10 @@ body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSw
       </table>
     </div>
 
-    <details id="moreLeaders"><summary>PF race & league leaders</summary><aside id="leaderBox"><div id="pfMini" hidden></div><div class="leaderList"><h3>League leaders</h3><div id="standSummary"></div></div></aside></details><aside id="apOdds" class="ap-panel" hidden></aside></div>
+    <aside id="leaderBox"><div id="pfMini" hidden></div><div class="leaderList"><h3>League leaders</h3><div id="standSummary"></div></div></aside><aside id="apOdds" class="ap-panel" hidden></aside></div>
     <div id="raceKeys"></div><p class="legend" id="standLegend">Rankings follow your league's playoff rules. Click a column heading to sort, or a franchise to open Team Hub.</p>
 
-    <details id="wildcardDetails" class="wildcard-details"><summary>Points wildcard race <span>Sixth playoff berth</span></summary><div id="wildcardRace" class="wildcard-race"></div></details>
+    <details id="wildcardDetails" class="wildcard-details" open><summary>Points wildcard race <span>Sixth playoff berth</span></summary><div id="wildcardRace" class="wildcard-race"></div></details>
     <div id="leagueWatch"></div><div id="apFeed"></div>
     <span id="faabLegend" hidden></span><span id="standOddsTh" hidden></span>
     </div><div class="hq-bracket-column">
@@ -5011,7 +4990,7 @@ body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSw
   <div id="liveHQ" hidden aria-hidden="true" style="display:none!important"><div id="liveNote" hidden></div><div id="liveGames" hidden></div></div>
   <section id="matchups" aria-labelledby="h-matchups" hidden>
     <div class="matchups-page-head"><h2 id="h-matchups">Matchups</h2></div>
-    <div class="matchups-board-shell"><div class="matchups-board-head"><h3 class="matchups-subhead">Scoreboard</h3><div class="matchups-week-controls"><button id="matchupPrev" type="button" aria-label="Previous week">←</button><select id="matchupWeekSeg" aria-label="Matchup week"></select><button id="matchupNext" type="button" aria-label="Next week">→</button><span id="matchupStatus"></span></div></div><div class="games" id="matchupGames"></div><p class="note" id="matchupPageNote"></p></div>
+    <div class="matchups-board-shell"><div class="matchups-board-head"><h3 class="matchups-subhead">Scoreboard</h3><div class="matchups-week-controls"><button id="matchupPrev" type="button" aria-label="Previous week">←</button><div class="seg" id="matchupWeekSeg" role="group" aria-label="Matchup week"></div><button id="matchupNext" type="button" aria-label="Next week">→</button></div></div><div class="games" id="matchupGames"></div><p class="note" id="matchupPageNote"></p></div>
     <div id="matchupPageDetail" class="matchup-page-detail" hidden></div>
     <div id="matchupAnalysis"></div>
   </section>
@@ -5159,7 +5138,7 @@ body[data-page=teamhub] .teamSwitch a:last-child,body[data-page=rosters] .teamSw
   <section id="teamhub" aria-labelledby="h-teamhub" hidden>
     <div class="section-page-head"><h2 id="h-teamhub">Franchises</h2><p>Franchise profiles, full rosters, and position-by-position scouting.</p></div>
     <div class="hub-toolbar"><label for="hubTeam">Franchise</label><select id="hubTeam" aria-label="Choose franchise"><option value="">Loading teams…</option></select><button type="button" id="hubMineBtn" aria-pressed="false">Make this my team</button></div>
-    <div class="teamSwitch"><a href="#rosters">View roster →</a><a href="#teamhub">← Team profile</a></div><div id="hubOverview" class="hub-overview"></div>
+    <div id="hubOverview" class="hub-overview"></div>
     <div class="hub-tabs" id="hubPositionTabs" role="tablist" aria-label="Team Hub position groups"><button type="button" data-hubpos="OVERVIEW" role="tab" aria-selected="true">Overview</button><button type="button" data-hubpos="QB" role="tab" aria-selected="false">QB</button><button type="button" data-hubpos="RB" role="tab" aria-selected="false">RB</button><button type="button" data-hubpos="WR" role="tab" aria-selected="false">WR</button><button type="button" data-hubpos="TE" role="tab" aria-selected="false">TE</button><button type="button" data-hubpos="IDP" role="tab" aria-selected="false">IDP</button><button type="button" data-hubpos="OTHER" role="tab" aria-selected="false">K / Other</button></div><div class="hub-columns"><div class="hub-panel" id="hubRosterPanel"><h3 id="hubRosterTitle">Roster overview</h3><p class="softnote" id="hubRosterNote">Automatically synced from Sleeper.</p><div id="hubRoster"></div></div>
     <aside class="hub-panel" id="hubNewsPanel"><div class="hub-news-head"><h3>Latest player news</h3><span id="hubUpdated" class="softnote"></span></div><p class="softnote">Real article headlines from external publishers. Select a headline to read the original story.</p><button type="button" id="hubReload" class="hub-news-refresh">Refresh news</button><div class="hub-filters"><label for="hubNewsPlayer">Player</label><select id="hubNewsPlayer"><option value="all">All players</option></select></div><div id="hubNews" aria-live="polite">Loading news…</div></aside></div>
   </section>
@@ -5483,27 +5462,22 @@ function showHistoryPanel(id){
   const aliases={playoffs:'bracket postseason title championship',pf:'points for wildcard',advanced:'max pf efficiency',matchups:'lineups scoreboard',league:'luck all play',moves:'waivers',capital:'draft capital',analytics:'standings projections',live:'probabilities',simulations:'scenarios',health:'dynasty',records:'highs lows'};
   const directory=$('directory'),queryPage=$('dirSearch');
   function listPages(){
-    const searching=!!queryPage.value.trim();
     const terms=queryPage.value.trim().toLowerCase().split(/\s+/);
     $('dirLinks').innerHTML=Object.entries(destinations).map(([group,pages])=>{
       const links=Object.entries(pages).filter(([k,label])=>{
-        if(k==='simulations'&&document.body.classList.contains('bracketSet'))return false;
         const words=[groupNames[group],label,shortTabs[k],aliases[k],k].join(' ').toLowerCase();
         return terms.every(term=>words.includes(term));
       }).map(([k,label])=>'<a href="#'+k+'" '+(document.body.dataset.page===k?'aria-current="page"':'')+'>'+label+'</a>').join('');
-      if(!links)return '';
-      if(searching)return '<section><h3>'+groupNames[group]+'</h3>'+links+'</section>';
-      const names={standings:'Standings & news',matchups:'Scores & playoffs',analytics:'Stats & rankings',teamhub:'Teams & players',picks:'Draft & trades',history:'League history',rules:'Rules & settings'};
-      return '<details name="directoryGroup"><summary>'+names[group]+'</summary><section>'+links+'</section>'+(group==='rules'?'<div class="league-info">'+$('leagueInfo').innerHTML+'</div>':'')+'</details>';
+      return links?'<section><h3>'+groupNames[group]+'</h3>'+links+'</section>':'';
     }).join('')||'<p role="status">No matching pages. Try a shorter search.</p>';
   }
   function showPages(){
-    $('leagueMenuBtn').setAttribute('aria-expanded','true');queryPage.value='';listPages();directory.showModal();directory.scrollTop=0;
+    queryPage.value='';listPages();directory.showModal();directory.scrollTop=0;
     $('apMore').setAttribute('aria-expanded','true');
     if(matchMedia('(pointer:fine)').matches)queryPage.focus();
   }
   queryPage.addEventListener('input',listPages);
-  queryPage.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!queryPage.value.trim())return;$('dirLinks').querySelector('a')?.click()}});
+  queryPage.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dirLinks').querySelector('a')?.click()}});
   directory.addEventListener('click',e=>{if(e.target===directory||e.target.closest('a,button'))directory.close()});
   directory.addEventListener('close',()=>$('apMore').setAttribute('aria-expanded','false'));
   $('findPage').addEventListener('click',showPages);
@@ -5519,6 +5493,9 @@ function showHistoryPanel(id){
     if(!Object.hasOwn(destinations[group],key))key='standings';
     document.body.dataset.group=group;
     document.body.dataset.page=key;
+    const nav=$('localNav');
+    nav.style.setProperty('--cols',({analytics:4,picks:3,history:3,matchups:5})[group]||Object.keys(destinations[group]).length);
+    nav.innerHTML=Object.entries(destinations[group]).map(([k,label])=>'<a href="#'+k+'" '+(key===k?'aria-current="page"':'')+' title="'+label+'"><span>'+label+'</span><span>'+(shortTabs[k]||label)+'</span></a>').join('');
     const view=key==='simulations'?'playoffs':['playoffs','power','advanced','live'].includes(key)?key:'standings';
     if(view!==standView||!document.body.dataset.sortReady){
       const [key,dir]=(store.get('sort-'+view)||'seed:asc').split(':');
@@ -5553,6 +5530,9 @@ function showHistoryPanel(id){
   function drawPulse(){
     const end=regEnd(),week=Number(S.leg),status=S.league.status;
     document.body.classList.toggle('bracketSet',liveBracket());
+    document.querySelectorAll('#apDock a[href="#analytics"],#nav a[href="#analytics"],a[data-stats-home]').forEach(a=>{
+      a.dataset.statsHome='analytics';a.setAttribute('href',liveBracket()?'#power':'#analytics');
+    });
     const winner=S.bracket?.find(g=>+g.p===1&&g.w)?.w;
     let label,headline,link,action;
     const off=['pre_draft','drafting'].includes(status)||S.state?.season_type==='off'||(!S.lastScored&&(!week||S.state?.season_type==='pre'));
@@ -5730,7 +5710,7 @@ function showHistoryPanel(id){
     });
     closeDock();
     $("apMore").classList.toggle("current",!$("apDock").querySelector('a[aria-current]'));
-    var leagueActive = $("apMore").classList.contains("current");
+    var leagueActive = ["rules", "settings"].indexOf(h) !== -1;
     if (leagueActive) $("leagueMenuBtn").setAttribute("aria-current", "page"); else $("leagueMenuBtn").removeAttribute("aria-current");
     $("leagueMenuItems").hidden = true;
     $("leagueMenuBtn").setAttribute("aria-expanded", "false");
@@ -5748,8 +5728,24 @@ function showHistoryPanel(id){
   }
   $("apMore").addEventListener("click",showPages);
   window.addEventListener("hashchange", function () { route(true); });
-  $("leagueMenuBtn").addEventListener("click",showPages);
-  directory.addEventListener("close",()=>$("leagueMenuBtn").setAttribute("aria-expanded","false"));
+  $("leagueMenuBtn").addEventListener("click", function () {
+    var menu = $("leagueMenuItems");
+    menu.hidden = !menu.hidden;
+    this.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+  document.addEventListener("click", function (event) {
+    if (!$("leagueMenu").contains(event.target)) {
+      $("leagueMenuItems").hidden = true;
+      $("leagueMenuBtn").setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      $("leagueMenuItems").hidden = true;
+      $("leagueMenuBtn").setAttribute("aria-expanded", "false");
+    }
+  });
+
   /* ---------- loading ---------- */
   // Live odds share a single simulation across Headquarters and Dynasty.
   let liveResult=null,liveBusy=false,liveSeries=[],liveEpoch=0;
@@ -8217,9 +8213,9 @@ function showHistoryPanel(id){
     if(matchupPageWeek==null)matchupPageWeek=S.leg;
     var maxWeek=Math.max(S.leg,1);
     matchupPageWeek=Math.max(1,Math.min(maxWeek,matchupPageWeek));
-    const weeks=$('matchupWeekSeg');
-    if(weeks.options.length!==maxWeek)weeks.replaceChildren(...Array.from({length:maxWeek},(_,i)=>new Option('Week '+(maxWeek-i),maxWeek-i)));
-    weeks.value=matchupPageWeek;
+    $('matchupWeekSeg').innerHTML=Array.from({length:maxWeek},function(_,i){var w=i+1;return '<button type="button" data-mw="'+w+'" aria-pressed="'+(w===matchupPageWeek)+'" aria-label="Week '+w+'">W'+w+'</button>';}).join('');
+    const weekRail=$('matchupWeekSeg'), chosen=weekRail.querySelector('[aria-pressed=true]');
+    if(chosen)weekRail.scrollLeft=chosen.offsetLeft-(weekRail.clientWidth-chosen.offsetWidth)/2;
     $('matchupPrev').disabled=matchupPageWeek<=1;
     $('matchupNext').disabled=matchupPageWeek>=maxWeek;
     var games=pairsOf(matchupPageWeek).filter(function(g){return g.length===2;});
@@ -8232,18 +8228,17 @@ function showHistoryPanel(id){
       var wpBlock=wpHtml(matchupWinProb(matchupPageWeek,g[0],g[1]),g[0],g[1],isFinal,a,b);
       var selected=$('matchupPageDetail').hidden===false&&$('matchupPageDetail').dataset.week===String(matchupPageWeek)&&$('matchupPageDetail').dataset.matchup===String(g[0].matchup_id);
       return '<article class="game matchup-page-card'+(selected?' is-selected':'')+'" aria-label="View '+esc(tname(g[0].roster_id))+' versus '+esc(tname(g[1].roster_id))+' lineups" data-week="'+matchupPageWeek+'" data-matchup="'+esc(String(g[0].matchup_id))+'">'+
-        ''+
+        '<div class="matchup-card-top"><span class="matchup-card-week">WEEK '+matchupPageWeek+' · MATCHUP</span><span class="matchup-status '+statusClass+'">'+status+'</span></div>'+
         g.map(function(e,i){var score=i===0?a:b;var lead=(a!==b&&score===Math.max(a,b));return '<div class="matchup-score-row'+(lead?' is-leading':'')+'"><span class="matchup-team score-franchise">'+teamAvatar(e.roster_id)+'<span>'+esc(tname(e.roster_id))+'</span></span><strong class="matchup-score">'+f2(score)+'</strong></div>';}).join('')+
         wpBlock+
         '<button type="button" class="matchup-card-footer">View full starting lineups →</button></article>';
     }).join('')||'<div class="pending">Matchups have not been published for this week.</div>';
-    $('matchupStatus').textContent=status;
     $('matchupPageNote').textContent=isFinal?'Final scores from Sleeper.':isCurrent?'Current-week scores reflect the latest Sleeper data loaded; refreshes occur every 60 seconds while the site is open.':'Upcoming matchup pairings from Sleeper; scores will appear when available.';
     $('matchupPageNote').textContent+=winNote(matchupPageWeek);
     ensureProjections(matchupPageWeek);
     renderMatchupAnalysis(matchupPageWeek,isFinal);
   }
-  $('matchupWeekSeg').addEventListener('change',function(){matchupPageWeek=Number(this.value);$('matchupPageDetail').hidden=true;renderMatchupsPage();});
+  $('matchupWeekSeg').addEventListener('click',function(ev){var btn=ev.target.closest('[data-mw]');if(!btn)return;matchupPageWeek=Number(btn.dataset.mw);$('matchupPageDetail').hidden=true;renderMatchupsPage();});
   ['matchupPrev','matchupNext'].forEach(function(id){$(id).addEventListener('click',function(){matchupPageWeek+=id==='matchupPrev'?-1:1;$('matchupPageDetail').hidden=true;renderMatchupsPage();});});
   function fillMatchupScheduleInto(w,root){
     nflGameDetails(w).then(function(games){
